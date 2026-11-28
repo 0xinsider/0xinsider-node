@@ -3827,7 +3827,7 @@ export class OxinsiderApiClient {
     return this.call("getUsage", options);
   }
 
-  /** Fetch today's editorial Pick of the Day (single-object envelope). */
+  /** Fetch today's algorithmic Pick of the Day slate (single-object envelope). */
   getPickOfTheDay(options: ConvenienceOptions = {}) {
     return this.call("getPickOfTheDay", options);
   }
