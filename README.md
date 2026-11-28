@@ -582,6 +582,8 @@ Literal view queries have distinct result types, including on empty pages. Advan
 responses add `view: "signals" | "observations"` beside `object: "list"`. Both advanced
 views support ETag/304 and private revalidation. All public views read warmed generations only;
 missing/stale readiness returns 503 `read_model_warming` with `Retry-After: 5`
+(observations: the seconds until the next scheduled refresh has published at the
+latest, at most 60, which the client's retry waits out)
 without running holder/provider computation in the request. `getConditional()`
 accepts advanced views only. Parameters for another view return 400, and a refreshed
 snapshot expires its cursors. Start a new cursor walk when migrating from retired URLs.
@@ -745,7 +747,7 @@ for await (const trade of paginate(client, "listLargeTrades", {
 }
 ```
 
-The loop ends when a page says `has_more: false`, whatever its `next_cursor` says. A page that says `has_more: true` with no usable `next_cursor`, or one whose `next_cursor` repeats a cursor the walk already requested, is a broken response rather than the end of the collection: the walk throws `PaginationError` (`reason` `missing_cursor` or `repeated_cursor`) before yielding that page and before any duplicate request, with the received `page` on the error so its data is not lost. The last 1,024 cursors are remembered for the repeat check (`CURSOR_HISTORY_LIMIT`), which keeps a long walk's memory flat. A list response whose `has_more` is not a boolean or whose `next_cursor` is neither a string, null nor omitted throws `InvalidResponseError`. A null terminal cursor is preserved for Edge Hunter observations.
+The loop ends when a page says `has_more: false`, whatever its `next_cursor` or `next_offset` says. On offset-paginated list routes where `next_cursor` is absent and `next_offset` is returned (such as `listComboFills` with `sort=largest` or `sort=payout`), the walk advances `query.offset` from `next_offset`. A page that says `has_more: true` with no usable `next_cursor` or `next_offset`, a `next_cursor` that repeats a cursor the walk already requested, or a `next_offset` that does not advance past the requested offset is a broken response rather than the end of the collection: the walk throws `PaginationError` (`reason` `missing_cursor`, `repeated_cursor`, or `non_advancing_offset`) before yielding that page and before any duplicate request, with the received `page` on the error so its data is not lost. The last 1,024 cursors are remembered for the repeat check (`CURSOR_HISTORY_LIMIT`), which keeps a long walk's memory flat. A list response whose `has_more` is not a boolean, whose `next_cursor` is not a string, null, or omitted, or whose `next_offset` is not a number, null, or omitted throws `InvalidResponseError`. A null terminal cursor is preserved for Edge Hunter observations.
 
 `maxPages` caps fetches and is checked before any request: a positive integer or `Infinity`; `0`, a negative, fractional or `NaN` value throws `RangeError`. Reaching it is your choice, not exhaustion. Pass a `progress` object to tell the two apart and keep the continuation:
 
