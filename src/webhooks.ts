@@ -131,15 +131,33 @@ export function verifySignature(input: VerifySignatureInput): boolean {
   if (!Number.isFinite(now)) {
     return false;
   }
-  const ts = Number(input.timestamp);
-  if (!Number.isFinite(ts)) {
+  let rawTimestamp: string;
+  let ts: number;
+  if (typeof input.timestamp === "string") {
+    // Only canonical non-negative base-10 integer strings are valid header
+    // timestamps; reject hex (`0x...`), floats, leading `+`, or whitespace.
+    if (!/^\d+$/.test(input.timestamp)) {
+      return false;
+    }
+    ts = Number(input.timestamp);
+    if (!Number.isSafeInteger(ts)) {
+      return false;
+    }
+    rawTimestamp = input.timestamp;
+  } else if (typeof input.timestamp === "number") {
+    if (!Number.isSafeInteger(input.timestamp) || input.timestamp < 0) {
+      return false;
+    }
+    ts = input.timestamp;
+    rawTimestamp = String(input.timestamp);
+  } else {
     return false;
   }
   if (Math.abs(now - ts) > tolerance) {
     return false;
   }
 
-  const expected = computeSignature(input.secret, ts, input.body);
+  const expected = computeSignature(input.secret, rawTimestamp, input.body);
   const expectedBuf = Buffer.from(expected, "utf-8");
 
   // The header may carry multiple comma-separated candidate signatures.

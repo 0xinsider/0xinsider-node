@@ -79,10 +79,19 @@ export interface PaginationProgress {
   /**
    * The delivered page's `next_cursor`, or the retry cursor after a failure.
    * While a request is pending this is undefined. After `stoppedBy: "max_pages"`
-   * this is the continuation: pass it as `query.cursor` to carry on.
-   * `null` or `undefined` once the collection is exhausted.
+   * on a cursor-paginated route this is the continuation: pass it as
+   * `query.cursor` to carry on. `null` or `undefined` once exhausted.
    */
   nextCursor?: string | null | undefined;
+  /** The current request offset for offset-paginated walks, including a failed attempt; undefined when not set. */
+  offset?: number | undefined;
+  /**
+   * The delivered page's `next_offset`, or the retry offset after a failure.
+   * While a request is pending this is undefined. After `stoppedBy: "max_pages"`
+   * on an offset-paginated route (e.g. `listComboFills` with `sort=largest` or
+   * `sort=payout`), pass this as `query.offset` to carry on.
+   */
+  nextOffset?: number | null | undefined;
   /** Set before delivering a page known to exhaust the list or reach maxPages. */
   stoppedBy?: PaginationStop | undefined;
 }
@@ -134,38 +143,47 @@ export interface PaginationResumePoint {
   /**
    * The cursor of the page that failed. Pass it back as `query.cursor` to
    * refetch that page and continue. `undefined` means the first page failed,
-   * so start the walk again without a cursor.
+   * or the walk used offset pagination.
    */
   cursor: string | undefined;
+  /**
+   * The offset of the page that failed on an offset-paginated walk. Pass it
+   * back as `query.offset` to refetch that page and continue.
+   */
+  offset?: number | undefined;
   /** Pages already yielded before the failure. */
   pagesFetched: number;
 }
 
 /** What a page did that the list protocol does not allow. */
 export type PaginationErrorReason =
-  /** `has_more: true` with no usable `next_cursor` (missing, `null` or empty). */
+  /** `has_more: true` with no usable `next_cursor` or `next_offset`. */
   | "missing_cursor"
   /** `next_cursor` repeats a cursor this walk already requested: a cycle. */
-  | "repeated_cursor";
+  | "repeated_cursor"
+  /** `next_offset` did not advance past the requested offset: a stall or cycle. */
+  | "non_advancing_offset";
 
 /**
  * The server's list response broke the pagination protocol (#16246). The
  * walk stops before yielding the page and before any further request.
  *
  * `page` is the response as received, so its `data` is still available to
- * you; `cursor` is what that page was requested with (`undefined` for the
- * first page) and `nextCursor` is what it offered next. `pagesFetched`
- * counts the pages already yielded. `paginationResumePoint(error)` returns
- * `{ cursor, pagesFetched }` for this error too. Retrying the same page later
- * is reasonable for a transient server fault; a repeat on the same cursor
- * means the route's cursor is broken and is worth reporting with
- * `page.meta.request_id`.
+ * you; `cursor` / `offset` is what that page was requested with (`undefined`
+ * for the first page) and `nextCursor` / `nextOffset` is what it offered next.
+ * `pagesFetched` counts the pages already yielded. `paginationResumePoint(error)`
+ * returns `{ cursor, offset?, pagesFetched }` for this error too. Retrying the
+ * same page later is reasonable for a transient server fault; a repeat or
+ * stalled offset means the route's pagination is broken and is worth reporting
+ * with `page.meta.request_id`.
  */
 export class PaginationError<T = unknown> extends Error {
   readonly reason: PaginationErrorReason;
   readonly operationId: ApiOperationId;
   readonly cursor: string | undefined;
   readonly nextCursor: string | null | undefined;
+  readonly offset: number | undefined;
+  readonly nextOffset: number | null | undefined;
   readonly pagesFetched: number;
   readonly page: ApiListEnvelope<T>;
 
@@ -175,18 +193,24 @@ export class PaginationError<T = unknown> extends Error {
     page: ApiListEnvelope<T>,
     cursor: string | undefined,
     pagesFetched: number,
+    offset?: number,
   ) {
     const requestId = page.meta?.request_id;
-    super(
+    const reqSuffix = requestId ? ` (request ${requestId})` : "";
+    const message =
       reason === "missing_cursor"
-        ? `0xinsider API ${operationId} page ${String(pagesFetched + 1)} says has_more but carries no next_cursor${requestId ? ` (request ${requestId})` : ""}; the walk cannot continue safely`
-        : `0xinsider API ${operationId} page ${String(pagesFetched + 1)} offers next_cursor ${JSON.stringify(page.next_cursor)}, which this walk already requested${requestId ? ` (request ${requestId})` : ""}; stopping before the duplicate request`,
-    );
+        ? `0xinsider API ${operationId} page ${String(pagesFetched + 1)} says has_more but carries no next_cursor or next_offset${reqSuffix}; the walk cannot continue safely`
+        : reason === "repeated_cursor"
+          ? `0xinsider API ${operationId} page ${String(pagesFetched + 1)} offers next_cursor ${JSON.stringify(page.next_cursor)}, which this walk already requested${reqSuffix}; stopping before the duplicate request`
+          : `0xinsider API ${operationId} page ${String(pagesFetched + 1)} offers next_offset ${String(page.next_offset)}, which does not advance past offset ${String(offset ?? 0)}${reqSuffix}; stopping before the stalled request`;
+    super(message);
     this.name = "PaginationError";
     this.reason = reason;
     this.operationId = operationId;
     this.cursor = cursor;
     this.nextCursor = page.next_cursor;
+    this.offset = offset;
+    this.nextOffset = page.next_offset;
     this.pagesFetched = pagesFetched;
     this.page = page;
   }
@@ -235,12 +259,30 @@ function usableCursor(value: string | null | undefined): value is string {
   return typeof value === "string" && value !== "";
 }
 
+/** A `next_offset` the walk can request: a non-negative safe integer. */
+function usableOffset(value: number | null | undefined): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+/** Parse a caller-supplied initial `query.offset` (number or decimal string). */
+function parseInitialOffset(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) {
+    return value;
+  }
+  if (typeof value === "string" && /^\d+$/.test(value)) {
+    const parsed = Number(value);
+    if (Number.isSafeInteger(parsed)) return parsed;
+  }
+  return undefined;
+}
+
 /**
- * Async-iterate whole list pages, following `next_cursor` until exhausted.
+ * Async-iterate whole list pages, following `next_cursor` (or `next_offset` on
+ * offset-paginated routes such as ranked `listComboFills`) until exhausted.
  * Yields the full envelope so callers can read `meta`/`total`/`has_more`.
  * A failed page throws its original error; `paginationResumePoint(error)`
- * returns the cursor to continue from. A page that breaks the protocol
- * throws `PaginationError` before it is yielded (#16246).
+ * returns the cursor or offset to continue from. A page that breaks the
+ * protocol throws `PaginationError` before it is yielded (#16246).
  */
 export function paginatePages<P extends EdgeHunterAdvancedParams>(
   client: OxinsiderApiClient,
@@ -265,6 +307,7 @@ export async function* paginatePages(
 ): AsyncGenerator<unknown, void, undefined> {
   const { path, query, strictQuery, signal, progress, timeoutMs, maxRetries, headers } = options;
   let cursor: string | undefined = query?.cursor;
+  let offset: number | undefined = parseInitialOffset(query?.offset);
   let pages = 0;
   // Every cursor requested so far, newest last, capped at CURSOR_HISTORY_LIMIT.
   const requested = new Set<string>();
@@ -279,7 +322,7 @@ export async function* paginatePages(
     }
   };
   const record = (
-    fields: Pick<PaginationProgress, "pagesFetched" | "cursor" | "nextCursor"> &
+    fields: Pick<PaginationProgress, "pagesFetched" | "cursor" | "nextCursor" | "offset" | "nextOffset"> &
       Partial<Pick<PaginationProgress, "stoppedBy">>,
   ) => {
     if (progress) {
@@ -288,15 +331,19 @@ export async function* paginatePages(
     }
   };
   const fail = <T extends object>(error: T): T => {
-    record({ pagesFetched: pages, cursor, nextCursor: cursor });
-    resumePoints.set(error, { cursor, pagesFetched: pages });
+    record({ pagesFetched: pages, cursor, nextCursor: cursor, offset, nextOffset: offset });
+    resumePoints.set(error, {
+      cursor,
+      ...(offset === undefined ? {} : { offset }),
+      pagesFetched: pages,
+    });
     return error;
   };
-  record({ pagesFetched: pages, cursor, nextCursor: undefined });
+  record({ pagesFetched: pages, cursor, nextCursor: undefined, offset, nextOffset: undefined });
   const maxPages = assertMaxPages(options.maxPages);
 
   for (;;) {
-    record({ pagesFetched: pages, cursor, nextCursor: undefined });
+    record({ pagesFetched: pages, cursor, nextCursor: undefined, offset, nextOffset: undefined });
     if (signal?.aborted) {
       throw fail(
         signal.reason instanceof Error
@@ -306,11 +353,23 @@ export async function* paginatePages(
     }
     if (cursor !== undefined) remember(cursor);
 
+    const pageQuery: ListParams = { ...query };
+    if (cursor !== undefined) {
+      pageQuery.cursor = cursor;
+    } else {
+      delete pageQuery.cursor;
+    }
+    if (offset !== undefined) {
+      pageQuery.offset = offset;
+    } else if (cursor !== undefined) {
+      delete pageQuery.offset;
+    }
+
     let page: ApiListEnvelope<unknown>;
     try {
       page = await client.list<unknown>(operationId, {
         ...(path === undefined ? {} : { path }),
-        query: { ...query, ...(cursor === undefined ? {} : { cursor }) },
+        query: pageQuery,
         ...(strictQuery === undefined ? {} : { strictQuery }),
         ...(signal === undefined ? {} : { signal }),
         ...(timeoutMs === undefined ? {} : { timeoutMs }),
@@ -319,17 +378,28 @@ export async function* paginatePages(
       });
     } catch (error: unknown) {
       if (typeof error === "object" && error !== null) fail(error);
-      else record({ pagesFetched: pages, cursor, nextCursor: cursor });
+      else record({ pagesFetched: pages, cursor, nextCursor: cursor, offset, nextOffset: offset });
       throw error;
     }
 
     const next = page.next_cursor;
+    const nextOffset = page.next_offset;
+    let nextMode: "cursor" | "offset" | undefined;
     if (page.has_more) {
-      if (!usableCursor(next)) {
-        throw fail(new PaginationError("missing_cursor", operationId, page, cursor, pages));
-      }
-      if (requested.has(next)) {
-        throw fail(new PaginationError("repeated_cursor", operationId, page, cursor, pages));
+      if (usableCursor(next)) {
+        if (requested.has(next)) {
+          throw fail(new PaginationError("repeated_cursor", operationId, page, cursor, pages, offset));
+        }
+        nextMode = "cursor";
+      } else if (usableOffset(nextOffset)) {
+        // An offset-paginated first page starts at offset 0, so next_offset must
+        // strictly advance past the requested offset to prevent stalls and loops.
+        if (nextOffset <= (offset ?? 0)) {
+          throw fail(new PaginationError("non_advancing_offset", operationId, page, cursor, pages, offset));
+        }
+        nextMode = "offset";
+      } else {
+        throw fail(new PaginationError("missing_cursor", operationId, page, cursor, pages, offset));
       }
     }
 
@@ -339,11 +409,17 @@ export async function* paginatePages(
       : pages >= maxPages
         ? "max_pages"
         : undefined;
-    record({ pagesFetched: pages, cursor, nextCursor: next, stoppedBy });
+    record({ pagesFetched: pages, cursor, nextCursor: next, offset, nextOffset, stoppedBy });
     yield page;
     if (stoppedBy !== undefined) return;
-    // `has_more` was true and `next` passed both checks above.
-    cursor = next as string;
+    // `has_more` was true and the selected continuation passed validation above.
+    if (nextMode === "cursor") {
+      cursor = next as string;
+      offset = undefined;
+    } else {
+      cursor = undefined;
+      offset = nextOffset as number;
+    }
   }
 }
 

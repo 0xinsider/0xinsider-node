@@ -1197,11 +1197,17 @@ export function assertTrustedBaseUrl(baseUrl: string): URL {
   } catch {
     throw new Error(`0xinsider API baseUrl is not a valid URL: ${baseUrl}`);
   }
-  if (url.protocol === "https:") return url;
-  if (url.protocol === "http:" && isLoopbackHost(url.hostname)) return url;
-  throw new Error(
-    `Refusing to send the API key to ${url.origin}: baseUrl must use https: (http: is accepted only for a loopback host such as localhost or 127.0.0.1).`,
-  );
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopbackHost(url.hostname))) {
+    throw new Error(
+      `Refusing to send the API key to ${url.origin}: baseUrl must use https: (http: is accepted only for a loopback host such as localhost or 127.0.0.1).`,
+    );
+  }
+  if (url.search || url.hash || url.href.includes("?") || url.href.includes("#")) {
+    throw new TypeError(
+      `0xinsider API baseUrl must not include a query string or fragment: ${baseUrl}`,
+    );
+  }
+  return url;
 }
 
 /**
@@ -1465,12 +1471,13 @@ export interface ApiEnvelope<T> {
   meta?: ClientResponseMeta;
 }
 
-/** Stripe-style list envelope: `{ object: "list", data, has_more, next_cursor, total?, meta }`. */
+/** Stripe-style list envelope: `{ object: "list", data, has_more, next_cursor?, next_offset?, total?, meta }`. */
 export interface ApiListEnvelope<T> {
   object: "list";
   data: T[];
   has_more: boolean;
   next_cursor?: string | null;
+  next_offset?: number | null;
   total?: number | null;
   meta?: ClientResponseMeta;
   /**
@@ -2031,21 +2038,41 @@ function presignExpiry(
   return new Date(signed + seconds * 1000).toISOString();
 }
 
-/** The `filename="..."` of a `Content-Disposition`, or `null`. */
-function filenameFromDisposition(disposition: string | null): string | null {
+/** Decode a percent-encoded RFC 5987 value, keeping the raw text if malformed. */
+function decodeRfc5987Value(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/** The `filename*=` or `filename=` of a `Content-Disposition`, or `null`. */
+export function filenameFromDisposition(disposition: string | null): string | null {
   if (!disposition) return null;
-  const quoted = /filename\*?=(?:UTF-8'')?"([^"]+)"/i.exec(disposition);
-  const quotedFilename = quoted?.[1];
-  if (quotedFilename !== undefined) return decodeURIComponent(quotedFilename);
-  const bare = /filename\*?=(?:UTF-8'')?([^;]+)/i.exec(disposition);
-  const bareFilename = bare?.[1];
-  return bareFilename === undefined ? null : decodeURIComponent(bareFilename.trim());
+  // Prefer RFC 5987 `filename*=` when present (RFC 6266 §4.3); only this form is percent-encoded.
+  const extMatch = /(?:^|[;\s])filename\*\s*=\s*(?:"([^"]*)"|([^;]+))/i.exec(disposition);
+  const extRaw = (extMatch?.[1] ?? extMatch?.[2])?.trim();
+  if (extRaw) {
+    const rfc5987 = /^[^']*'[a-z0-9-]*'(.*)$/i.exec(extRaw);
+    const encoded = rfc5987 ? rfc5987[1] : extRaw;
+    if (encoded !== undefined && encoded.length > 0) {
+      return decodeRfc5987Value(encoded);
+    }
+  }
+  // Plain `filename=` is literal (not percent-encoded), so keep `%` untouched.
+  const quoted = /(?:^|[;\s])filename\s*=\s*"([^"]*)"/i.exec(disposition);
+  if (quoted?.[1] !== undefined) return quoted[1].length > 0 ? quoted[1] : null;
+  const bare = /(?:^|[;\s])filename\s*=\s*([^;]+)/i.exec(disposition);
+  const bareFilename = bare?.[1]?.trim();
+  return bareFilename ? bareFilename : null;
 }
 
 /** Shared paging params accepted by Stripe-style list endpoints. */
 export interface ListParams {
   limit?: number;
   cursor?: string;
+  offset?: number;
   [key: string]: ApiQueryValue;
 }
 
@@ -2447,11 +2474,28 @@ export class OxinsiderApiClient {
       { method: "GET", path: "/api/v1/datasets/whale-trades/{job_id}/download", operationId: "downloadWhaleDataset", auth: "bearer" },
       { ...options, path: { job_id: jobId } },
       async (response) => {
+        if (response.type === "opaqueredirect" || response.status === 0) {
+          throw new InvalidResponseError(
+            302,
+            "This runtime hides redirect targets: fetch with redirect: \"manual\" returned an opaque redirect, so the presigned download URL cannot be read. Run the dataset download from a server runtime (Node 22+, Deno, Bun, a Worker).",
+            null,
+          );
+        }
         const location = response.headers.get("location");
-        if (!location) throw new InvalidResponseError(response.status, "Dataset redirect has no readable Location; use a server runtime.", null);
+        if (!location) {
+          throw new InvalidResponseError(
+            response.status,
+            "GET /api/v1/datasets/whale-trades/{job_id}/download answered a redirect with no Location header.",
+            null,
+          );
+        }
         return presignedTarget(location);
       },
-      { isSuccess: (response) => response.status === 302, redirect: "manual" },
+      {
+        isSuccess: (response) =>
+          response.status === 302 || response.type === "opaqueredirect",
+        redirect: "manual",
+      },
     );
   }
 
@@ -4063,6 +4107,7 @@ export function isListEnvelope<T>(body: unknown): body is ApiListEnvelope<T> {
     data?: unknown;
     has_more?: unknown;
     next_cursor?: unknown;
+    next_offset?: unknown;
   };
   return (
     candidate.object === "list" &&
@@ -4070,6 +4115,9 @@ export function isListEnvelope<T>(body: unknown): body is ApiListEnvelope<T> {
     typeof candidate.has_more === "boolean" &&
     (candidate.next_cursor === undefined ||
       candidate.next_cursor === null ||
-      typeof candidate.next_cursor === "string")
+      typeof candidate.next_cursor === "string") &&
+    (candidate.next_offset === undefined ||
+      candidate.next_offset === null ||
+      typeof candidate.next_offset === "number")
   );
 }
