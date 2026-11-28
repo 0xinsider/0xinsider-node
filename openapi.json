@@ -880,7 +880,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1130,7 +1130,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1466,7 +1466,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1930,7 +1930,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2288,7 +2288,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2716,7 +2716,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3158,7 +3158,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3630,7 +3630,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4013,7 +4013,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4375,7 +4375,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4813,7 +4813,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5175,7 +5175,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5897,7 +5897,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6313,7 +6313,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6632,7 +6632,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7108,7 +7108,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7522,7 +7522,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7987,7 +7987,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8540,7 +8540,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9160,7 +9160,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9809,7 +9809,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10185,7 +10185,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10561,7 +10561,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10899,7 +10899,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11202,7 +11202,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11501,7 +11501,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11803,7 +11803,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12204,7 +12204,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12887,7 +12887,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13445,7 +13445,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14293,7 +14293,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14967,7 +14967,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15277,7 +15277,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15673,7 +15673,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16044,7 +16044,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16454,7 +16454,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16773,7 +16773,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17071,7 +17071,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17471,7 +17471,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18101,7 +18101,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18557,7 +18557,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18997,7 +18997,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19187,7 +19187,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19362,7 +19362,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19537,7 +19537,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19712,7 +19712,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20600,7 +20600,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20899,7 +20899,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21285,7 +21285,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21707,7 +21707,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22092,7 +22092,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22538,7 +22538,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23005,7 +23005,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23483,7 +23483,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23863,7 +23863,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24211,7 +24211,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24625,7 +24625,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25036,7 +25036,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25437,7 +25437,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25856,7 +25856,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26191,7 +26191,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26590,7 +26590,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26977,7 +26977,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27598,7 +27598,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27976,7 +27976,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28996,7 +28996,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29335,7 +29335,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29680,7 +29680,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30102,7 +30102,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30505,7 +30505,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30909,7 +30909,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31279,7 +31279,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31657,7 +31657,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31954,7 +31954,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32262,7 +32262,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32645,7 +32645,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32957,7 +32957,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33265,7 +33265,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33682,7 +33682,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34024,7 +34024,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34435,7 +34435,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34823,7 +34823,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35091,7 +35091,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required",
+            "description": "Active Pro or Max subscription required",
             "content": {
               "application/json": {
                 "schema": {
@@ -35288,7 +35288,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required",
+            "description": "Active Pro or Max subscription required",
             "content": {
               "application/json": {
                 "schema": {
@@ -35485,7 +35485,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required",
+            "description": "Active Pro or Max subscription required",
             "content": {
               "application/json": {
                 "schema": {
@@ -35767,7 +35767,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36697,7 +36697,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -37223,7 +37223,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -37620,7 +37620,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -38036,7 +38036,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -38432,7 +38432,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -38831,7 +38831,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39142,7 +39142,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39535,7 +39535,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39899,7 +39899,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -40307,7 +40307,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -40559,7 +40559,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41103,7 +41103,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41532,7 +41532,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41771,7 +41771,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41967,7 +41967,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42195,7 +42195,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43133,7 +43133,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43353,7 +43353,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43704,7 +43704,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44271,7 +44271,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44560,7 +44560,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44906,7 +44906,7 @@
             }
           },
           "402": {
-            "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+            "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -60067,7 +60067,7 @@
           "billing_url": {
             "type": "string",
             "format": "uri",
-            "description": "Where a person clears this 402 (#32592): pays the overdue invoice (reason payment_overdue) or reactivates the plan (reason subscription_inactive). Present on every 402 subscription_required, omitted on every other error. The message names the same URL; link this field instead of parsing the message."
+            "description": "Where a person clears this 402 (#32592): pays the overdue invoice (reason payment_overdue) or subscribes or reactivates Pro or Max (reason subscription_inactive). Present on every 402 subscription_required, omitted on every other error. The message names the same URL; link this field instead of parsing the message."
           },
           "reason": {
             "type": "string",
@@ -60107,7 +60107,7 @@
               "max_plan_required",
               "endpoint_retired"
             ],
-            "description": "ADDITIVE (#7209). The specific, actionable cause behind `code`, when there is one more specific than the code itself. `code` keeps its published values, so existing clients are unaffected; new clients branch on `reason`. Omitted when the code already says everything we know. pick_not_released: no Pick of the Day is published for the current product day; schedule one request against retry_at instead of polling. unknown_endpoint: the PATH is not a route on this API -- read GET /api/v1, do not retry. trader_not_tracked: the wallet is real and the URL is right, but the trader is not on the warm sync tier (the wallets we sync most often) -- stop asking for this wallet. market_out_of_scope (404 not_found, #27303): the market or event is real and the URL is right, but 0xinsider serves sports and esports markets only -- stop asking for this market; neither a retry nor another URL for it can succeed. fill_history_too_large (404 not_found, #33245): the wallet and market are tracked, but the position timeline sums every earlier fill into its running totals and this wallet has more than 20,000 fills on the market before the requested page -- stop asking for this pair; neither a retry nor another page can succeed. kickoff_roster_pending (404 not_found, #34064): as_of=kickoff on a game moneyline whose kickoff is still ahead or less than 30 s past, so its kickoff roster is not served yet; retry_at is 30 s after kickoff, and a read before it cannot succeed. kickoff_roster_not_captured (404 not_found, #34064): as_of=kickoff on a market with no stored kickoff roster (not a game moneyline, a game that kicked off before the capture shipped, a game whose live score showed play before its listed kickoff, or no complete holder population held before kickoff); terminal for that market, and the current roster is never served in its place. cursor_expired: pagination went stale mid-walk -- re-request the first page and continue. read_model_warming: the requested endpoint cannot serve its read model yet; exact causes are endpoint-specific and can include a cold or contended refresh or a dependency that prevented refresh. database_unavailable: the API's database or its connection pool is temporarily unreachable (a connection-class failure, not a query fault); code stays rate_limit_unavailable, nothing is rate-limited, retry after Retry-After / retry_at. idempotency_in_progress: retain the exact Idempotency-Key and request body, then retry shortly. webhook_delivery_in_progress: retry the URL or signing-secret configuration change after the destination's active request completes. request_accounting_unavailable: accounting capacity is unavailable before the handler executes; retry after Retry-After / retry_at. sandbox_api_key: the credential is a sandbox key (oxi_sk_test_) from POST /api/v1/agents/register, which only the sandbox server accepts -- call the sandbox base URL with it, or get a live key or OAuth access token; do not retry it here. api_key_in_query: the key was sent as a ?token= query parameter, which no route reads because URLs land in logs and history; the key itself was not checked -- resend it as Authorization: Bearer. subscription_inactive: the key is valid but the account's Pro subscription has lapsed (402 subscription_required); permanent until a person reactivates at https://0xinsider.com/billing, which the message names -- stop retrying on a schedule and surface the link. The key owner is emailed once per lapse. payment_overdue (402 subscription_required, #32592): the key is valid and the account still has its plan, but its latest subscription invoice is unpaid (Stripe past_due or unpaid), so paid access is paused; permanent until a person pays at billing_url (https://0xinsider.com/billing) -- stop retrying on a schedule and surface the link. The key works again the moment the invoice is paid. GET /api/v1/me and GET /api/v1/usage keep answering. monthly_quota_exceeded: the account has used the requests its plan includes for the UTC calendar month (429 rate_limited); retry_at and Retry-After name the first of next month, the only retry that can succeed, and the message names https://0xinsider.com/developers, where pay as you go for requests over the quota is turned on. The X-Monthly-Quota-Limit, X-Monthly-Quota-Remaining and X-Monthly-Quota-Reset headers on every authenticated response say how close the account is. invalid_query, invalid_path, invalid_body (400 bad_request, #16146): a query parameter, a path segment or the JSON body did not parse or does not fit the route's schema, so no handler ran; param names the field when the parser named one (a query key, a path segment, a JSON path such as traders[0], or body); fix the request, never retry it as sent. unsupported_media_type (415 bad_request, param content-type): send the body with Content-Type: application/json. payload_too_large (413 bad_request, param body): the body is over 1048576 bytes. method_not_allowed (405 bad_request): the path is a route but not with this method; the Allow header names the methods it serves. ip_rate_limited (429 rate_limited, #16380): the per-address budget every caller behind one IP shares, counted before authentication, is spent; not the key's own window, and the RateLimit-* headers describe that bucket. ip_throttled (429 rate_limited): the address is in a cooldown after sustained over-limit traffic; Retry-After is minutes to days, and a request before it does not shorten the cooldown. cold_read_limited (429 rate_limited, #28752, #34815): the account has used its share of cold reads on a route, requests whose answer is not cached, each of which reads Polymarket: GET /api/v1/market/{condition_id}/holders for a market whose roster is not cached (6 a minute, in bursts of up to 400), and GET /api/v1/market/{condition_id}/candles at 5m or 1h for a window not cached (6 a minute, in bursts of up to 30); not the per-minute window, so a cached answer still answers, and the next cold read is admitted at Retry-After. max_plan_required (403 forbidden, #23085): the key is valid and its account is on Pro, but the route is part of Max (GET /api/v1/edge-hunter); every Pro route keeps working with the same key, so do not disable it. The message names https://0xinsider.com/pricing, where the account upgrades; a retry never clears it. endpoint_retired (410): this legacy sports endpoint no longer serves data. Migrate to GET /api/v1/edge-hunter; retrying the retired path cannot succeed."
+            "description": "ADDITIVE (#7209). The specific, actionable cause behind `code`, when there is one more specific than the code itself. `code` keeps its published values, so existing clients are unaffected; new clients branch on `reason`. Omitted when the code already says everything we know. pick_not_released: no Pick of the Day is published for the current product day; schedule one request against retry_at instead of polling. unknown_endpoint: the PATH is not a route on this API -- read GET /api/v1, do not retry. trader_not_tracked: the wallet is real and the URL is right, but the trader is not on the warm sync tier (the wallets we sync most often) -- stop asking for this wallet. market_out_of_scope (404 not_found, #27303): the market or event is real and the URL is right, but 0xinsider serves sports and esports markets only -- stop asking for this market; neither a retry nor another URL for it can succeed. fill_history_too_large (404 not_found, #33245): the wallet and market are tracked, but the position timeline sums every earlier fill into its running totals and this wallet has more than 20,000 fills on the market before the requested page -- stop asking for this pair; neither a retry nor another page can succeed. kickoff_roster_pending (404 not_found, #34064): as_of=kickoff on a game moneyline whose kickoff is still ahead or less than 30 s past, so its kickoff roster is not served yet; retry_at is 30 s after kickoff, and a read before it cannot succeed. kickoff_roster_not_captured (404 not_found, #34064): as_of=kickoff on a market with no stored kickoff roster (not a game moneyline, a game that kicked off before the capture shipped, a game whose live score showed play before its listed kickoff, or no complete holder population held before kickoff); terminal for that market, and the current roster is never served in its place. cursor_expired: pagination went stale mid-walk -- re-request the first page and continue. read_model_warming: the requested endpoint cannot serve its read model yet; exact causes are endpoint-specific and can include a cold or contended refresh or a dependency that prevented refresh. database_unavailable: the API's database or its connection pool is temporarily unreachable (a connection-class failure, not a query fault); code stays rate_limit_unavailable, nothing is rate-limited, retry after Retry-After / retry_at. idempotency_in_progress: retain the exact Idempotency-Key and request body, then retry shortly. webhook_delivery_in_progress: retry the URL or signing-secret configuration change after the destination's active request completes. request_accounting_unavailable: accounting capacity is unavailable before the handler executes; retry after Retry-After / retry_at. sandbox_api_key: the credential is a sandbox key (oxi_sk_test_) from POST /api/v1/agents/register, which only the sandbox server accepts -- call the sandbox base URL with it, or get a live key or OAuth access token; do not retry it here. api_key_in_query: the key was sent as a ?token= query parameter, which no route reads because URLs land in logs and history; the key itself was not checked -- resend it as Authorization: Bearer. subscription_inactive (402 subscription_required): the key is valid but the account has no active Pro or Max subscription, because the plan lapsed or the account never had one, so data requests answer 402; GET /api/v1/me, GET /api/v1/usage and the MCP tools get_account and get_usage still answer. Permanent until a person subscribes or reactivates at https://0xinsider.com/billing, which the message names -- a retry never clears it, so stop retrying on a schedule and surface the link. The key owner is emailed once per lapse, or once for an account that never paid. payment_overdue (402 subscription_required, #32592): the key is valid and the account still has its plan, but its latest subscription invoice is unpaid (Stripe past_due or unpaid), so paid access is paused; permanent until a person pays at billing_url (https://0xinsider.com/billing) -- stop retrying on a schedule and surface the link. The key works again the moment the invoice is paid. GET /api/v1/me, GET /api/v1/usage and the MCP tools get_account and get_usage still answer. monthly_quota_exceeded: the account has used the requests its plan includes for the UTC calendar month (429 rate_limited); retry_at and Retry-After name the first of next month, the only retry that can succeed, and the message names https://0xinsider.com/developers, where pay as you go for requests over the quota is turned on. The X-Monthly-Quota-Limit, X-Monthly-Quota-Remaining and X-Monthly-Quota-Reset headers on every authenticated response say how close the account is. invalid_query, invalid_path, invalid_body (400 bad_request, #16146): a query parameter, a path segment or the JSON body did not parse or does not fit the route's schema, so no handler ran; param names the field when the parser named one (a query key, a path segment, a JSON path such as traders[0], or body); fix the request, never retry it as sent. unsupported_media_type (415 bad_request, param content-type): send the body with Content-Type: application/json. payload_too_large (413 bad_request, param body): the body is over 1048576 bytes. method_not_allowed (405 bad_request): the path is a route but not with this method; the Allow header names the methods it serves. ip_rate_limited (429 rate_limited, #16380): the per-address budget every caller behind one IP shares, counted before authentication, is spent; not the key's own window, and the RateLimit-* headers describe that bucket. ip_throttled (429 rate_limited): the address is in a cooldown after sustained over-limit traffic; Retry-After is minutes to days, and a request before it does not shorten the cooldown. cold_read_limited (429 rate_limited, #28752, #34815): the account has used its share of cold reads on a route, requests whose answer is not cached, each of which reads Polymarket: GET /api/v1/market/{condition_id}/holders for a market whose roster is not cached (6 a minute, in bursts of up to 400), and GET /api/v1/market/{condition_id}/candles at 5m or 1h for a window not cached (6 a minute, in bursts of up to 30); not the per-minute window, so a cached answer still answers, and the next cold read is admitted at Retry-After. max_plan_required (403 forbidden, #23085): the key is valid and its account is on Pro, but the route is part of Max (GET /api/v1/edge-hunter); every Pro route keeps working with the same key, so do not disable it. The message names https://0xinsider.com/pricing, where the account upgrades; a retry never clears it. endpoint_retired (410): this legacy sports endpoint no longer serves data. Migrate to GET /api/v1/edge-hunter; retrying the retired path cannot succeed."
           }
         }
       },
@@ -60448,7 +60448,7 @@
               "billing_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "Where a person clears this 402 (#32592): pays the overdue invoice (reason payment_overdue) or reactivates the plan (reason subscription_inactive). Present on every 402 subscription_required, omitted on every other error. The message names the same URL; link this field instead of parsing the message."
+                "description": "Where a person clears this 402 (#32592): pays the overdue invoice (reason payment_overdue) or subscribes or reactivates Pro or Max (reason subscription_inactive). Present on every 402 subscription_required, omitted on every other error. The message names the same URL; link this field instead of parsing the message."
               },
               "reason": {
                 "type": "string",
@@ -60488,7 +60488,7 @@
                   "max_plan_required",
                   "endpoint_retired"
                 ],
-                "description": "ADDITIVE (#7209). The specific, actionable cause behind `code`, when there is one more specific than the code itself. `code` keeps its published values, so existing clients are unaffected; new clients branch on `reason`. Omitted when the code already says everything we know. pick_not_released: no Pick of the Day is published for the current product day; schedule one request against retry_at instead of polling. unknown_endpoint: the PATH is not a route on this API -- read GET /api/v1, do not retry. trader_not_tracked: the wallet is real and the URL is right, but the trader is not on the warm sync tier (the wallets we sync most often) -- stop asking for this wallet. market_out_of_scope (404 not_found, #27303): the market or event is real and the URL is right, but 0xinsider serves sports and esports markets only -- stop asking for this market; neither a retry nor another URL for it can succeed. fill_history_too_large (404 not_found, #33245): the wallet and market are tracked, but the position timeline sums every earlier fill into its running totals and this wallet has more than 20,000 fills on the market before the requested page -- stop asking for this pair; neither a retry nor another page can succeed. kickoff_roster_pending (404 not_found, #34064): as_of=kickoff on a game moneyline whose kickoff is still ahead or less than 30 s past, so its kickoff roster is not served yet; retry_at is 30 s after kickoff, and a read before it cannot succeed. kickoff_roster_not_captured (404 not_found, #34064): as_of=kickoff on a market with no stored kickoff roster (not a game moneyline, a game that kicked off before the capture shipped, a game whose live score showed play before its listed kickoff, or no complete holder population held before kickoff); terminal for that market, and the current roster is never served in its place. cursor_expired: pagination went stale mid-walk -- re-request the first page and continue. read_model_warming: the requested endpoint cannot serve its read model yet; exact causes are endpoint-specific and can include a cold or contended refresh or a dependency that prevented refresh. database_unavailable: the API's database or its connection pool is temporarily unreachable (a connection-class failure, not a query fault); code stays rate_limit_unavailable, nothing is rate-limited, retry after Retry-After / retry_at. idempotency_in_progress: retain the exact Idempotency-Key and request body, then retry shortly. webhook_delivery_in_progress: retry the URL or signing-secret configuration change after the destination's active request completes. request_accounting_unavailable: accounting capacity is unavailable before the handler executes; retry after Retry-After / retry_at. sandbox_api_key: the credential is a sandbox key (oxi_sk_test_) from POST /api/v1/agents/register, which only the sandbox server accepts -- call the sandbox base URL with it, or get a live key or OAuth access token; do not retry it here. api_key_in_query: the key was sent as a ?token= query parameter, which no route reads because URLs land in logs and history; the key itself was not checked -- resend it as Authorization: Bearer. subscription_inactive: the key is valid but the account's Pro subscription has lapsed (402 subscription_required); permanent until a person reactivates at https://0xinsider.com/billing, which the message names -- stop retrying on a schedule and surface the link. The key owner is emailed once per lapse. payment_overdue (402 subscription_required, #32592): the key is valid and the account still has its plan, but its latest subscription invoice is unpaid (Stripe past_due or unpaid), so paid access is paused; permanent until a person pays at billing_url (https://0xinsider.com/billing) -- stop retrying on a schedule and surface the link. The key works again the moment the invoice is paid. GET /api/v1/me and GET /api/v1/usage keep answering. monthly_quota_exceeded: the account has used the requests its plan includes for the UTC calendar month (429 rate_limited); retry_at and Retry-After name the first of next month, the only retry that can succeed, and the message names https://0xinsider.com/developers, where pay as you go for requests over the quota is turned on. The X-Monthly-Quota-Limit, X-Monthly-Quota-Remaining and X-Monthly-Quota-Reset headers on every authenticated response say how close the account is. invalid_query, invalid_path, invalid_body (400 bad_request, #16146): a query parameter, a path segment or the JSON body did not parse or does not fit the route's schema, so no handler ran; param names the field when the parser named one (a query key, a path segment, a JSON path such as traders[0], or body); fix the request, never retry it as sent. unsupported_media_type (415 bad_request, param content-type): send the body with Content-Type: application/json. payload_too_large (413 bad_request, param body): the body is over 1048576 bytes. method_not_allowed (405 bad_request): the path is a route but not with this method; the Allow header names the methods it serves. ip_rate_limited (429 rate_limited, #16380): the per-address budget every caller behind one IP shares, counted before authentication, is spent; not the key's own window, and the RateLimit-* headers describe that bucket. ip_throttled (429 rate_limited): the address is in a cooldown after sustained over-limit traffic; Retry-After is minutes to days, and a request before it does not shorten the cooldown. cold_read_limited (429 rate_limited, #28752, #34815): the account has used its share of cold reads on a route, requests whose answer is not cached, each of which reads Polymarket: GET /api/v1/market/{condition_id}/holders for a market whose roster is not cached (6 a minute, in bursts of up to 400), and GET /api/v1/market/{condition_id}/candles at 5m or 1h for a window not cached (6 a minute, in bursts of up to 30); not the per-minute window, so a cached answer still answers, and the next cold read is admitted at Retry-After. max_plan_required (403 forbidden, #23085): the key is valid and its account is on Pro, but the route is part of Max (GET /api/v1/edge-hunter); every Pro route keeps working with the same key, so do not disable it. The message names https://0xinsider.com/pricing, where the account upgrades; a retry never clears it. endpoint_retired (410): this legacy sports endpoint no longer serves data. Migrate to GET /api/v1/edge-hunter; retrying the retired path cannot succeed."
+                "description": "ADDITIVE (#7209). The specific, actionable cause behind `code`, when there is one more specific than the code itself. `code` keeps its published values, so existing clients are unaffected; new clients branch on `reason`. Omitted when the code already says everything we know. pick_not_released: no Pick of the Day is published for the current product day; schedule one request against retry_at instead of polling. unknown_endpoint: the PATH is not a route on this API -- read GET /api/v1, do not retry. trader_not_tracked: the wallet is real and the URL is right, but the trader is not on the warm sync tier (the wallets we sync most often) -- stop asking for this wallet. market_out_of_scope (404 not_found, #27303): the market or event is real and the URL is right, but 0xinsider serves sports and esports markets only -- stop asking for this market; neither a retry nor another URL for it can succeed. fill_history_too_large (404 not_found, #33245): the wallet and market are tracked, but the position timeline sums every earlier fill into its running totals and this wallet has more than 20,000 fills on the market before the requested page -- stop asking for this pair; neither a retry nor another page can succeed. kickoff_roster_pending (404 not_found, #34064): as_of=kickoff on a game moneyline whose kickoff is still ahead or less than 30 s past, so its kickoff roster is not served yet; retry_at is 30 s after kickoff, and a read before it cannot succeed. kickoff_roster_not_captured (404 not_found, #34064): as_of=kickoff on a market with no stored kickoff roster (not a game moneyline, a game that kicked off before the capture shipped, a game whose live score showed play before its listed kickoff, or no complete holder population held before kickoff); terminal for that market, and the current roster is never served in its place. cursor_expired: pagination went stale mid-walk -- re-request the first page and continue. read_model_warming: the requested endpoint cannot serve its read model yet; exact causes are endpoint-specific and can include a cold or contended refresh or a dependency that prevented refresh. database_unavailable: the API's database or its connection pool is temporarily unreachable (a connection-class failure, not a query fault); code stays rate_limit_unavailable, nothing is rate-limited, retry after Retry-After / retry_at. idempotency_in_progress: retain the exact Idempotency-Key and request body, then retry shortly. webhook_delivery_in_progress: retry the URL or signing-secret configuration change after the destination's active request completes. request_accounting_unavailable: accounting capacity is unavailable before the handler executes; retry after Retry-After / retry_at. sandbox_api_key: the credential is a sandbox key (oxi_sk_test_) from POST /api/v1/agents/register, which only the sandbox server accepts -- call the sandbox base URL with it, or get a live key or OAuth access token; do not retry it here. api_key_in_query: the key was sent as a ?token= query parameter, which no route reads because URLs land in logs and history; the key itself was not checked -- resend it as Authorization: Bearer. subscription_inactive (402 subscription_required): the key is valid but the account has no active Pro or Max subscription, because the plan lapsed or the account never had one, so data requests answer 402; GET /api/v1/me, GET /api/v1/usage and the MCP tools get_account and get_usage still answer. Permanent until a person subscribes or reactivates at https://0xinsider.com/billing, which the message names -- a retry never clears it, so stop retrying on a schedule and surface the link. The key owner is emailed once per lapse, or once for an account that never paid. payment_overdue (402 subscription_required, #32592): the key is valid and the account still has its plan, but its latest subscription invoice is unpaid (Stripe past_due or unpaid), so paid access is paused; permanent until a person pays at billing_url (https://0xinsider.com/billing) -- stop retrying on a schedule and surface the link. The key works again the moment the invoice is paid. GET /api/v1/me, GET /api/v1/usage and the MCP tools get_account and get_usage still answer. monthly_quota_exceeded: the account has used the requests its plan includes for the UTC calendar month (429 rate_limited); retry_at and Retry-After name the first of next month, the only retry that can succeed, and the message names https://0xinsider.com/developers, where pay as you go for requests over the quota is turned on. The X-Monthly-Quota-Limit, X-Monthly-Quota-Remaining and X-Monthly-Quota-Reset headers on every authenticated response say how close the account is. invalid_query, invalid_path, invalid_body (400 bad_request, #16146): a query parameter, a path segment or the JSON body did not parse or does not fit the route's schema, so no handler ran; param names the field when the parser named one (a query key, a path segment, a JSON path such as traders[0], or body); fix the request, never retry it as sent. unsupported_media_type (415 bad_request, param content-type): send the body with Content-Type: application/json. payload_too_large (413 bad_request, param body): the body is over 1048576 bytes. method_not_allowed (405 bad_request): the path is a route but not with this method; the Allow header names the methods it serves. ip_rate_limited (429 rate_limited, #16380): the per-address budget every caller behind one IP shares, counted before authentication, is spent; not the key's own window, and the RateLimit-* headers describe that bucket. ip_throttled (429 rate_limited): the address is in a cooldown after sustained over-limit traffic; Retry-After is minutes to days, and a request before it does not shorten the cooldown. cold_read_limited (429 rate_limited, #28752, #34815): the account has used its share of cold reads on a route, requests whose answer is not cached, each of which reads Polymarket: GET /api/v1/market/{condition_id}/holders for a market whose roster is not cached (6 a minute, in bursts of up to 400), and GET /api/v1/market/{condition_id}/candles at 5m or 1h for a window not cached (6 a minute, in bursts of up to 30); not the per-minute window, so a cached answer still answers, and the next cold read is admitted at Retry-After. max_plan_required (403 forbidden, #23085): the key is valid and its account is on Pro, but the route is part of Max (GET /api/v1/edge-hunter); every Pro route keeps working with the same key, so do not disable it. The message names https://0xinsider.com/pricing, where the account upgrades; a retry never clears it. endpoint_retired (410): this legacy sports endpoint no longer serves data. Migrate to GET /api/v1/edge-hunter; retrying the retired path cannot succeed."
               }
             }
           },
@@ -66809,7 +66809,7 @@
         }
       },
       "SubscriptionRequired": {
-        "description": "Active Pro subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when the Pro subscription has lapsed, or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
+        "description": "Active Pro or Max subscription required. The key is valid but the account has no paid access: error.reason is subscription_inactive when it has no active Pro or Max subscription (the plan lapsed, or the account never had one), or payment_overdue when the plan stands but its latest invoice is unpaid (#32592). error.billing_url and error.message name where a person clears it (https://0xinsider.com/billing). Permanent until a person acts: no Retry-After, never retry on a schedule.",
         "content": {
           "application/json": {
             "schema": {
