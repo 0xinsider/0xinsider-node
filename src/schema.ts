@@ -5169,6 +5169,8 @@ export type ResolutionReport = {
   scored_grades: ("S" | "A" | "B" | "C" | "D" | "F")[];
   /** The weighted share the leading side needs for a call: 0.625 for a day from 2026-11-30, under which the market counts as split. Absent for an earlier day, which calls any lead. */
   consensus_min_share?: number;
+  /** true for a day from 2026-11-30: a wallet's NO buys on all three moneyline legs of a 1X2 game are a complete set, which pays the same whatever the result, and its smallest leg is taken off each leg before the wallet's side is named. Absent for an earlier day, which counted a set as NO on every leg. */
+  complete_sets_stripped?: boolean;
 };
 
 export type ResponseMeta = {
