@@ -3220,6 +3220,8 @@ export type MarketSnapshot = {
     top_of_book: MarketSnapshotFreshness;
     /** Freshness requires the dedicated two-second post-publication marker to match the retained vintage and non-invalidated data timestamp; timestamp presence alone is insufficient. as_of records compute start, so stale_after_s is omitted rather than implying as_of plus two seconds. Missing membership is not_live only in a fresh source; stale membership remains stale and unreadable source data is unavailable. Repeated lookups reuse the shared payload and typed index for an unchanged generation. */
     live_sports: MarketSnapshotFreshness;
+    /** The clarifications mirror. as_of is its last read of Polymarket's whole listing; fresh within stale_after_s (900); stale past it (reason listing_older_than_15m), when a clarification posted since may be missing; unavailable (reason listing_not_yet_read or store_read_failed) when clarifications is null. */
+    clarifications: MarketSnapshotFreshness;
   };
   /** Price and spread trust metadata. Present only when expand=trust or expand[]=trust is requested. */
   trust?: MarketSnapshotTrust;
@@ -3239,6 +3241,14 @@ export type MarketSnapshot = {
     winning_outcome_index: number | null;
     oracle_updated_at: string | null;
   };
+  /** Polymarket's clarifications of this market, oldest post first: the notes it posts after trading begins on how the market settles, quoted as published. Read from 0xinsider's mirror of Gamma GET /market-clarifications, never from Polymarket on this request. An empty list means the market has none as of freshness.clarifications.as_of; null means unknown, and freshness.clarifications says why (listing_not_yet_read or store_read_failed). */
+  clarifications: ({
+    clear_book: boolean | null;
+    id: number;
+    posted_at: string | null;
+    text: string;
+    tx_hash: string | null;
+  })[] | null;
 };
 
 export type MarketSnapshotFreshness = {
