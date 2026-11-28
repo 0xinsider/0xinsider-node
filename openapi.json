@@ -23177,7 +23177,7 @@
       "get": {
         "operationId": "getMarketSnapshot",
         "summary": "Get market live snapshot",
-        "description": "Provider-first market card snapshot with canonical identity, outcome labels, cached top-of-book when available, liquidity, live sports context, and explicit freshness/unavailable states. The first read of an open market no reader holds answers top_of_book reason cache_miss and starts its live book: read again after 1 second.",
+        "description": "Provider-first market card snapshot with canonical identity, outcome labels, cached top-of-book when available, liquidity, live sports context, Polymarket's clarifications of how the market settles (quoted unedited, from a mirror of Gamma GET /market-clarifications refreshed every minute), and explicit freshness/unavailable states. The first read of an open market no reader holds answers top_of_book reason cache_miss and starts its live book: read again after 1 second.",
         "tags": ["Markets"],
         "parameters": [
           {
@@ -23353,8 +23353,23 @@
                             "source": "live_sports_cache",
                             "as_of": "2026-09-22T03:07:54.424925Z",
                             "reason": "live_sports_soft_ttl_expired"
+                          },
+                          "clarifications": {
+                            "status": "fresh",
+                            "source": "polymarket_gamma_market_clarifications",
+                            "as_of": "2026-09-22T03:07:41.204113Z",
+                            "stale_after_s": 900
                           }
-                        }
+                        },
+                        "clarifications": [
+                          {
+                            "id": 22163,
+                            "text": "This market will immediately resolve to \"No\". Total net losing positions held at the time of this clarification will be refunded.",
+                            "posted_at": "2026-09-19T01:45:18.843651Z",
+                            "clear_book": true,
+                            "tx_hash": "0xdc3cce8450c376af50583f5acb59c1c07fb59ca6c877caacc1719af7489fd789"
+                          }
+                        ]
                       },
                       "meta": {
                         "request_id": "req_example",
@@ -59345,7 +59360,15 @@
       },
       "MarketSnapshot": {
         "type": "object",
-        "required": ["market", "outcomes", "liquidity", "sports", "freshness", "settlement"],
+        "required": [
+          "market",
+          "outcomes",
+          "liquidity",
+          "sports",
+          "freshness",
+          "settlement",
+          "clarifications"
+        ],
         "properties": {
           "market": {
             "type": "object",
@@ -59543,7 +59566,7 @@
           },
           "freshness": {
             "type": "object",
-            "required": ["market_data", "top_of_book", "live_sports"],
+            "required": ["market_data", "top_of_book", "live_sports", "clarifications"],
             "properties": {
               "market_data": {
                 "$ref": "#/components/schemas/MarketSnapshotFreshness"
@@ -59554,6 +59577,10 @@
               "live_sports": {
                 "$ref": "#/components/schemas/MarketSnapshotFreshness",
                 "description": "Freshness requires the dedicated two-second post-publication marker to match the retained vintage and non-invalidated data timestamp; timestamp presence alone is insufficient. as_of records compute start, so stale_after_s is omitted rather than implying as_of plus two seconds. Missing membership is not_live only in a fresh source; stale membership remains stale and unreadable source data is unavailable. Repeated lookups reuse the shared payload and typed index for an unchanged generation."
+              },
+              "clarifications": {
+                "$ref": "#/components/schemas/MarketSnapshotFreshness",
+                "description": "The clarifications mirror. as_of is its last read of Polymarket's whole listing; fresh within stale_after_s (900); stale past it (reason listing_older_than_15m), when a clarification posted since may be missing; unavailable (reason listing_not_yet_read or store_read_failed) when clarifications is null."
               }
             }
           },
@@ -59642,6 +59669,32 @@
               "oracle_updated_at": {
                 "type": ["string", "null"],
                 "format": "date-time"
+              }
+            }
+          },
+          "clarifications": {
+            "description": "Polymarket's clarifications of this market, oldest post first: the notes it posts after trading begins on how the market settles, quoted as published. Read from 0xinsider's mirror of Gamma GET /market-clarifications, never from Polymarket on this request. An empty list means the market has none as of freshness.clarifications.as_of; null means unknown, and freshness.clarifications says why (listing_not_yet_read or store_read_failed).",
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "required": ["id", "text", "posted_at", "clear_book", "tx_hash"],
+              "properties": {
+                "clear_book": {
+                  "type": ["boolean", "null"]
+                },
+                "id": {
+                  "type": "integer"
+                },
+                "posted_at": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "tx_hash": {
+                  "type": ["string", "null"]
+                }
               }
             }
           }
