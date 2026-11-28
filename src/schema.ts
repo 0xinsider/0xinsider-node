@@ -2218,11 +2218,11 @@ export type GameStatus = {
   clock?: string;
   /** Whether the game is in play. It is the provider's own in-play flag, except that three cases read false: a game the provider reports suspended (period SUS), a game rescheduled to a later kickoff, and a game that the provider still lists in play with no live score feed and no change of period or score for 3 hours (state names the sports and when those 3 hours start). Omitted when no live-score frame exists, which is not the same as false. */
   live?: boolean;
-  /** Whether the game is over. Always present. */
+  /** Whether the game is over. Always present. It turns back to false in one case: an ATP, WTA or Davis Cup singles match that the Polymarket Sports WebSocket reported over, then sent in play with a score past the one it ended on, before the moneyline resolved. The game then reads live, with ended_at null, until its next end. */
   ended: boolean;
-  /** When the game ended (RFC 3339 UTC), as first observed. Always present. It is null unless state is ended and an end was observed. It is never inferred from the kickoff, the clock or the market's resolution. Null on an ended game means the end time is unknown, and games that ended before this field shipped carry null. ended_at_source names who observed it. */
+  /** When the game ended (RFC 3339 UTC), as observed. Always present. It is null unless state is ended and an end was observed. It is never inferred from the kickoff, the clock or the market's resolution. Null on an ended game means the end time is unknown, and games that ended before this field shipped carry null. ended_at_source names who observed it. */
   ended_at: string | null;
-  /** Who observed ended_at. Always present, and null exactly when ended_at is null. sports_ws: the first Polymarket Sports WebSocket frame that reported the game final, at the time it was received. gamma_finished: for a game no such frame ended, Polymarket's own event finish time, served only when it is earlier than the market's resolution and never for a fight card (MMA, boxing). */
+  /** Who observed ended_at. Always present, and null exactly when ended_at is null. sports_ws: the first Polymarket Sports WebSocket frame that reported the game final, at the time it was received; for a tennis match the feed played on after an end (see ended), the first such frame after that play. gamma_finished: for a game no such frame ended, Polymarket's own event finish time, served only when it is earlier than the market's resolution and never for a fight card (MMA, boxing). */
   ended_at_source: "sports_ws" | "gamma_finished" | null;
   /** The live-score feed's period string, verbatim. Omitted when the provider sent none. */
   provider_period?: string;
