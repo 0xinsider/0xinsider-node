@@ -3003,13 +3003,14 @@ export type MarketHoldersScan = {
   wallet_count: number;
 };
 
+/** Wallets netting one side by grade, B included: s + a is that side's count, and b is the B wallets beside it, in no total (#36945). */
 export type MarketHoldersSideGrades = {
   s: number;
   a: number;
   b: number;
 };
 
-/** The rows' current_value_usd per grade on one side, over the same wallets and values as that side's usd total. Each value is rounded to the cent after summing, so s + a + b can differ from the side total by up to 2 cents. */
+/** The rows' current_value_usd per grade on one side, on the same values as that side's usd total, which counts S and A wallets (#36945): s + a is that total, and b is the B wallets' value beside it, in no total. Before #36945 the total was s + a + b. */
 export type MarketHoldersSideGradeUsd = {
   /** USD held by S-grade wallets netting this side. */
   s: number;
@@ -3019,23 +3020,27 @@ export type MarketHoldersSideGradeUsd = {
   b: number;
 };
 
-/** Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. */
+/** Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count S and A wallets, the graded money; the per-grade splits list B beside them, in no total (#36945, November 2026; before, every total counted B). A stored kickoff roster's totals are recomputed on the same basis. */
 export type MarketHoldersTotals = {
-  /** Distinct graded wallets with net exposure; a two-sided wallet counts once. */
+  /** Distinct S and A wallets with net exposure; a two-sided wallet counts once. B wallets are in yes_grades.b and no_grades.b. */
   graded_count: number;
+  /** S and A wallets netting YES: yes_grades.s + yes_grades.a. */
   yes_count: number;
+  /** S and A wallets netting NO: no_grades.s + no_grades.a. */
   no_count: number;
+  /** The S and A wallets' net YES shares. */
   yes_shares: number;
+  /** The S and A wallets' net NO shares. */
   no_shares: number;
-  /** The rows' current_value_usd summed over the graded wallets netting YES: a wallet holding both outcomes counts at its net shares' value. */
+  /** The rows' current_value_usd summed over the S and A wallets netting YES: a wallet holding both outcomes counts at its net shares' value. */
   yes_usd: number;
-  /** The rows' current_value_usd summed over the graded wallets netting NO: a wallet holding both outcomes counts at its net shares' value. */
+  /** The rows' current_value_usd summed over the S and A wallets netting NO: a wallet holding both outcomes counts at its net shares' value. */
   no_usd: number;
   yes_grades: MarketHoldersSideGrades;
   no_grades: MarketHoldersSideGrades;
-  /** yes_usd split by grade: where the S, A and B money on YES sits. */
+  /** YES value by grade: s + a is yes_usd; b is the B wallets' value, in no total. */
   yes_grade_usd: MarketHoldersSideGradeUsd;
-  /** no_usd split by grade: where the S, A and B money on NO sits. */
+  /** NO value by grade: s + a is no_usd; b is the B wallets' value, in no total. */
   no_grade_usd: MarketHoldersSideGradeUsd;
 };
 
@@ -7809,11 +7814,11 @@ export interface OperationQuery {
   getMarketHolders: {
     /** Keep holders netting one side. `all` (default) lists both. */
     outcome?: "yes" | "no" | "all";
-    /** Narrow within the graded cohort: `S` keeps S, `A` keeps S and A, `B` (default) keeps S, A and B. `C`, `D` and `F` are rejected with 400: the route lists the S/A/B cohort only. The cohort is the wallet's current grade (`traders.latest_grade`), so no value here reaches a C, D, F or ungraded holder; those are counted only in `scan.wallet_count`. `min_grade=D` on GET /api/v1/positions does return C and D, which is one of the three reasons the two routes' counts differ for the same market. */
+    /** Narrow within the graded cohort: `S` keeps S, `A` (default) keeps S and A, the graded money, `B` keeps S, A and B. The default was `B` until #36945 (November 2026); pass `min_grade=B` for the whole roster. `C`, `D` and `F` are rejected with 400: the route lists the S/A/B cohort only. The cohort is the wallet's current grade (`traders.latest_grade`), so no value here reaches a C, D, F or ungraded holder; those are counted only in `scan.wallet_count`. `min_grade=D` on GET /api/v1/positions does return C and D, which is one of the three reasons the two routes' counts differ for the same market. */
     min_grade?: "S" | "A" | "B";
     /** Maximum holders per page. Out-of-range values are clamped to 1..100. */
     limit?: number;
-    /** Opaque pagination cursor from the previous response's next_cursor. New cursors carry an absolute next offset bound to normalized condition_id, outcome and effective min_grade, so limit can change without skipping or repeating rows on the same roster. Different market/filter bindings return 400 bad_request with param=cursor; omitted filters match all/B and mkt_-prefixed IDs match their raw condition_id. Page-only cursors from before 2026-10-02 are no longer accepted and return 400 bad_request with param=cursor; restart without a cursor. A cursor remains valid across roster refreshes, which can still repeat or skip holders as the live roster changes. A cursor also carries as_of: replay it with the same as_of, or receive 400 bad_request with param=cursor. */
+    /** Opaque pagination cursor from the previous response's next_cursor. New cursors carry an absolute next offset bound to normalized condition_id, outcome and effective min_grade, so limit can change without skipping or repeating rows on the same roster. Different market/filter bindings return 400 bad_request with param=cursor; omitted filters match all/A (all/B for a cursor from before #36945, which now returns that 400 without min_grade=B) and mkt_-prefixed IDs match their raw condition_id. Page-only cursors from before 2026-10-02 are no longer accepted and return 400 bad_request with param=cursor; restart without a cursor. A cursor remains valid across roster refreshes, which can still repeat or skip holders as the live roster changes. A cursor also carries as_of: replay it with the same as_of, or receive 400 bad_request with param=cursor. */
     cursor?: string;
     /** kickoff: the roster as it stood at the game's kickoff, for a sports or esports game moneyline (#34064). Omit it for the current roster; any other value is 400 bad_request with param=as_of. Holders, shares, current_value_usd and the population come from the newest complete holder walk or pregame census held in the 15 minutes before kickoff (as_of.population_fetched_at, as much as about 4 hours before kickoff); grades, badges and category records were read when the roster was computed (as_of.captured_at). Both are before as_of.kickoff_at, and the stored roster is never rewritten after it. market.status and market.end_date are read now; everything else is the kickoff instant's. Until 30 s after kickoff: 404 not_found, error.reason kickoff_roster_pending, retry_at at that instant. No stored roster (not a game moneyline, a game that kicked off before the capture shipped, a game whose live score showed play before its listed kickoff, or no complete population held before kickoff): 404 not_found, error.reason kickoff_roster_not_captured, terminal for that market. A census population keeps no display names, so every holder's name is null (as_of.population_source census). */
     as_of?: "kickoff";
