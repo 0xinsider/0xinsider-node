@@ -3281,7 +3281,8 @@ export class OxinsiderApiClient {
   /**
    * The graded holders of up to 25 of one game's markets in one request
    * (`GET /api/v1/games/{event_slug}/holders`): each item is
-   * {@link getMarketHolders} for one market, unfiltered and cut to `limit`.
+   * {@link getMarketHolders} for one market with `min_grade: "B"` (S, A and B
+   * rows), cut to `limit`; the `totals` count S and A wallets (#36945).
    * Batch envelope, so `meta` is the batch's own. With `params.as_of:
    * "kickoff"` (#34064) each item is that market's stored kickoff roster, or an
    * item error whose `reason` is `kickoff_roster_pending` or
@@ -3341,13 +3342,15 @@ export class OxinsiderApiClient {
   }
 
   /**
-   * One page of a market's graded (S/A/B) holder roster from a complete
-   * provider holder scan: the roster a Pick of the Day draws its holder list
-   * from, for any market.
+   * One page of a market's graded holder roster from a complete provider
+   * holder scan: S and A wallets by default, `params.min_grade: "B"` adds B
+   * (#36945; before, the default listed B).
    * `params.outcome` (`yes` | `no` | `all`), `params.min_grade` (`S` | `A` |
    * `B`), `params.limit` and `params.cursor` (the previous page's opaque `next_cursor`). The page carries
    * the `market`, `scan` and roster `totals` beside `data`; `total` is the
-   * count matching the filters across every page.
+   * count matching the filters across every page. The `totals` count S and
+   * A wallets, the graded money; their `*_grades` and `*_grade_usd` splits
+   * add B.
    *
    * `params.as_of: "kickoff"` (#34064) pages a game moneyline's roster as it
    * was stored at kickoff instead, with its clocks in `as_of` and

@@ -20279,7 +20279,7 @@
       "get": {
         "operationId": "getMarketHolders",
         "summary": "List a market's graded holders",
-        "description": "The graded holder roster of one market, the roster a Pick of the Day draws its holder list from, for any Polymarket market: every S/A/B wallet with open shares on either outcome, from a complete provider holder scan, each with its net shares, their value (Polymarket's own currentValue for the leg, scaled to the net shares for a wallet holding both outcomes), its grade, its win record in the market's category with the price edge the event page prints beside it (`category_price_edge`, or `category_price_edge_hold` for the reason it prints none, the same figures GET /api/v1/market/{condition_id}/top-holders carries), and its badges. Both outcomes are listed; a wallet holding both is listed once on its net side. Ordered by current_value_usd DESC, then shares DESC, then address. The roster is computed at most once a minute per market and shared by every caller; a page is cut from that roster, so paging is cheap and `total` is exact. An answer whose scan saw no wallet at all (`scan.wallet_count` 0), on an open market before its end date, is kept for up to an hour while no trade in that market is seen after the scan; `meta.cache_age_s` gives its age. The route never widens past the graded cohort: `scan.wallet_count` reports every wallet the walk saw, graded or not. When a complete scan cannot be made in time (incomplete, unstable, failed or past its budget), the answer is the market's last complete roster from the past 15 minutes, or from the past 60 minutes when Polymarket's holder data failed and the game has not started (#36708), a 200 marked stale in `data_quality` (below); with none kept it is a 503 with Retry-After, never a shorter list. A roster still being computed 200 ms into the request is answered from the market's roster kept from the past 15 minutes, marked stale the same way, while the computation finishes for the next read; with none kept, the request waits for it (#36778). Cold reads are shared per account (#28752): a request for a market with no cached roster and no cached complete scan walks Polymarket, and an account may start 6 such walks a minute, in bursts of up to 400. Over that share the answer is 429 rate_limited with error.reason cold_read_limited and Retry-After, and nothing is walked; a market whose roster or scan is cached, including one another caller just read, still answers and spends no share. A complete scan in which no S, A or B wallet holds either outcome is a 200 with an empty holders list and zero totals; retrying cannot change it. The cohort is S, A and B by the wallet's current grade (`traders.latest_grade`); a C, D, F or ungraded wallet is never listed here and appears only inside `scan.wallet_count`. A count here will not match GET /api/v1/positions for the same market, and the cohort is only one of three reasons: /positions reads the `wallet_positions` mirror rather than this live provider scan, and without a `wallet` its `min_size` defaults to 100 USD, so it drops the smaller legs this route keeps. Read a difference as all three, never as a grade count. Without as_of this is current state: the roster is at most 60 s old over a provider walk at most 180 s old (an answer with no wallet at all, at most an hour), `scan.fetched_at` is its timestamp, and the body carries no `data_quality`. The one exception is a kept roster (#35943): when no complete scan can be made in time, or one is still being computed 200 ms into the request (#36778), the last complete roster computed in the past 15 minutes is served as it was computed, with `data_quality.status` `stale`, its `holder_population` group on `scan.fetched_at` and its `grades_and_badges` group on the compute, each with a reason, and `meta.cached` true with `meta.cache_age_s` its age. When Polymarket's holder data failed this compute and the market's game has not reached its listed start, the bound is 60 minutes, and the reason says so (#36708); in play, and for a market with no game, it stays 15; the walk keeps running, so a read after 30 s can get a fresh roster. With as_of=kickoff (#34064) the answer is a game moneyline's roster as it stood at kickoff: the roster this route computed in the 15 minutes before kickoff over the newest complete holder population it held then, stored before kickoff and never rewritten after (a game rescheduled to a later kickoff is captured again), with each clock in `as_of` and `data_quality`. A kickoff roster stored before the net valuation shipped (#35751, November 2026) values a wallet holding both outcomes at its whole leg on its net side, not at its net shares, and keeps that value. It reads one stored row, walks nothing and spends no cold-read share. Until 30 s after kickoff it is 404 kickoff_roster_pending with retry_at at that instant; a market with no stored kickoff roster is 404 kickoff_roster_not_captured, never the current roster and never an empty list. For any other instant, snapshot this route yourself on your own schedule; the other frozen roster the API serves is `display_holders` on GET /api/v1/pick-of-the-day, for that pick's market and backed side at publication.",
+        "description": "The graded holder roster of one market, for any Polymarket market: every S/A/B wallet with open shares on either outcome, from a complete provider holder scan, each with its net shares, their value (Polymarket's own currentValue for the leg, scaled to the net shares for a wallet holding both outcomes), its grade, its win record in the market's category with the price edge the event page prints beside it (`category_price_edge`, or `category_price_edge_hold` for the reason it prints none, the same figures GET /api/v1/market/{condition_id}/top-holders carries), and its badges. Both outcomes are listed; a wallet holding both is listed once on its net side. A page lists S and A wallets by default; `min_grade=B` adds B. `totals` count S and A wallets, the graded money, and list B only in their per-grade splits (#36945, November 2026; before, the default page and the totals counted B). Ordered by current_value_usd DESC, then shares DESC, then address. The roster is computed at most once a minute per market and shared by every caller; a page is cut from that roster, so paging is cheap and `total` is exact. An answer whose scan saw no wallet at all (`scan.wallet_count` 0), on an open market before its end date, is kept for up to an hour while no trade in that market is seen after the scan; `meta.cache_age_s` gives its age. The route never widens past the graded cohort: `scan.wallet_count` reports every wallet the walk saw, graded or not. When a complete scan cannot be made in time (incomplete, unstable, failed or past its budget), the answer is the market's last complete roster from the past 15 minutes, or from the past 60 minutes when Polymarket's holder data failed and the game has not started (#36708), a 200 marked stale in `data_quality` (below); with none kept it is a 503 with Retry-After, never a shorter list. A roster still being computed 200 ms into the request is answered from the market's roster kept from the past 15 minutes, marked stale the same way, while the computation finishes for the next read; with none kept, the request waits for it (#36778). Cold reads are shared per account (#28752): a request for a market with no cached roster and no cached complete scan walks Polymarket, and an account may start 6 such walks a minute, in bursts of up to 400. Over that share the answer is 429 rate_limited with error.reason cold_read_limited and Retry-After, and nothing is walked; a market whose roster or scan is cached, including one another caller just read, still answers and spends no share. A complete scan in which no S, A or B wallet holds either outcome is a 200 with an empty holders list and zero totals; retrying cannot change it. The cohort is S, A and B by the wallet's current grade (`traders.latest_grade`); a C, D, F or ungraded wallet is never listed here and appears only inside `scan.wallet_count`. A count here will not match GET /api/v1/positions for the same market, and the cohort is only one of three reasons: /positions reads the `wallet_positions` mirror rather than this live provider scan, and without a `wallet` its `min_size` defaults to 100 USD, so it drops the smaller legs this route keeps. Read a difference as all three, never as a grade count. Without as_of this is current state: the roster is at most 60 s old over a provider walk at most 180 s old (an answer with no wallet at all, at most an hour), `scan.fetched_at` is its timestamp, and the body carries no `data_quality`. The one exception is a kept roster (#35943): when no complete scan can be made in time, or one is still being computed 200 ms into the request (#36778), the last complete roster computed in the past 15 minutes is served as it was computed, with `data_quality.status` `stale`, its `holder_population` group on `scan.fetched_at` and its `grades_and_badges` group on the compute, each with a reason, and `meta.cached` true with `meta.cache_age_s` its age. When Polymarket's holder data failed this compute and the market's game has not reached its listed start, the bound is 60 minutes, and the reason says so (#36708); in play, and for a market with no game, it stays 15; the walk keeps running, so a read after 30 s can get a fresh roster. With as_of=kickoff (#34064) the answer is a game moneyline's roster as it stood at kickoff: the roster this route computed in the 15 minutes before kickoff over the newest complete holder population it held then, stored before kickoff and never rewritten after (a game rescheduled to a later kickoff is captured again), with each clock in `as_of` and `data_quality`. A kickoff roster stored before the net valuation shipped (#35751, November 2026) values a wallet holding both outcomes at its whole leg on its net side, not at its net shares, and keeps that value. It reads one stored row, walks nothing and spends no cold-read share. Until 30 s after kickoff it is 404 kickoff_roster_pending with retry_at at that instant; a market with no stored kickoff roster is 404 kickoff_roster_not_captured, never the current roster and never an empty list. For any other instant, snapshot this route yourself on your own schedule; the other frozen roster the API serves is `display_holders` on GET /api/v1/pick-of-the-day, for that pick's market and backed side at publication.",
         "tags": ["Markets"],
         "parameters": [
           {
@@ -20314,11 +20314,11 @@
           {
             "name": "min_grade",
             "in": "query",
-            "description": "Narrow within the graded cohort: `S` keeps S, `A` keeps S and A, `B` (default) keeps S, A and B. `C`, `D` and `F` are rejected with 400: the route lists the S/A/B cohort only. The cohort is the wallet's current grade (`traders.latest_grade`), so no value here reaches a C, D, F or ungraded holder; those are counted only in `scan.wallet_count`. `min_grade=D` on GET /api/v1/positions does return C and D, which is one of the three reasons the two routes' counts differ for the same market.",
+            "description": "Narrow within the graded cohort: `S` keeps S, `A` (default) keeps S and A, the graded money, `B` keeps S, A and B. The default was `B` until #36945 (November 2026); pass `min_grade=B` for the whole roster. `C`, `D` and `F` are rejected with 400: the route lists the S/A/B cohort only. The cohort is the wallet's current grade (`traders.latest_grade`), so no value here reaches a C, D, F or ungraded holder; those are counted only in `scan.wallet_count`. `min_grade=D` on GET /api/v1/positions does return C and D, which is one of the three reasons the two routes' counts differ for the same market.",
             "schema": {
               "type": "string",
               "enum": ["S", "A", "B"],
-              "default": "B"
+              "default": "A"
             }
           },
           {
@@ -20335,7 +20335,7 @@
           {
             "name": "cursor",
             "in": "query",
-            "description": "Opaque pagination cursor from the previous response's next_cursor. New cursors carry an absolute next offset bound to normalized condition_id, outcome and effective min_grade, so limit can change without skipping or repeating rows on the same roster. Different market/filter bindings return 400 bad_request with param=cursor; omitted filters match all/B and mkt_-prefixed IDs match their raw condition_id. Page-only cursors from before 2026-10-02 are no longer accepted and return 400 bad_request with param=cursor; restart without a cursor. A cursor remains valid across roster refreshes, which can still repeat or skip holders as the live roster changes. A cursor also carries as_of: replay it with the same as_of, or receive 400 bad_request with param=cursor.",
+            "description": "Opaque pagination cursor from the previous response's next_cursor. New cursors carry an absolute next offset bound to normalized condition_id, outcome and effective min_grade, so limit can change without skipping or repeating rows on the same roster. Different market/filter bindings return 400 bad_request with param=cursor; omitted filters match all/A (all/B for a cursor from before #36945, which now returns that 400 without min_grade=B) and mkt_-prefixed IDs match their raw condition_id. Page-only cursors from before 2026-10-02 are no longer accepted and return 400 bad_request with param=cursor; restart without a cursor. A cursor remains valid across roster refreshes, which can still repeat or skip holders as the live roster changes. A cursor also carries as_of: replay it with the same as_of, or receive 400 bad_request with param=cursor.",
             "schema": {
               "type": "string"
             }
@@ -29801,7 +29801,7 @@
       "get": {
         "operationId": "getGameHolders",
         "summary": "Get a game's holders",
-        "description": "The S, A and B graded holders of up to 25 markets of one game in one call. Each item is GET /api/v1/market/{condition_id}/holders for one market, unfiltered and cut to limit, with the same market, scan and totals beside it. Pass condition_ids from GET /api/v1/games/{event_slug}/markets; a market that is not one of the game's is that item's not_found. A batch route: results preserve request order, duplicate inputs return duplicate rows, and each requested condition_id costs one batch item unit, reserved before any item is read. Each market loads its roster as the single-market route does (a 60-second cache over a complete provider holder scan). The request waits at most 150 ms for all of them together: a market whose roster is not ready by then is an item error with code rate_limit_unavailable, reason read_model_warming and retry_at, and its scan keeps running, so a retry after that time reads the cached roster. Page a market past limit on its own holders route. With as_of=kickoff each item is that market's stored kickoff roster (#34064) instead, or the item error that says why it has none. Pro and Max.",
+        "description": "The S, A and B graded holders of up to 25 markets of one game in one call. Each item is GET /api/v1/market/{condition_id}/holders for one market with min_grade=B, S, A and B, cut to limit, with the same market, scan and totals beside it; the totals count S and A wallets, the graded money (#36945). Pass condition_ids from GET /api/v1/games/{event_slug}/markets; a market that is not one of the game's is that item's not_found. A batch route: results preserve request order, duplicate inputs return duplicate rows, and each requested condition_id costs one batch item unit, reserved before any item is read. Each market loads its roster as the single-market route does (a 60-second cache over a complete provider holder scan). The request waits at most 150 ms for all of them together: a market whose roster is not ready by then is an item error with code rate_limit_unavailable, reason read_model_warming and retry_at, and its scan keeps running, so a retry after that time reads the cached roster. Page a market past limit on its own holders route. With as_of=kickoff each item is that market's stored kickoff roster (#34064) instead, or the item error that says why it has none. Pro and Max.",
         "tags": ["Games"],
         "parameters": [
           {
@@ -30000,13 +30000,13 @@
                               "wallet_count": 412
                             },
                             "totals": {
-                              "graded_count": 14,
-                              "yes_count": 9,
-                              "no_count": 5,
-                              "yes_shares": 61840.0,
-                              "no_shares": 20115.0,
-                              "yes_usd": 32775.2,
-                              "no_usd": 9454.05,
+                              "graded_count": 7,
+                              "yes_count": 5,
+                              "no_count": 2,
+                              "yes_shares": 46390.0,
+                              "no_shares": 10870.0,
+                              "yes_usd": 24590.5,
+                              "no_usd": 5120.3,
                               "yes_grades": {
                                 "s": 2,
                                 "a": 3,
@@ -58659,6 +58659,7 @@
       "MarketHoldersSideGrades": {
         "type": "object",
         "required": ["s", "a", "b"],
+        "description": "Wallets netting one side by grade, B included: s + a is that side's count, and b is the B wallets beside it, in no total (#36945).",
         "properties": {
           "s": {
             "type": "integer"
@@ -58674,7 +58675,7 @@
       "MarketHoldersSideGradeUsd": {
         "type": "object",
         "required": ["s", "a", "b"],
-        "description": "The rows' current_value_usd per grade on one side, over the same wallets and values as that side's usd total. Each value is rounded to the cent after summing, so s + a + b can differ from the side total by up to 2 cents.",
+        "description": "The rows' current_value_usd per grade on one side, on the same values as that side's usd total, which counts S and A wallets (#36945): s + a is that total, and b is the B wallets' value beside it, in no total. Before #36945 the total was s + a + b.",
         "properties": {
           "s": {
             "type": "number",
@@ -58705,31 +58706,35 @@
           "yes_grade_usd",
           "no_grade_usd"
         ],
-        "description": "Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from.",
+        "description": "Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count S and A wallets, the graded money; the per-grade splits list B beside them, in no total (#36945, November 2026; before, every total counted B). A stored kickoff roster's totals are recomputed on the same basis.",
         "properties": {
           "graded_count": {
             "type": "integer",
-            "description": "Distinct graded wallets with net exposure; a two-sided wallet counts once."
+            "description": "Distinct S and A wallets with net exposure; a two-sided wallet counts once. B wallets are in yes_grades.b and no_grades.b."
           },
           "yes_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "S and A wallets netting YES: yes_grades.s + yes_grades.a."
           },
           "no_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "S and A wallets netting NO: no_grades.s + no_grades.a."
           },
           "yes_shares": {
-            "type": "number"
+            "type": "number",
+            "description": "The S and A wallets' net YES shares."
           },
           "no_shares": {
-            "type": "number"
+            "type": "number",
+            "description": "The S and A wallets' net NO shares."
           },
           "yes_usd": {
             "type": "number",
-            "description": "The rows' current_value_usd summed over the graded wallets netting YES: a wallet holding both outcomes counts at its net shares' value."
+            "description": "The rows' current_value_usd summed over the S and A wallets netting YES: a wallet holding both outcomes counts at its net shares' value."
           },
           "no_usd": {
             "type": "number",
-            "description": "The rows' current_value_usd summed over the graded wallets netting NO: a wallet holding both outcomes counts at its net shares' value."
+            "description": "The rows' current_value_usd summed over the S and A wallets netting NO: a wallet holding both outcomes counts at its net shares' value."
           },
           "yes_grades": {
             "$ref": "#/components/schemas/MarketHoldersSideGrades"
@@ -58739,11 +58744,11 @@
           },
           "yes_grade_usd": {
             "$ref": "#/components/schemas/MarketHoldersSideGradeUsd",
-            "description": "yes_usd split by grade: where the S, A and B money on YES sits."
+            "description": "YES value by grade: s + a is yes_usd; b is the B wallets' value, in no total."
           },
           "no_grade_usd": {
             "$ref": "#/components/schemas/MarketHoldersSideGradeUsd",
-            "description": "no_usd split by grade: where the S, A and B money on NO sits."
+            "description": "NO value by grade: s + a is no_usd; b is the B wallets' value, in no total."
           }
         }
       },
