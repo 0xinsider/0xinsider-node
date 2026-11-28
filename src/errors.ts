@@ -95,9 +95,10 @@ export const API_ERROR_REASONS = [
   // 401 `invalid_api_key` refinement (#14123): the key was sent as a `?token=`
   // query parameter, which no route reads. Dispatched to ApiKeyInQueryError.
   "api_key_in_query",
-  // 402 `subscription_required` refinement (#14283): the account's Pro
-  // subscription has lapsed. Permanent until a person reactivates; the
-  // message names the URL. Carried on SubscriptionRequiredError.reason.
+  // 402 `subscription_required` refinement (#14283): the account has no
+  // active Pro or Max subscription, because the plan lapsed or it never had
+  // one. Permanent until a person subscribes or reactivates; the message
+  // names the URL. Carried on SubscriptionRequiredError.reason.
   "subscription_inactive",
   // 402 `subscription_required` refinement (#32592): the account has a plan but
   // its latest subscription invoice is unpaid. Permanent until a person pays at
@@ -474,13 +475,16 @@ export class ApiKeyInQueryError extends InvalidApiKeyError {
  * 402 - the key is valid but the account has no paid access.
  *
  * Two causes, told apart by `reason`. `subscription_inactive` (#14283): the
- * Pro subscription has lapsed, and the owner is emailed once per lapse.
+ * account has no active Pro or Max subscription, because the plan lapsed or
+ * the account never had one, and the owner is emailed once per lapse.
  * `payment_overdue` (#32592): the account still has its plan, but the latest
  * invoice is unpaid (`paymentOverdue` is `true`). Both are permanent until a
  * person acts: there is no `Retry-After`, and a retry on a schedule never
  * clears either. Stop the loop and surface `billingUrl` to your own user. The
  * key and its settings are unchanged and work again the moment the plan is
- * active or the invoice is paid.
+ * active or the invoice is paid. Meanwhile `GET /api/v1/me`,
+ * `GET /api/v1/usage` and the MCP tools `get_account` and `get_usage` still
+ * answer the same key.
  */
 export class SubscriptionRequiredError extends OxinsiderApiError {
   override readonly code = "subscription_required" as const;
