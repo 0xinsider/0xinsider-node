@@ -12356,7 +12356,7 @@
       "get": {
         "operationId": "getPickOfTheDay",
         "summary": "Get today's or a past day's Pick of the Day",
-        "description": "Returns entitled published picks for the current product day, or for the past product day named by `date`. Pro includes five selections in total: the designated free selection and the first four non-free selections in publication order. Max opens every available selection, up to twenty-five. A day can include multiple selections from the same game. Same-game picks share exposure and need not be independent; retain each `pick_id` instead of deduplicating by game. Both read resolved picks. Publication prices and backing are frozen. Without `date` or `pick_id`, a prior day never appears here.\n\nWith `date` (YYYY-MM-DD, America/New_York, before today), the response is that day's slate as the dated web page shows it, under the same tier rule: resolved picks are open to both tiers, and unresolved picks outside the tier appear as `locked_picks`. A past day carries no `scheduled_picks`. A past day with no published pick returns a final 404 `not_found` with `error.param=date` and no retry guidance. Today's date is the same read as no `date`; a date after today returns 400 `bad_request` with `error.param=date`. The archive lists every published pick with its `pick_date`.\n\nWith `pick_id` and no `date`, the response is that one pick on its own product day, whatever day published it: the read `date=<its pick_date>&pick_id=<id>` makes, under the same tier rule.\n\nStable `pick_id` values identify selections. `publication_order` describes presentation and `is_free_selection` describes access; neither is a quality rating. Standing selections retain their identity, slot, and release schedule. Later additions fill available slots. Historical IDs, order, and proof bytes remain unchanged.\n\nUnauthorized unresolved selections appear only as identity-free `locked_picks` containing `pick_rank` and `required_tier`. When only locked selections are published, HTTP 200 carries `state=none`, `picks=[]`, `pick_count=0`, and an Upgrade to Max message. Proof warming applies only to entitled picks.\n\n`scheduled_picks` contains only entitled slots and retains required `release_at` and `kickoff`. Unauthorized scheduled selections expose no game identity or release time.\n\n`more_picks_until` (top level of today's read) is the instant until which today's list can still grow: present while another pick can still be added to the day, absent once the day is final and for a past `date`. `scheduled_picks` lists only selected slots, so its absence alone does not mean the day is final. A later pick is possible, not promised; schedule one read before this instant instead of polling.\n\nFor today, when no active pick is available, including after cancelled recommendations are withdrawn, HTTP 404 carries `error.code=\"not_found\"` and `error.reason=\"pick_not_released\"`. Branch on the reason and schedule one request using `Retry-After` or `error.retry_at` instead of polling. This advisory retry does not reveal an unauthorized game's release time.\n\nFinal sporting scores are retained for resolved picks after the event is confirmed ended and both sides have verified scores. A result without a verified final stays unavailable; a win/loss outcome alone does not establish a sporting score. Existing sports_context fields and return calculations are unchanged.\n\nWithdrawn picks are excluded from current and dated recommendations, the archive, and its statistics, even after market settlement. The public ledger retains every published commitment under its original identity and proof bytes. Provider settlement still determines the recorded result. Request and response fields are unchanged.\n\n`view=summary` returns each entitled pick's identity, side, price, result, return and grade, about 600 bytes a pick, and `pick_id` narrows the set to one pick; together they read a slate, then one pick's whole record (holders, sports context, `entry_authorization`). The default `view=full` and a request without `pick_id` are unchanged. The full set of 2026-11-02 (14 picks) was 198,807 bytes, past the 50,000 characters an MCP client such as Claude Code shows of a tool result, so the MCP tool defaults to the summary.",
+        "description": "Returns entitled published picks for the current product day, or for the past product day named by `date`. Pro includes five selections in total: the designated free selection and the first four non-free selections in publication order. Max opens every available selection, up to twenty-five. New selections take at most one pick per game; historical archive days before 2026-11-25 can include same-game pairs that share exposure, so retain each `pick_id` instead of deduplicating by game. Both tiers read resolved picks. Publication prices (`backed_price`) and backing are frozen; pre-game pending picks also include optional `current_price` and `current_odds_display` from the cached CLOB midpoint, and `share_grades` (`s_a` or `s_a_b`) names the grades the pick's list and share figures hold. Without `date` or `pick_id`, a prior day never appears here.\n\nWith `date` (YYYY-MM-DD, America/New_York, before today), the response is that day's slate as the dated web page shows it, under the same tier rule: resolved picks are open to both tiers, and unresolved picks outside the tier appear as `locked_picks`. A past day carries no `scheduled_picks`. A past day with no published pick returns a final 404 `not_found` with `error.param=date` and no retry guidance. Today's date is the same read as no `date`; a date after today returns 400 `bad_request` with `error.param=date`. The archive lists every published pick with its `pick_date`.\n\nWith `pick_id` and no `date`, the response is that one pick on its own product day, whatever day published it: the read `date=<its pick_date>&pick_id=<id>` makes, under the same tier rule.\n\nStable `pick_id` values identify selections. `publication_order` describes presentation and `is_free_selection` describes access; neither is a quality rating. Standing selections retain their identity, slot, and release schedule. Later additions fill available slots. Historical IDs, order, and proof bytes remain unchanged.\n\nUnauthorized unresolved selections appear only as identity-free `locked_picks` containing `pick_rank` and `required_tier`. When only locked selections are published, HTTP 200 carries `state=none`, `picks=[]`, `pick_count=0`, and an Upgrade to Max message. Proof warming applies only to entitled picks.\n\n`scheduled_picks` contains only entitled slots and retains required `release_at` and `kickoff`. Unauthorized scheduled selections expose no game identity or release time.\n\n`more_picks_until` (top level of today's read) is the instant until which today's list can still grow: present while another pick can still be added to the day, absent once the day is final and for a past `date`. `scheduled_picks` lists only selected slots, so its absence alone does not mean the day is final. A later pick is possible, not promised; schedule one read before this instant instead of polling.\n\nFor today, when no active pick is available, including after cancelled recommendations are withdrawn, HTTP 404 carries `error.code=\"not_found\"` and `error.reason=\"pick_not_released\"`. Branch on the reason and schedule one request using `Retry-After` or `error.retry_at` instead of polling. This advisory retry does not reveal an unauthorized game's release time.\n\nFinal sporting scores are retained for resolved picks after the event is confirmed ended and both sides have verified scores. A result without a verified final stays unavailable; a win/loss outcome alone does not establish a sporting score. Existing sports_context fields and return calculations are unchanged.\n\nWithdrawn picks are excluded from current and dated recommendations, the archive, and its statistics, even after market settlement. The public ledger retains every published commitment under its original identity and proof bytes. Provider settlement still determines the recorded result. Request and response fields are unchanged.\n\n`view=summary` returns each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, `share_grades`, `entry_authorization` and `after_release_summary`, and `pick_id` narrows the set to one pick; together they read a slate, then one pick's whole record (full holder rosters and sports context). The default `view=full` and a request without `pick_id` are unchanged. The full set of 2026-11-02 (14 picks) was 198,807 bytes, past the 50,000 characters an MCP client such as Claude Code shows of a tool result, so the MCP tool defaults to the summary.",
         "tags": ["Pick of the Day"],
         "parameters": [
           {
@@ -12383,7 +12383,7 @@
             "name": "view",
             "in": "query",
             "required": false,
-            "description": "full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, price, result, return and grade (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, pick_outcome_label, outcome, backed_price, stake_usd, return_usd, unit_score, top_grade, holder_count, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view.",
+            "description": "full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, entry grant and pre-game holder-change counts (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, protocol_version, pick_outcome_label, sports_market_type, outcome, backed_price, current_price, stake_usd, return_usd, unit_score, top_grade, holder_count, share_grades, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended, entry_authorization, after_release_summary), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view.",
             "schema": {
               "type": "string",
               "enum": ["full", "summary"],
@@ -12597,6 +12597,43 @@
                                     "type": "string",
                                     "enum": ["v1", "v2"],
                                     "description": "The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market every token_id this object names is a V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2."
+                                  },
+                                  "after_release_summary": {
+                                    "type": "object",
+                                    "required": [
+                                      "holders_exited",
+                                      "holders_switched",
+                                      "holders_hedged",
+                                      "holders_reduced",
+                                      "holders_added"
+                                    ],
+                                    "properties": {
+                                      "holders_added": {
+                                        "type": "integer"
+                                      },
+                                      "holders_exited": {
+                                        "type": "integer"
+                                      },
+                                      "holders_hedged": {
+                                        "type": "integer"
+                                      },
+                                      "holders_reduced": {
+                                        "type": "integer"
+                                      },
+                                      "holders_switched": {
+                                        "type": "integer"
+                                      }
+                                    }
+                                  },
+                                  "current_price": {
+                                    "type": "number"
+                                  },
+                                  "entry_authorization": {
+                                    "$ref": "#/components/schemas/PotdEntryAuthorization"
+                                  },
+                                  "share_grades": {
+                                    "type": "string",
+                                    "enum": ["s_a", "s_a_b"]
                                   }
                                 }
                               }
@@ -56442,6 +56479,16 @@
             "type": "string",
             "enum": ["v1", "v2"],
             "description": "The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market every token_id this object names is a V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2."
+          },
+          "current_odds_display": {
+            "type": "string"
+          },
+          "current_price": {
+            "type": "number"
+          },
+          "share_grades": {
+            "type": "string",
+            "enum": ["s_a", "s_a_b"]
           }
         }
       },
@@ -67194,7 +67241,7 @@
     },
     {
       "name": "Pick of the Day",
-      "description": "One sourced sharp-money call a day: the side profitable wallets are backing, with pre-game odds, the holders, and the track record."
+      "description": "Up to twenty-five algorithmic sharp-money selections a day: the side profitable wallets are backing, with pre-game odds, the holders, and the track record."
     },
     {
       "name": "Games",

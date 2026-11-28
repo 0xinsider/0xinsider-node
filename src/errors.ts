@@ -639,9 +639,9 @@ export class RateLimitUnavailableError extends OxinsiderApiError {
  * current product day (#7209).
  *
  * This is NOT "the endpoint is broken" and NOT "the resource does not exist".
- * Qualified automatic picks publish when their final checks pass, from 3am ET,
- * no earlier than 4 hours and no later than 30 minutes before their own
- * kickoff. Picks are chosen only inside that 4-hour window; a pick whose
+ * Qualified automatic picks publish when their final checks pass, from 3am ET:
+ * new selections enter from 3 hours down to 60 minutes before kickoff, while
+ * already committed releases keep the 30-minute pre-kickoff floor. A pick whose
  * release is held waits in `scheduled_picks` until its `release_at`.
  * The product day rolls at midnight America/New_York. Until a pick publishes,
  * and on skipped days, this response is expected. Returned retry timing is

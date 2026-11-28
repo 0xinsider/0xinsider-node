@@ -3879,6 +3879,9 @@ export type PickOfTheDay = {
   sports_market_type?: string;
   /** The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market every token_id this object names is a V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2. */
   protocol_version?: "v1" | "v2";
+  current_odds_display?: string;
+  current_price?: number;
+  share_grades?: "s_a" | "s_a_b";
 };
 
 export type PickOfTheDayArchive = {
@@ -7091,6 +7094,16 @@ export interface OperationData {
       sports_market_type?: string;
       /** The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market every token_id this object names is a V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2. */
       protocol_version?: "v1" | "v2";
+      after_release_summary?: {
+        holders_added: number;
+        holders_exited: number;
+        holders_hedged: number;
+        holders_reduced: number;
+        holders_switched: number;
+      };
+      current_price?: number;
+      entry_authorization?: PotdEntryAuthorization;
+      share_grades?: "s_a" | "s_a_b";
     })[];
     proof_pending_picks?: ({
       is_free_selection: boolean;
@@ -7860,7 +7873,7 @@ export interface OperationQuery {
   getPickOfTheDay: {
     /** A product day (America/New_York) in YYYY-MM-DD format, on or before today. Omit it, or send today, for the current read. A past day with no published pick returns 404 not_found with error.param=date; a date after today, or a value that is not a date, returns 400 bad_request with error.param=date. */
     date?: string;
-    /** full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, price, result, return and grade (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, pick_outcome_label, outcome, backed_price, stake_usd, return_usd, unit_score, top_grade, holder_count, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view. */
+    /** full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, entry grant and pre-game holder-change counts (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, protocol_version, pick_outcome_label, sports_market_type, outcome, backed_price, current_price, stake_usd, return_usd, unit_score, top_grade, holder_count, share_grades, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended, entry_authorization, after_release_summary), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view. */
     view?: "full" | "summary";
     /** One entitled published pick, by its stable decimal-string pick_id. Without date it reads the pick on its own product day, whatever day published it, under the same tier rule as date with pick_id. The body carries that pick once, as picks[0], beside state, pick_date and pick_count=1. It leaves out the top-level copy of the first pick that a set read without pick_id repeats, and scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. With date, the pick must be one of that day's. A pick_id that is not among the day's entitled published picks (its own day without date, or the date sent) returns 404 not_found with error.param=pick_id, as does one that no served pick has (unknown, skipped or withdrawn); one whose holder proof is not readable yet returns 503 read_model_warming with Retry-After; a value that is not a positive canonical decimal returns 400 bad_request with error.param=pick_id. */
     pick_id?: string;
