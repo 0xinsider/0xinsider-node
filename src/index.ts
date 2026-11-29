@@ -146,6 +146,7 @@ export {
   CursorExpiredError,
   ExportIntegrityError,
   ForbiddenError,
+  InsufficientScopeError,
   IdempotencyInProgressError,
   InternalServerError,
   InvalidApiKeyError,
