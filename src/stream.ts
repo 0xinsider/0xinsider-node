@@ -683,10 +683,10 @@ async function* streamConnection(
     connection.established();
     onEstablished?.();
     const decoder = new TextDecoder();
-    const encoder = new TextEncoder();
     let buffer = "";
-    // Bytes of `buffer`: exact, since every chunk adds its own byte length and
-    // a cut re-measures the remainder. Bounded by `maxFrameBytes`.
+    // UTF-8 bytes of `buffer` and wire-byte guard for incomplete chunks;
+    // bounded by `maxFrameBytes` without per-frame Uint8Array allocations (#37151).
+    let bufferUtf8Bytes = 0;
     let bufferedBytes = 0;
     let lastSeq: number | undefined;
 
@@ -696,11 +696,18 @@ async function* streamConnection(
         connection.signal,
       );
       if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+      const prevLen = buffer.length;
+      const chunk = decoder.decode(value, { stream: true });
+      buffer += chunk;
       bufferedBytes += value.byteLength;
 
       // SSE frames are separated by a blank line. Handle CRLF and LF.
-      let sepIndex = nextFrameBoundary(buffer);
+      let cursor = 0;
+      let sepIndex = nextFrameBoundary(
+        buffer,
+        0,
+        prevLen > 2 ? prevLen - 2 : 0,
+      );
       if (sepIndex.index === -1 && bufferedBytes > maxFrameBytes) {
         throw new StreamProtocolError("frame_too_large", {
           lastSeq,
@@ -708,20 +715,20 @@ async function* streamConnection(
         });
       }
       while (sepIndex.index !== -1) {
-        const rawFrame = buffer.slice(0, sepIndex.index);
         // A complete frame is held to the same ceiling as an incomplete one,
         // before it is parsed, advances the cursor, or is yielded: a chunk
         // carrying an oversized frame and its delimiter together never reaches
         // the no-delimiter check above (#16644). `lastSeq` stays the last
         // delivered event.
-        const frameBytes = encoder.encode(rawFrame).byteLength;
+        const frameBytes = utf8ByteLength(buffer, cursor, sepIndex.index);
         if (frameBytes > maxFrameBytes) {
           throw new StreamProtocolError("frame_too_large", {
             lastSeq,
             bytes: frameBytes,
           });
         }
-        buffer = buffer.slice(sepIndex.index + sepIndex.length);
+        const rawFrame = buffer.slice(cursor, sepIndex.index);
+        cursor = sepIndex.index + sepIndex.length;
 
         const parsed = parseSseFrame(rawFrame);
         if (parsed) {
@@ -735,9 +742,23 @@ async function* streamConnection(
           yield frame;
         }
 
-        sepIndex = nextFrameBoundary(buffer);
+        sepIndex = nextFrameBoundary(buffer, cursor);
       }
-      bufferedBytes = buffer === "" ? 0 : encoder.encode(buffer).byteLength;
+      if (cursor > 0) {
+        buffer = cursor === buffer.length ? "" : buffer.slice(cursor);
+        bufferUtf8Bytes =
+          buffer === "" ? 0 : utf8ByteLength(buffer, 0, buffer.length);
+      } else if (chunk.length > 0) {
+        bufferUtf8Bytes += utf8ByteLength(chunk, 0, chunk.length);
+        if (
+          prevLen > 0 &&
+          isHighSurrogate(buffer.charCodeAt(prevLen - 1)) &&
+          isLowSurrogate(chunk.charCodeAt(0))
+        ) {
+          bufferUtf8Bytes -= 2;
+        }
+      }
+      bufferedBytes = bufferUtf8Bytes;
       if (bufferedBytes > maxFrameBytes) {
         throw new StreamProtocolError("frame_too_large", {
           lastSeq,
@@ -1549,75 +1570,168 @@ export interface ParsedSseFrame {
 
 /** Parse one SSE frame (without the trailing blank line). */
 export function parseSseFrame(raw: string): ParsedSseFrame | null {
-  const lines = raw.split(/\r?\n/);
   let event: string | undefined;
   let id: number | undefined;
-  const dataParts: string[] = [];
+  let data = "";
+  let dataLines = 0;
   let sawField = false;
 
-  for (const line of lines) {
-    if (line === "" || line.startsWith(":")) {
-      // Blank or comment line (e.g. ": keep-alive"): ignore.
-      continue;
-    }
-    const colon = line.indexOf(":");
-    const field = colon === -1 ? line : line.slice(0, colon);
-    let value = colon === -1 ? "" : line.slice(colon + 1);
-    if (value.startsWith(" ")) value = value.slice(1);
+  const len = raw.length;
+  let lineStart = 0;
+  while (lineStart <= len) {
+    const nl = raw.indexOf("\n", lineStart);
+    const nextStart = nl === -1 ? len + 1 : nl + 1;
+    const lineEnd =
+      nl !== -1 && nl > lineStart && raw.charCodeAt(nl - 1) === 13
+        ? nl - 1
+        : nl === -1
+          ? len
+          : nl;
 
-    switch (field) {
-      case "event":
-        event = value;
-        sawField = true;
-        break;
-      case "id": {
-        const n = Number(value);
-        if (Number.isFinite(n)) id = n;
-        sawField = true;
-        break;
+    // Skip blank or comment lines (for example ": keep-alive") without slicing.
+    if (lineStart < lineEnd && raw.charCodeAt(lineStart) !== 58) {
+      let colon = -1;
+      for (let j = lineStart; j < lineEnd; j++) {
+        if (raw.charCodeAt(j) === 58) {
+          colon = j;
+          break;
+        }
       }
-      case "data":
-        dataParts.push(value);
-        sawField = true;
-        break;
-      default:
-        // Unknown SSE field; ignore per the spec.
-        break;
+      let field: string;
+      let value: string;
+      if (colon === -1) {
+        field = raw.slice(lineStart, lineEnd);
+        value = "";
+      } else {
+        field = raw.slice(lineStart, colon);
+        const valueStart =
+          colon + 1 < lineEnd && raw.charCodeAt(colon + 1) === 32
+            ? colon + 2
+            : colon + 1;
+        value = raw.slice(valueStart, lineEnd);
+      }
+
+      switch (field) {
+        case "event":
+          event = value;
+          sawField = true;
+          break;
+        case "id": {
+          const n = Number(value);
+          if (Number.isFinite(n)) id = n;
+          sawField = true;
+          break;
+        }
+        case "data":
+          data = dataLines === 0 ? value : `${data}\n${value}`;
+          dataLines += 1;
+          sawField = true;
+          break;
+        default:
+          // Unknown SSE field; ignore per the spec.
+          break;
+      }
     }
+
+    lineStart = nextStart;
   }
 
-  if (!sawField && dataParts.length === 0) {
+  if (!sawField) {
     return null;
   }
-  return { event, id, data: dataParts.join("\n") };
+  return { event, id, data };
 }
 
-/** Find the next SSE frame boundary (blank line); handles `\n\n` and `\r\n\r\n`. */
-function nextFrameBoundary(buffer: string): { index: number; length: number } {
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff;
+}
+
+function isLowSurrogate(code: number): boolean {
+  return code >= 0xdc00 && code <= 0xdfff;
+}
+
+/**
+ * Exact UTF-8 byte length of `str.slice(start, end)` without allocating a
+ * `Uint8Array` (#37151). Unpaired surrogates count as 3 bytes (`U+FFFD`),
+ * matching WHATWG UTF-8 encoding.
+ */
+function utf8ByteLength(str: string, start = 0, end = str.length): number {
+  let bytes = 0;
+  for (let i = start; i < end; i++) {
+    const code = str.charCodeAt(i);
+    if (code < 0x80) {
+      bytes += 1;
+    } else if (code < 0x800) {
+      bytes += 2;
+    } else if (
+      isHighSurrogate(code) &&
+      i + 1 < end &&
+      isLowSurrogate(str.charCodeAt(i + 1))
+    ) {
+      bytes += 4;
+      i += 1;
+    } else {
+      bytes += 3;
+    }
+  }
+  return bytes;
+}
+
+/**
+ * Find the next SSE frame boundary (blank line) at or after `frameStart`,
+ * scanning newlines from `searchFrom` (#37151). Handles `\r\n\r\n`, `\r\n\n`,
+ * and `\n\n`.
+ */
+function nextFrameBoundary(
+  buffer: string,
+  frameStart = 0,
+  searchFrom = frameStart,
+): { index: number; length: number } {
   // Three terminator shapes, not two (#9682). A producer that ends FIELD lines
   // with CRLF but the blank separator line with a bare LF yields "\r\n\n",
-  // which the old two-way scan cut at the "\n\n" -- one byte late, leaving a
-  // trailing "\r" on the last field. `parseSseFrame` splits on /\r?\n/ and so
-  // cannot strip a "\r" from a line with no newline after it, which turned
-  // `event: resync` into `event: "resync\r"` and made the exact `=== "resync"`
-  // routing check fail: the resume marker the cursor protocol depends on was
-  // silently delivered as a malformed envelope. The current Axum backend emits
-  // LF only, so this hardens a latent path rather than fixing a live break.
-  const candidates: { index: number; length: number }[] = [
-    { index: buffer.indexOf("\r\n\r\n"), length: 4 },
-    { index: buffer.indexOf("\r\n\n"), length: 3 },
-    { index: buffer.indexOf("\n\n"), length: 2 },
-  ].filter((candidate) => candidate.index !== -1);
-  if (candidates.length === 0) return { index: -1, length: 0 };
-  // Earliest boundary wins; on a tie the LONGEST terminator wins, because
-  // "\r\n\r\n" and "\r\n\n" both also match "\n\n" at a later index and a
-  // short match would leave terminator bytes in the next frame.
-  return candidates.reduce((best, candidate) =>
-    candidate.index < best.index ||
-    (candidate.index === best.index && candidate.length > best.length)
-      ? candidate
-      : best,
-  );
+  // which a two-way scan cuts at "\n\n" -- one byte late, leaving a trailing
+  // "\r" on the last field. `parseSseFrame` cannot strip a "\r" from a line
+  // with no newline after it, which turned `event: resync` into
+  // `event: "resync\r"` and made the exact `=== "resync"` routing check fail:
+  // the resume marker the cursor protocol depends on was silently delivered as
+  // a malformed envelope. Scanning forward by LF finds the earliest boundary
+  // in O(frame_length) without full-buffer CRLF scans (#37151), while
+  // preferring the longest terminator starting at `i - 1` ("\r\n\r\n" len 4,
+  // then "\r\n\n" len 3) before "\n\n" (len 2) at `i`.
+  const len = buffer.length;
+  let pos = searchFrom;
+  while (pos < len) {
+    const i = buffer.indexOf("\n", pos);
+    if (i === -1) break;
+    if (i > frameStart && buffer.charCodeAt(i - 1) === 13) {
+      if (
+        i + 2 < len &&
+        buffer.charCodeAt(i + 1) === 13 &&
+        buffer.charCodeAt(i + 2) === 10
+      ) {
+        return { index: i - 1, length: 4 };
+      }
+      if (i + 1 < len && buffer.charCodeAt(i + 1) === 10) {
+        return { index: i - 1, length: 3 };
+      }
+    } else if (i + 1 < len && buffer.charCodeAt(i + 1) === 10) {
+      return { index: i, length: 2 };
+    }
+    pos = i + 1;
+  }
+  return { index: -1, length: 0 };
+}
+
+function frameErrorDetail(
+  parsed: ParsedSseFrame,
+  lastSeq: number | undefined,
+): ConstructorParameters<typeof StreamProtocolError>[1] {
+  return {
+    lastSeq,
+    frameId: parsed.id,
+    event: parsed.event,
+    bytes: utf8ByteLength(parsed.data),
+  };
 }
 
 /**
@@ -1628,27 +1742,30 @@ export function decodeStreamFrame(
   parsed: ParsedSseFrame,
   lastSeq: number | undefined,
 ): StreamEvent {
-  const detail = {
-    lastSeq,
-    frameId: parsed.id,
-    event: parsed.event,
-    bytes: new TextEncoder().encode(parsed.data).byteLength,
-  };
   let payload: unknown;
   try {
     payload = parsed.data === "" ? undefined : JSON.parse(parsed.data);
   } catch {
-    throw new StreamProtocolError("invalid_json", detail);
+    throw new StreamProtocolError(
+      "invalid_json",
+      frameErrorDetail(parsed, lastSeq),
+    );
   }
   if (parsed.event === "error") {
-    throw terminalStreamError(payload, detail);
+    throw terminalStreamError(payload, frameErrorDetail(parsed, lastSeq));
   }
   if (parsed.event === "resync") {
     if (!isPlainObject(payload)) {
-      throw new StreamProtocolError("invalid_resync", detail);
+      throw new StreamProtocolError(
+        "invalid_resync",
+        frameErrorDetail(parsed, lastSeq),
+      );
     }
     if ("type" in payload && payload["type"] !== "resync") {
-      throw new StreamProtocolError("invalid_resync", detail);
+      throw new StreamProtocolError(
+        "invalid_resync",
+        frameErrorDetail(parsed, lastSeq),
+      );
     }
     return {
       kind: "resync",
@@ -1657,17 +1774,26 @@ export function decodeStreamFrame(
     };
   }
   if (payload === undefined) {
-    throw new StreamProtocolError("invalid_json", detail);
+    throw new StreamProtocolError(
+      "invalid_json",
+      frameErrorDetail(parsed, lastSeq),
+    );
   }
   if (!isPlainObject(payload)) {
-    throw new StreamProtocolError("invalid_envelope", detail);
+    throw new StreamProtocolError(
+      "invalid_envelope",
+      frameErrorDetail(parsed, lastSeq),
+    );
   }
   const seq =
     typeof payload["seq"] === "number" && Number.isFinite(payload["seq"])
       ? payload["seq"]
       : parsed.id;
   if (seq === undefined || !Number.isFinite(seq)) {
-    throw new StreamProtocolError("unusable_sequence", detail);
+    throw new StreamProtocolError(
+      "unusable_sequence",
+      frameErrorDetail(parsed, lastSeq),
+    );
   }
   return { kind: "event", seq, envelope: payload as FeedEnvelope };
 }
