@@ -41289,7 +41289,7 @@
         "tags": ["Account"],
         "operationId": "getAccountIdentity",
         "summary": "Identify the authenticated account and credential",
-        "description": "Returns caller-owned account and credential IDs, credential validity, paid-data entitlement and approved scopes. Null scopes mean full legacy developer-key access. Valid credentials can use this control-plane diagnostic path after paid access lapses; data routes still require active paid access. OAuth grants and named integration keys need read scope. Does not return credentials, payment details or personal contact details.",
+        "description": "Returns caller-owned account and credential IDs, credential validity, paid-data entitlement, the plan (pro or max, null while paid access is lapsed) and approved scopes. Read GET /api/v1/usage for the plan's per-minute rate limit and monthly quota (#37127). Null scopes mean full legacy developer-key access. Valid credentials can use this control-plane diagnostic path after paid access lapses; data routes still require active paid access. OAuth grants and named integration keys need read scope. Does not return credentials, payment details or personal contact details.",
         "security": [
           {
             "bearerAuth": []
@@ -41332,6 +41332,7 @@
                           "paid_data_access": "active",
                           "recovery_action": null
                         },
+                        "plan": "pro",
                         "scopes": null
                       },
                       "meta": {
@@ -62918,6 +62919,7 @@
               "credential_kind",
               "credential_status",
               "entitlement",
+              "plan",
               "scopes"
             ],
             "properties": {
@@ -62951,6 +62953,11 @@
                     "description": "When paid data access is lapsed, the caller should renew the subscription; otherwise null."
                   }
                 }
+              },
+              "plan": {
+                "type": ["string", "null"],
+                "enum": ["pro", "max", null],
+                "description": "The plan whose features this credential can use now: pro or max. null while paid_data_access is lapsed. The plan sets the per-minute rate limit and the monthly quota; GET /api/v1/usage reports both with what is left of each."
               },
               "scopes": {
                 "type": ["array", "null"],

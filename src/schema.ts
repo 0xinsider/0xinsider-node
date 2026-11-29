@@ -18,6 +18,8 @@ export type AccountIdentity = {
       /** When paid data access is lapsed, the caller should renew the subscription; otherwise null. */
       recovery_action: "renew_subscription" | null;
     };
+    /** The plan whose features this credential can use now: pro or max. null while paid_data_access is lapsed. The plan sets the per-minute rate limit and the monthly quota; GET /api/v1/usage reports both with what is left of each. */
+    plan: "pro" | "max" | null;
     /** The scopes an OAuth grant or integration key carries; null for full developer-key access. */
     scopes: string[] | null;
   };
@@ -7000,6 +7002,8 @@ export interface OperationData {
       /** When paid data access is lapsed, the caller should renew the subscription; otherwise null. */
       recovery_action: "renew_subscription" | null;
     };
+    /** The plan whose features this credential can use now: pro or max. null while paid_data_access is lapsed. The plan sets the per-minute rate limit and the monthly quota; GET /api/v1/usage reports both with what is left of each. */
+    plan: "pro" | "max" | null;
     /** The scopes an OAuth grant or integration key carries; null for full developer-key access. */
     scopes: string[] | null;
   };
