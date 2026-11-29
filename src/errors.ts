@@ -513,7 +513,7 @@ export class SubscriptionRequiredError extends OxinsiderApiError {
 
 /** 403 - the key is authenticated but not allowed to access this resource. */
 export class ForbiddenError extends OxinsiderApiError {
-  override readonly code = "forbidden" as const;
+  override readonly code: "forbidden" | "insufficient_scope" = "forbidden";
   constructor(
     status: number,
     body: unknown,
@@ -531,6 +531,7 @@ export class ForbiddenError extends OxinsiderApiError {
  * to your own user. A retry never clears it.
  */
 export class MaxPlanRequiredError extends ForbiddenError {
+  override readonly code = "forbidden" as const;
   override readonly reason = "max_plan_required" as const;
   /** Where a Pro account upgrades to Max. */
   readonly upgradeUrl = "https://0xinsider.com/pricing";
@@ -541,6 +542,25 @@ export class MaxPlanRequiredError extends ForbiddenError {
   ) {
     super(status, body, transport);
     this.name = "MaxPlanRequiredError";
+  }
+}
+
+/**
+ * 403 `insufficient_scope` (#13689, #37160) - the OAuth grant or integration
+ * key lacks the scope this route requires. Re-authorize an OAuth grant with
+ * the named scope, or create an integration key that includes it at
+ * https://0xinsider.com/developers. Retrying with the same credential will
+ * not clear it.
+ */
+export class InsufficientScopeError extends ForbiddenError {
+  override readonly code = "insufficient_scope" as const;
+  constructor(
+    status: number,
+    body: unknown,
+    transport: ApiErrorTransportMetadata = {},
+  ) {
+    super(status, body, transport);
+    this.name = "InsufficientScopeError";
   }
 }
 
@@ -568,7 +588,7 @@ export class NotFoundError extends OxinsiderApiError {
   }
 }
 
-/** 403 - the account is locked; contact support. */
+/** 423 - the account is locked; contact support. */
 export class AccountLockedError extends OxinsiderApiError {
   override readonly code = "account_locked" as const;
   constructor(
@@ -1000,6 +1020,8 @@ export function errorFromResponse(
       return new SubscriptionRequiredError(status, body, metadata);
     case "forbidden":
       return new ForbiddenError(status, body, metadata);
+    case "insufficient_scope":
+      return new InsufficientScopeError(status, body, metadata);
     case "not_found":
       return new NotFoundError(status, body, metadata);
     case "account_locked":
@@ -1020,15 +1042,25 @@ export function errorFromResponse(
   // failures still arrive as the expected subclass.
   switch (status) {
     case 400:
+    case 405:
+    case 409:
+    case 413:
+    case 415:
+    case 422:
       return new BadRequestError(status, body, metadata);
     case 401:
       return new InvalidApiKeyError(status, body, metadata);
     case 402:
       return new SubscriptionRequiredError(status, body, metadata);
+    case 403:
+      return new ForbiddenError(status, body, metadata);
     case 404:
+    case 410:
       return new NotFoundError(status, body, metadata);
     case 408:
       return new ServerTimeoutError(status, body, retryAfterSeconds, metadata);
+    case 423:
+      return new AccountLockedError(status, body, metadata);
     case 429:
       return new RateLimitedError(status, body, retryAfterSeconds, metadata);
     case 503:

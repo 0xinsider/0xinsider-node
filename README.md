@@ -1077,8 +1077,12 @@ An owned JSON/text body that fails during consumption throws `ResponseBodyReadEr
 | `invalid_api_key` | `InvalidApiKeyError` |
 | `subscription_required` | `SubscriptionRequiredError` (`billingUrl` names where a person clears it; `paymentOverdue` is `true` for `reason: payment_overdue`, an unpaid invoice on an account that still has its plan, and `false` for `subscription_inactive`, a lapsed plan) |
 | `forbidden` | `ForbiddenError` |
+| `forbidden` + `reason: max_plan_required` | `MaxPlanRequiredError` (the key is valid and on Pro; the route is part of Max, and `upgradeUrl` names https://0xinsider.com/pricing) |
+| `insufficient_scope` | `InsufficientScopeError` (extends `ForbiddenError`; an OAuth token or integration key lacks the required scope) |
 | `not_found` | `NotFoundError` |
+| `endpoint_retired` | `EndpointRetiredError` (a retired sports feed; `replacementPath` names `/api/v1/edge-hunter`) |
 | `account_locked` | `AccountLockedError` |
+| `request_timeout` | `ServerTimeoutError` (the server's 30-second handler timeout; carries `retryAfterSeconds` on `GET` and `HEAD`) |
 | `rate_limited` | `RateLimitedError` (carries `retryAfterSeconds`) |
 | `rate_limit_unavailable` | `RateLimitUnavailableError` (carries `retryAfterSeconds`) |
 | `rate_limit_unavailable` + `reason: database_unavailable` | `DatabaseUnavailableError` (carries `retryAfterSeconds`; the database is temporarily unreachable, nothing is rate-limited) |
