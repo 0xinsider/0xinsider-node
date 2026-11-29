@@ -493,9 +493,10 @@ const holders = await client.call("getMarketHolders", {
 An operation with path parameters or a request body needs its options argument: `client.call("createWebhook")` and `paginate(client, "listWebhookDeliveries")` do not compile. The same holds for `list()`, `text()`, `paginatePages()` and `collect()`. The untyped form takes an operation id chosen at runtime (a value typed `ApiOperationId`), and a missing path parameter there throws before any request.
 
 `getAccountIdentity()` remains available to a valid credential after paid data
-access lapses and returns `credential_status` plus
-`entitlement.paid_data_access` and `entitlement.recovery_action`. Call
-`getUsage()` for the caller's rate-limit, daily-usage and monthly-quota state;
+access lapses and returns `credential_status`,
+`entitlement.paid_data_access`, `entitlement.recovery_action` and `plan`
+(`"pro"`, `"max"`, or `null` while access is lapsed). Call `getUsage()` for the
+rate-limit, daily-usage and monthly-quota state, whose limits the plan sets;
 paid data routes still return `402 subscription_required` until access is
 renewed.
 
