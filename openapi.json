@@ -3552,37 +3552,37 @@
                                   "group": "sync",
                                   "owner": "traders.last_synced",
                                   "status": "unavailable",
-                                  "reason": "no traders row exists for this wallet; sync_status is the synthetic value \"unknown\""
+                                  "reason": "0xinsider has not synced this wallet yet, so this group has no values; sync_status is unknown until a sync completes"
                                 },
                                 {
                                   "group": "sports_record",
                                   "owner": "trader_product_scope_records.computed_at",
                                   "status": "unavailable",
-                                  "reason": "no traders row exists for this wallet; sync_status is the synthetic value \"unknown\""
+                                  "reason": "0xinsider has not synced this wallet yet, so this group has no values; sync_status is unknown until a sync completes"
                                 },
                                 {
                                   "group": "ranking",
                                   "owner": "trader_rankings.computed_at",
                                   "status": "unavailable",
-                                  "reason": "no traders row exists for this wallet; sync_status is the synthetic value \"unknown\""
+                                  "reason": "0xinsider has not synced this wallet yet, so this group has no values; sync_status is unknown until a sync completes"
                                 },
                                 {
                                   "group": "leaderboard_rank",
                                   "owner": "leaderboard_rank_refresh_state.completed_at",
                                   "status": "unavailable",
-                                  "reason": "no traders row exists for this wallet; sync_status is the synthetic value \"unknown\""
+                                  "reason": "0xinsider has not synced this wallet yet, so this group has no values; sync_status is unknown until a sync completes"
                                 },
                                 {
                                   "group": "volume",
                                   "owner": "traders.last_synced",
                                   "status": "unavailable",
-                                  "reason": "no traders row exists for this wallet; sync_status is the synthetic value \"unknown\""
+                                  "reason": "0xinsider has not synced this wallet yet, so this group has no values; sync_status is unknown until a sync completes"
                                 },
                                 {
                                   "group": "positions",
                                   "owner": "trader_position_snapshots.last_refreshed_at|traders.last_synced",
                                   "status": "unavailable",
-                                  "reason": "no traders row exists for this wallet; sync_status is the synthetic value \"unknown\""
+                                  "reason": "0xinsider has not synced this wallet yet, so this group has no values; sync_status is unknown until a sync completes"
                                 }
                               ]
                             }
@@ -6978,19 +6978,19 @@
                             "group": "positions",
                             "owner": "wallet_positions.last_reconciled_at|updated_at",
                             "status": "unknown",
-                            "reason": "the page returned no served position rows from which to read this writer clock"
+                            "reason": "this page has no positions, so this group has no time to report"
                           },
                           {
                             "group": "trader",
                             "owner": "traders.last_synced",
                             "status": "unknown",
-                            "reason": "the page returned no served position rows from which to read this writer clock"
+                            "reason": "this page has no positions, so this group has no time to report"
                           },
                           {
                             "group": "market",
                             "owner": "market_canonical.last_refreshed_at",
                             "status": "unknown",
-                            "reason": "the page returned no served position rows from which to read this writer clock"
+                            "reason": "this page has no positions, so this group has no time to report"
                           }
                         ]
                       },
@@ -7261,19 +7261,19 @@
                   "group": "positions",
                   "owner": "wallet_positions.last_reconciled_at|updated_at",
                   "status": "unknown",
-                  "reason": "the page returned no served position rows from which to read this writer clock"
+                  "reason": "this page has no positions, so this group has no time to report"
                 },
                 {
                   "group": "trader",
                   "owner": "traders.last_synced",
                   "status": "unknown",
-                  "reason": "the page returned no served position rows from which to read this writer clock"
+                  "reason": "this page has no positions, so this group has no time to report"
                 },
                 {
                   "group": "market",
                   "owner": "market_canonical.last_refreshed_at",
                   "status": "unknown",
-                  "reason": "the page returned no served position rows from which to read this writer clock"
+                  "reason": "this page has no positions, so this group has no time to report"
                 }
               ]
             },
@@ -7851,37 +7851,37 @@
                             "group": "alert",
                             "owner": "whale_alerts.inserted_xid",
                             "status": "unknown",
-                            "reason": "whale_alerts.inserted_xid is a transaction identifier rather than a timestamp"
+                            "reason": "0xinsider keeps no time for when it scored each large trade, so the scores on this page have no age"
                           },
                           {
                             "group": "trade",
                             "owner": "trades.ingested_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "trader",
                             "owner": "traders.last_synced",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "ranking",
                             "owner": "trader_rankings.computed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "market",
                             "owner": "market_canonical.last_refreshed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "volume",
                             "owner": "market_live_stats.volume_request_observed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           }
                         ]
                       },
@@ -8130,37 +8130,37 @@
                   "group": "alert",
                   "owner": "whale_alerts.inserted_xid",
                   "status": "unknown",
-                  "reason": "whale_alerts.inserted_xid is a transaction identifier rather than a timestamp"
+                  "reason": "0xinsider keeps no time for when it scored each large trade, so the scores on this page have no age"
                 },
                 {
                   "group": "trade",
                   "owner": "trades.ingested_at",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 },
                 {
                   "group": "trader",
                   "owner": "traders.last_synced",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 },
                 {
                   "group": "ranking",
                   "owner": "trader_rankings.computed_at",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 },
                 {
                   "group": "market",
                   "owner": "market_canonical.last_refreshed_at",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 },
                 {
                   "group": "volume",
                   "owner": "market_live_stats.volume_request_observed_at",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 }
               ]
             },
@@ -8376,37 +8376,37 @@
                             "group": "alert",
                             "owner": "whale_alerts.inserted_xid",
                             "status": "unknown",
-                            "reason": "whale_alerts.inserted_xid is a transaction identifier rather than a timestamp"
+                            "reason": "0xinsider keeps no time for when it scored each large trade, so the scores on this page have no age"
                           },
                           {
                             "group": "trade",
                             "owner": "trades.ingested_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "trader",
                             "owner": "traders.last_synced",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "ranking",
                             "owner": "trader_rankings.computed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "market",
                             "owner": "market_canonical.last_refreshed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "volume",
                             "owner": "market_live_stats.volume_request_observed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           }
                         ]
                       },
@@ -9004,42 +9004,42 @@
                             "group": "alert",
                             "owner": "whale_alerts.inserted_xid",
                             "status": "unknown",
-                            "reason": "whale_alerts.inserted_xid is a transaction identifier rather than a timestamp"
+                            "reason": "0xinsider keeps no time for when it scored each large trade, so the scores on this page have no age"
                           },
                           {
                             "group": "trade",
                             "owner": "trades.ingested_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "trader",
                             "owner": "traders.last_synced",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "ranking",
                             "owner": "trader_rankings.computed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "market",
                             "owner": "market_canonical.last_refreshed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "volume",
                             "owner": "market_live_stats.volume_request_observed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           }
                         ]
                       },
                       "has_more": true,
-                      "next_cursor": "2026-09-22T02:04:20+00:00_wth_392077",
+                      "next_cursor": "2026-09-22T02:04:20Z_wth_392077",
                       "meta": {
                         "request_id": "req_example",
                         "cached": false,
@@ -9298,37 +9298,37 @@
                   "group": "alert",
                   "owner": "whale_alerts.inserted_xid",
                   "status": "unknown",
-                  "reason": "whale_alerts.inserted_xid is a transaction identifier rather than a timestamp"
+                  "reason": "0xinsider keeps no time for when it scored each large trade, so the scores on this page have no age"
                 },
                 {
                   "group": "trade",
                   "owner": "trades.ingested_at",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 },
                 {
                   "group": "trader",
                   "owner": "traders.last_synced",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 },
                 {
                   "group": "ranking",
                   "owner": "trader_rankings.computed_at",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 },
                 {
                   "group": "market",
                   "owner": "market_canonical.last_refreshed_at",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 },
                 {
                   "group": "volume",
                   "owner": "market_live_stats.volume_request_observed_at",
                   "status": "unknown",
-                  "reason": "the page returned no large-trade row from which to read this writer clock"
+                  "reason": "this page has no large trades, so this group has no time to report"
                 }
               ]
             },
@@ -9649,42 +9649,42 @@
                             "group": "alert",
                             "owner": "whale_alerts.inserted_xid",
                             "status": "unknown",
-                            "reason": "whale_alerts.inserted_xid is a transaction identifier rather than a timestamp"
+                            "reason": "0xinsider keeps no time for when it scored each large trade, so the scores on this page have no age"
                           },
                           {
                             "group": "trade",
                             "owner": "trades.ingested_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "trader",
                             "owner": "traders.last_synced",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "ranking",
                             "owner": "trader_rankings.computed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "market",
                             "owner": "market_canonical.last_refreshed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           },
                           {
                             "group": "volume",
                             "owner": "market_live_stats.volume_request_observed_at",
                             "status": "unknown",
-                            "reason": "the page returned no large-trade row from which to read this writer clock"
+                            "reason": "this page has no large trades, so this group has no time to report"
                           }
                         ]
                       },
                       "has_more": true,
-                      "next_cursor": "2026-09-22T02:04:20+00:00_wth_392077",
+                      "next_cursor": "2026-09-22T02:04:20Z_wth_392077",
                       "meta": {
                         "request_id": "req_example",
                         "cached": false,
@@ -16639,7 +16639,7 @@
       "get": {
         "operationId": "searchMarkets",
         "summary": "Search markets",
-        "description": "Search prediction markets by keyword. Returns one representative market per matching event, preferring the market whose title is q, then a winner market over a spread, total or prop, with status, category, platform metadata and the event_slug. Cursor pagination advances over grouped market results rather than raw sub-market rows. To list every market of a game, pass the event_slug to GET /api/v1/games/{event_slug}/markets. Returns sports and esports markets only (#27411). Searches every unresolved game market (a game's winner market, or an outright) whether or not it has traded, and every market that has had a single trade of $10,000 or more, resolved or not; a resolved market that never had such a trade is not returned (#32215). Events rank by title similarity to q, a nearer game date first among similar matches; an event holding a market whose title is q (case-insensitive, with or without its closing question mark) ranks first whatever its date, so pasting a market's title returns that market first (#32280). A game is one result: a Polymarket Protocol V2 copy of a game (its event_slug is polyv2 plus the game's slug, as polyv2-nba-lal-phx-2026-11-15 is of nba-lal-phx-2026-11-15) is left out when the game itself has a stored moneyline, as GET /api/v1/games/{event_slug} answers 404 for it; a V2 event with no such source is returned. A page can therefore hold fewer than limit results while has_more is true (#34730).",
+        "description": "Search prediction markets by keyword. Returns one representative market per matching event, preferring the market whose title is q, then a winner market over a spread, total or prop, with status, category, platform metadata and the event_slug. Cursor pagination advances over grouped market results rather than raw sub-market rows. To list every market of a game, pass the event_slug to GET /api/v1/games/{event_slug}/markets. Returns sports and esports markets only (#27411). Searches every unresolved game market (a game's winner market, or an outright) whether or not it has traded, and every market that has had a single trade of $10,000 or more, resolved or not; a resolved market that never had such a trade is not returned (#32215). Events rank in three tiers. An event holding a market whose title is q (case-insensitive, with or without its closing question mark) ranks first whatever its date, so pasting a market's title returns that market first (#32280). Next come events with a market title in which each word of q, stop words such as the and vs aside, starts a word: NBA matches 2026 NBA Cup and lak matches Lakers. Last come events that hold q only inside a word, as Faigenbaum holds nba, so every match is still returned (#37124). Within a tier, events rank by title similarity to q, a nearer game date first among similar matches. A game is one result: a Polymarket Protocol V2 copy of a game (its event_slug is polyv2 plus the game's slug, as polyv2-nba-lal-phx-2026-11-15 is of nba-lal-phx-2026-11-15) is left out when the game itself has a stored moneyline, as GET /api/v1/games/{event_slug} answers 404 for it; a V2 event with no such source is returned. A page can therefore hold fewer than limit results while has_more is true (#34730).",
         "tags": ["Markets"],
         "parameters": [
           {
@@ -49350,7 +49350,7 @@
           },
           "outcome": {
             "type": "string",
-            "description": "Canonical side label.",
+            "description": "Which token this series prices: YES is the market's first outcome, NO its second. The outcome's name is label on the same token_id in outcomes[] of GET /api/v1/market/{condition_id}/snapshot: a team or player on a moneyline or spread, Over or Under on a total, Yes or No on a prop or a soccer result leg.",
             "enum": ["YES", "NO"]
           },
           "candles": {

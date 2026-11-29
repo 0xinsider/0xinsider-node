@@ -3477,7 +3477,7 @@ export type McpJsonRpcError = {
 export type OutcomeCandles = {
   /** Provider CLOB token id the candles were read for. */
   token_id: string;
-  /** Canonical side label. */
+  /** Which token this series prices: YES is the market's first outcome, NO its second. The outcome's name is label on the same token_id in outcomes[] of GET /api/v1/market/{condition_id}/snapshot: a team or player on a moneyline or spread, Over or Under on a total, Yes or No on a prop or a soccer result leg. */
   outcome: "YES" | "NO";
   /** OHLC candles for this outcome token, ascending by bucket start. */
   candles: Candle[];
