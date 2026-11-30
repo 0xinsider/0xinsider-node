@@ -7502,6 +7502,8 @@ export interface OperationData {
       /** The figure at full precision. */
       value: number;
     } | null;
+    /** Polymarket's own text for the market, verbatim, the rules it resolves by: on a game market, the outcome each result resolves to, whether overtime counts, and the date past which a game that has not started or was abandoned resolves 50-50. The market's description as 0xinsider stores it from Polymarket's Gamma record, the same text GET /api/v1/market/{condition_id}/snapshot serves as market.description; it does not include the clarifications Polymarket posts after trading begins, which the snapshot serves as clarifications. Only with expand=description; null when Polymarket's record carries none. */
+    description?: string | null;
   })[];
   listGames: Game[];
   listGameTrades: GameTrade[];
@@ -8120,10 +8122,10 @@ export interface OperationQuery {
     limit?: number;
     /** Opaque gmk_v1_ cursor from next_cursor, sent with the same filters. It pins the page position (sports_market_type, line, condition_id), not a snapshot. A cursor this endpoint did not issue returns 400 with error.param=cursor. */
     cursor?: string;
-    /** sharp_money adds each row's sharp_money: the game page's per-line split, side USD from S and A grade wallets and S, A and B wallet counts per outcome. One read for the event whatever the page size; the request costs 5 instead of 2. Pro and Max. quotes adds each outcome's quote: the cached display price and best bid and ask, each with its observation time, in one cache read for the page; it adds 1 to the cost, on every plan. trading_terms adds each row's fee schedule, reward settings and allocations, order delay, tick and minimum order size in shares from its Gamma record, with the read's time; it adds 1 to the cost, on every plan. Repeatable: sharp_money, quotes, trading_terms. */
-    expand?: ("sharp_money" | "quotes" | "trading_terms")[];
-    /** Backward-compatible alias for expand. Repeatable: sharp_money, quotes, trading_terms. */
-    "expand[]"?: ("sharp_money" | "quotes" | "trading_terms")[];
+    /** sharp_money adds each row's sharp_money: the game page's per-line split, side USD from S and A grade wallets and S, A and B wallet counts per outcome. One read for the event whatever the page size; the request costs 5 instead of 2. Pro and Max. quotes adds each outcome's quote: the cached display price and best bid and ask, each with its observation time, in one cache read for the page; it adds 1 to the cost, on every plan. trading_terms adds each row's fee schedule, reward settings and allocations, order delay, tick and minimum order size in shares from its Gamma record, with the read's time; it adds 1 to the cost, on every plan. description adds each row's description, Polymarket's rules text for the market verbatim (whether overtime counts, the date past which an unplayed or abandoned game resolves 50-50), null when its record carries none; one stored read for the page, it adds 1 to the cost, on every plan. Repeatable: sharp_money, quotes, trading_terms, description. */
+    expand?: ("sharp_money" | "quotes" | "trading_terms" | "description")[];
+    /** Backward-compatible alias for expand. Repeatable: sharp_money, quotes, trading_terms, description. */
+    "expand[]"?: ("sharp_money" | "quotes" | "trading_terms" | "description")[];
   };
   listGames: {
     /** Canonical sport bucket, case-insensitive, with - and _ read as a space: table-tennis and Table Tennis are the same bucket. Omit for every covered sport. A bucket this deployment does not serve returns an empty page, not an error, and the response names sport in X-Query-Unmatched; coverage.sports lists the served buckets. Darts games use sport=Darts; their league is the provider's competition name, as for tennis and cricket, such as modus super series or grand slam of darts. Rugby games use sport=Rugby; their league is the provider's league code, such as rutopft for the Top 14, and a match lists home, Draw and away moneyline legs, as a soccer 1X2 game does. */
