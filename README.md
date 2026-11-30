@@ -177,6 +177,15 @@ for (const row of board.data.rows) {
 }
 ```
 
+SDK 0.140.0 types the Match analytics panel's figures on `getGameSharpMoney`, and on `listGames` with `expand: ["sharp_money"]` (#37330). Each outcome adds `top_wallet` (the S or A wallet behind `top_wallet_usd`: address, name and grade), `price_share` and `divergence` (the outcome's share of the graded money minus its share of the price, from -1 to 1), `shares`, the `c`, `d` and `f` wallet counts, and on a three-way game `leg_yes_no`, its own market's Yes and No money held apart. Every new field is additive and nullable: null is unknown, never zero.
+
+```ts
+const game = await client.getGameSharpMoney("nfl-car-tb-2026-12-01");
+for (const outcome of game.data.outcomes) {
+  if (outcome.top_wallet) outcome.top_wallet.grade; // "S" | "A"
+}
+```
+
 SDK 0.107.0 types a third most-held selection for Edge Hunter observations (#36106): `admission: "most_held_48h_min_25_usd"`, on `cohort: "wider_holder"`. It is the `most_held_48h` selection counting only graded holders whose position in the market is worth $25 or more, so a market held by many small positions no longer outranks one held by fewer, larger ones. Each row carries `indexed_graded_holders_min_25_usd`, the count that ordered it, and `admitted_by: "most_held_48h_min_25_usd"`; each `most_held_48h_cutoffs` entry carries the same field for its sport's last admitted market. `most_held_48h_position` and `most_held_48h_cutoffs` describe this selection's own order. `most_held_48h` and `most_held_48h_by_type` do not change. A sport not asked for in the last 30 minutes answers 503 `read_model_warming` with `Retry-After` while the next refresh computes it.
 
 ```ts
