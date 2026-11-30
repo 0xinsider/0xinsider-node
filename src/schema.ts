@@ -1334,6 +1334,9 @@ export type ExactDecimal = {
   basis: string;
 };
 
+/** Deterministic execution-mode label (#37253). Evaluated in order over at least 5 resolved sports and esports $20+ sample markets: two_sided when two_sided_share >= 0.50; else endgame_harvester when avg_entry_price >= 0.93 with at least 5 one-sided calibration markets; else pregame_directional when pregame_share >= 0.60; else in_play when pregame_share <= 0.25 with at least 5 one-sided calibration markets; else mixed. */
+export type ExecutionModeKind = "pregame_directional" | "in_play" | "two_sided" | "endgame_harvester" | "mixed";
+
 export type ExploreEntry = ExploreGroup | ExploreStandalone;
 
 export type ExploreFacets = {
@@ -5721,6 +5724,8 @@ export type Trader = {
   category_skill_model?: CategorySkillModelReadiness;
   /** Edge over the price paid: the profile's Edge badge and the leaderboard's Edge measure (#32622). Present on every read of a wallet with at least one settled sports or esports market of $20 or more at a known entry price; omitted for a wallet with none, where there is nothing to measure. */
   price_edge?: TraderPriceEdge;
+  /** Additive (#37253): deterministic execution-mode classification over the wallet's settled sports and esports $20+ sample markets (pregame_directional, in_play, two_sided, endgame_harvester, or mixed). Present once the wallet has at least 5 such resolved markets and pre-kickoff stats are computed; omitted below 5 markets. */
+  execution_mode?: TraderExecutionMode;
   /** The profile's strategy measures over the wallet's sports and esports markets: P&L and win rate by UTC hour, hold-time and first-trade-hour bands, position sizes with category concentration, and entry-price buckets (#32622). Present only when expand=breakdowns or expand[]=breakdowns is requested, on GET /api/v1/trader/{address} only: POST /api/v1/traders/batch refuses the expand. Computed on the read from the wallet's whole sports and esports history, so a large wallet can take seconds; a read that cannot finish answers 503 with Retry-After. */
   breakdowns?: TraderBreakdowns;
   /** Whether category_strengths and category_records take the wallet's latest settlements (#36089). Present exactly when expand=categories or expand[]=categories is requested. */
@@ -5949,6 +5954,25 @@ export type TraderEsportsGameRecord = {
   win_rate: number | null;
   /** The same rule as the parent record: measured when decided cleared min_decided_for_win_rate, not_enough_data when the counts are real but the sample is under the floor. A chip on a market in this game shows this row's rate when it is measured and the Esports bucket's otherwise. */
   status: "measured" | "not_enough_data";
+};
+
+/** Execution-mode summary over a wallet's settled sports and esports $20+ sample markets (#37253), separating pre-kickoff directional forecasters from live reactive traders, two-sided spread traders, and high-probability endgame harvesters. Present from 5 resolved sample markets. */
+export type TraderExecutionMode = {
+  mode: ExecutionModeKind;
+  /** Settled sports and esports $20+ sample markets backing this classification. */
+  resolved_markets: number;
+  /** Resolved sample markets where the wallet bought shares on both outcomes. */
+  two_sided_markets: number;
+  /** two_sided_markets divided by resolved_markets, truncated to 4 decimal places. */
+  two_sided_share: number;
+  /** One-sided calibration sample markets whose last fill preceded kickoff. */
+  pregame_markets: number;
+  /** One-sided calibration sample markets traded at or after kickoff (or without a kickoff timestamp). */
+  in_play_markets: number;
+  /** pregame_markets divided by one-sided calibration sample markets, truncated to 4 decimal places. Omitted when the wallet has 0 one-sided calibration markets. */
+  pregame_share?: number;
+  /** Mean entry price across one-sided sports and esports calibration sample markets, truncated to 4 decimal places. Omitted when the wallet has 0 one-sided calibration markets. */
+  avg_entry_price?: number;
 };
 
 export type TraderExportArtifactManifest = {
@@ -6261,6 +6285,10 @@ export type TraderPnlInScope = {
   basis: string;
   /** Sports and esports realized P&L in USD, display-safe. null when the split basis has no published realized figure to split. */
   realized_pnl: number | null;
+  /** Additive (#37253): USD deployed into sports and esports positions (trader_product_scope_records.cost_basis), truncated to 2 decimal places when positive. Omitted when zero, on cached bodies written before this field, and on leaderboard serving rows. */
+  cost_basis?: number;
+  /** Additive (#37253): return on sports and esports capital, realized_pnl divided by cost_basis, truncated to 4 decimal places when cost_basis is positive and realized_pnl is present. Omitted otherwise. */
+  roi?: number;
   /** Sports and esports markets the wallet has traded, any status. */
   markets: number;
   /** Of those, the settled markets: the wallet closed its position by selling out, or the market resolved. Its P&L there is final. */
@@ -6291,6 +6319,24 @@ export type TraderPnlPeriodStat = {
   rebase_anchor: number;
 };
 
+/** Pre-kickoff settled sports and esports price-edge sample (#37253): how often the side a wallet bought won minus the average price paid, over settled $20+ sports and esports markets in buckets of at least 5 samples whose last fill preceded kickoff (trader_category_bucket_stats.pregame_*, #36825). Probabilities throughout: edge 0.012 is 1.2 percentage points. */
+export type TraderPregamePriceEdge = {
+  /** Settled pre-kickoff sports and esports $20+ markets at a known entry price. */
+  markets: number;
+  /** Share of those pre-kickoff markets whose bought side won, 0-1. */
+  hit_rate: number;
+  /** Mean entry price paid across those pre-kickoff markets, 0-1. */
+  avg_price: number;
+  /** Pre-kickoff hit_rate minus avg_price, full precision, before shrinkage. */
+  edge: number;
+  /** Pre-kickoff edge pulled toward 0.0 by sample size: (markets / (markets + 30)) * edge. */
+  shrunk_edge: number;
+  /** Realized P&L in USD across the wallet's pre-kickoff $20+ settled sample markets, truncated to 2 decimal places. */
+  realized_pnl?: number;
+  /** Whether the pre-kickoff edge clears PriceEdge's sample bar. ranked: at least 30 pre-kickoff priced settled markets, with the share of decided ones won at settlement within 10 percentage points of the pre-kickoff sample win rate. too_few_markets: fewer than 30 such markets. sample_mismatch: that share differs by more than 10 percentage points. */
+  status: "ranked" | "too_few_markets" | "sample_mismatch";
+};
+
 /** Edge over the price paid (#32270, #32622): how often the side a wallet bought won, minus the average price it paid, over its settled sports and esports markets of $20 or more at a known entry price. Probabilities throughout: edge 0.012 is 1.2 percentage points. The same figures as LeaderboardPriceEdge, plus the shrunk edge the profile badge and the leaderboard show. No hold: a hold is a fact of a leaderboard row, not of the wallet. */
 export type TraderPriceEdge = {
   /** Settled sports and esports markets of $20 or more at a known entry price that the edge is measured over. */
@@ -6307,6 +6353,8 @@ export type TraderPriceEdge = {
   shrunk_edge?: number;
   /** The mean edge of every ranked wallet that traded in the last 180 days, the value shrunk_edge is pulled toward. Present only with shrunk_edge. */
   field_average?: number;
+  /** Additive (#37253): pre-kickoff subset of the wallet's settled sports and esports $20+ price-edge sample, restricted to markets whose last fill preceded kickoff (markets.game_start_time). Omitted when the wallet has 0 settled pre-kickoff calibration markets. */
+  pregame?: TraderPregamePriceEdge;
 };
 
 /** Position sizes over the wallet's sports and esports positions with trades, and how concentrated its volume is across categories. Each measure is an analytic value: read state before value. The four size measures are not_computed while any position's cost is unknown; the counts are always measured. */

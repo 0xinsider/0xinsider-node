@@ -298,6 +298,8 @@ export type {
   WebhookEventEnvelope,
 } from "./webhooks.js";
 
+export type { TraderPnlInScope as ProductScopePnl } from "./schema.js";
+
 // Which OpenAPI document this release was generated from (scripts/generate.mjs).
 // Compare OPENAPI_SHA256 with the SHA-256 of the live document to see whether a
 // release is behind the API.
@@ -392,6 +394,7 @@ export type {
   EventReplayMeta,
   EventReplaySource,
   ExactDecimal,
+  ExecutionModeKind,
   ExploreEntry,
   ExploreFacetValue,
   ExploreFacets,
@@ -543,6 +546,7 @@ export type {
   TraderEntryPriceCoverage,
   TraderEntryPriceUnbucketed,
   TraderEsportsGameRecord,
+  TraderExecutionMode,
   TraderExportArtifactManifest,
   TraderExportCategoryWatermark,
   TraderExportGeneration,
@@ -558,6 +562,7 @@ export type {
   TraderPnlExact,
   TraderPnlInScope,
   TraderPnlPeriodStat,
+  TraderPregamePriceEdge,
   TraderPriceEdge,
   TraderRiskMetrics,
   TraderStatsExact,
