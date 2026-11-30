@@ -685,9 +685,13 @@
                           "in_scope": {
                             "basis": "polymarket_sports_esports_v1",
                             "realized_pnl": -1204.37,
+                            "cost_basis": 34820.5,
+                            "roi": -0.0345,
                             "markets": 412,
                             "markets_resolved": 398,
                             "win_rate": 0.5812,
+                            "markets_decided": 394,
+                            "win_rate_status": "measured",
                             "markets_out_of_scope": 1477,
                             "as_of": "2026-09-10T04:18:02.551204Z"
                           }
@@ -704,6 +708,34 @@
                               "basis": "trader_trade_daily_rollups.in_scope_volume_total (sum over every stored trade day; sports and esports markets)"
                             }
                           }
+                        },
+                        "price_edge": {
+                          "markets": 210,
+                          "hit_rate": 0.5619,
+                          "avg_price": 0.5481,
+                          "edge": 0.0138,
+                          "status": "ranked",
+                          "shrunk_edge": 0.0112,
+                          "field_average": 0.0041,
+                          "pregame": {
+                            "markets": 148,
+                            "hit_rate": 0.5743,
+                            "avg_price": 0.5412,
+                            "edge": 0.0331,
+                            "shrunk_edge": 0.0275,
+                            "realized_pnl": 1840.25,
+                            "status": "ranked"
+                          }
+                        },
+                        "execution_mode": {
+                          "mode": "pregame_directional",
+                          "resolved_markets": 210,
+                          "two_sided_markets": 14,
+                          "two_sided_share": 0.0666,
+                          "pregame_markets": 142,
+                          "in_play_markets": 54,
+                          "pregame_share": 0.7244,
+                          "avg_entry_price": 0.5481
                         },
                         "strategy": {
                           "strategy_type": "mixed",
@@ -36381,7 +36413,7 @@
       "post": {
         "operationId": "createMcpJsonRpcResponse",
         "summary": "Remote MCP endpoint (JSON-RPC)",
-        "description": "Model Context Protocol (MCP) Streamable HTTP transport. Accepts one JSON-RPC 2.0 request or notification. ID-bearing initialize, ping, tools/list, and tools/call requests (and server/discover on revision 2026-07-28) receive one same-ID JSON-RPC response; an unknown method, or a notification method sent with an id, answers JSON-RPC error -32601. Every ID-less message (a notification, known or not) receives HTTP 202 with no body and runs nothing; an unsolicited response message receives HTTP 400 with a JSON-RPC -32600 body and no id. Unknown cancellation IDs are ignored; cancellation does not stop running tool work. Only tools/call is counted against the per-minute request budget, the monthly quota and pay-as-you-go usage; every other message, with or without a key, spends none of them and reports the per-IP budget in RateLimit-* (since 2026-10-18). Remote MCP exposes 81 tools for public V1 read operations: get_leaderboard, get_trader, batch_get_traders, get_large_trades, get_large_trade, get_large_trades_history, get_whale_trades, get_whale_trade, get_whale_trades_history, get_edge_hunter, list_games, get_game, list_game_markets, list_props, get_fair_price, get_fee_quote, list_settled_markets, get_game_sharp_money, get_game_trades, get_game_holders, get_market_flow, batch_get_market_flow, get_market_intel, batch_get_market_intel, get_sharp_money_flows, get_smart_money_flows, get_market_snapshot, get_suspicious_trades, get_suspicious_trade, get_insider_radar, get_insider_radar_flag, get_positions, get_position_timeline, get_position_timeline_by_id, search_markets, search_content, explore_markets, get_event_replay_since, list_webhooks, get_webhook, get_daily_report_snapshot, get_weekly_report_snapshot, get_monthly_report_snapshot, get_resolution_report, get_report, get_trader_export_snapshot, get_coverage, get_platforms, get_usage, get_account, get_large_positions, get_trending_wallets, get_leaderboard_leagues, get_sport_leaderboard, list_category_leaders, get_category_leaderboard, get_trader_pnl, get_pick_of_the_day, get_pick_of_the_day_ledger_entry, get_pick_of_the_day_archive, get_pick_of_the_day_stats, get_pick_of_the_day_wallet_markets, get_trader_context, get_trader_categories, get_trader_grade_at, list_traders_grade_at, get_trader_clv, get_trader_markets, get_market_holders, get_market_top_holders, get_market_candles, get_market_close, get_clv, get_market_trades, list_price_moves, get_market_wallets_in_out, get_combo_fills, get_combos_summary, get_combo, get_large_trade_counterparty_executions, get_large_trade_counterparty_makers. Webhook create/update/delete/verify/rotate operations are intentionally not exposed as remote MCP tools. The remote endpoint advertises tools only; it does not implement resources/list, resources/read, prompts/list, or prompts/get. Each tool dispatches to the matching /api/v1/* handler in-process so auth, rate limits, and payload shape match. initialize, notifications/initialized, ping and tools/list answer without a credential; tools/call (and any GET) need Authorization: Bearer <token> with an OAuth 2.1 access token (see the oauth2 security scheme; a tool outside the token's scopes returns isError) or an API key, and without one answer HTTP 401 with a WWW-Authenticate challenge whose resource_metadata names the RFC 9728 document at /.well-known/oauth-protected-resource/api/v1/mcp. A key in a ?token= query parameter is rejected on every authenticated route (the public routes ignore it) with 401 invalid_api_key and error.reason api_key_in_query, because URLs land in shell history, browser history, and logs; a client that can only take a URL can run the @0xinsider/mcp stdio package. The endpoint is stateless: it mints no Mcp-Session-Id and ignores one a client sends. Origin header, when present, is validated against the 0xinsider + localhost allowlist. tools/call arguments are validated against the tool's advertised inputSchema before anything runs: an unknown key, a wrong type, an out-of-range number, a value outside an enum or an argument combination outside a oneOf answers a tool result with isError true whose text names the field, never a query built from the arguments that fit; a tools/call without name, or whose arguments is not an object, answers JSON-RPC error -32602 and runs nothing. Every tools/call result carries the REST envelope's meta verbatim (request_id, cached, cache_age_s, cost, and the route's provenance such as source and completeness on get_whale_trades_history or ranking_source and directional_source on get_edge_hunter) as structuredContent.meta beside the payload's own keys, and a tool failure carries structuredContent.error with the REST error fields verbatim (code, reason, param, doc_url, retry_at) plus retry_after_seconds, request_id and status, beside its text. tools/list answers every tool unless the endpoint URL names toolsets: /api/v1/mcp?toolsets=core lists the 16 core tools, and ?toolsets=games,picks lists those groups (the toolsets parameter names them all). A shortened list leaves out the deprecated alias tools; tools/call still runs every tool; an unknown toolset answers JSON-RPC error -32602. The MCP-Protocol-Version request header is checked on every POST: a value outside 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 answers HTTP 400 with the standard error envelope (error.code bad_request); an absent header is served as 2025-03-26, the transport specification's compatibility default. Revision 2026-07-28 also requires the Mcp-Method header (JSON-RPC error -32020 without it) and adds resultType to every result. Browser preflight allows MCP-Protocol-Version, Mcp-Method and Mcp-Name.",
+        "description": "Model Context Protocol (MCP) Streamable HTTP transport. Accepts one JSON-RPC 2.0 request or notification. ID-bearing initialize, ping, tools/list, and tools/call requests (and server/discover on revision 2026-07-28) receive one same-ID JSON-RPC response; an unknown method, or a notification method sent with an id, answers JSON-RPC error -32601. Every ID-less message (a notification, known or not) receives HTTP 202 with no body and runs nothing; an unsolicited response message receives HTTP 400 with a JSON-RPC -32600 body and no id. Unknown cancellation IDs are ignored; cancellation does not stop running tool work. Only tools/call is counted against the per-minute request budget, the monthly quota and pay-as-you-go usage; every other message, with or without a key, spends none of them and reports the per-IP budget in RateLimit-* (since 2026-10-18). Remote MCP exposes 82 tools for public V1 read operations: get_leaderboard, get_trader, batch_get_traders, get_large_trades, get_large_trade, get_large_trades_history, get_whale_trades, get_whale_trade, get_whale_trades_history, get_edge_hunter, list_games, get_game, list_game_markets, list_props, get_fair_price, get_fee_quote, list_settled_markets, get_game_sharp_money, get_game_trades, get_game_holders, get_market_flow, batch_get_market_flow, get_market_intel, batch_get_market_intel, get_sharp_money_flows, get_smart_money_flows, get_market_snapshot, get_suspicious_trades, get_suspicious_trade, get_insider_radar, get_insider_radar_flag, get_positions, get_position_timeline, get_position_timeline_by_id, search_markets, search_content, explore_markets, get_event_replay_since, list_webhooks, get_webhook, get_daily_report_snapshot, get_weekly_report_snapshot, get_monthly_report_snapshot, get_resolution_report, get_report, get_trader_export_snapshot, get_coverage, get_platforms, get_usage, get_account, get_large_positions, get_trending_wallets, get_leaderboard_leagues, get_sport_leaderboard, list_category_leaders, get_category_leaderboard, get_trader_pnl, get_pick_of_the_day, get_pick_of_the_day_ledger_entry, get_pick_of_the_day_archive, get_pick_of_the_day_stats, get_pick_of_the_day_wallet_markets, get_trader_context, get_trader_categories, get_trader_grade_at, list_traders_grade_at, get_trader_clv, get_trader_markets, get_market_holders, get_market_top_holders, get_market_candles, get_market_close, batch_get_market_close, get_clv, get_market_trades, list_price_moves, get_market_wallets_in_out, get_combo_fills, get_combos_summary, get_combo, get_large_trade_counterparty_executions, get_large_trade_counterparty_makers. Webhook create/update/delete/verify/rotate operations are intentionally not exposed as remote MCP tools. The remote endpoint advertises tools only; it does not implement resources/list, resources/read, prompts/list, or prompts/get. Each tool dispatches to the matching /api/v1/* handler in-process so auth, rate limits, and payload shape match. initialize, notifications/initialized, ping and tools/list answer without a credential; tools/call (and any GET) need Authorization: Bearer <token> with an OAuth 2.1 access token (see the oauth2 security scheme; a tool outside the token's scopes returns isError) or an API key, and without one answer HTTP 401 with a WWW-Authenticate challenge whose resource_metadata names the RFC 9728 document at /.well-known/oauth-protected-resource/api/v1/mcp. A key in a ?token= query parameter is rejected on every authenticated route (the public routes ignore it) with 401 invalid_api_key and error.reason api_key_in_query, because URLs land in shell history, browser history, and logs; a client that can only take a URL can run the @0xinsider/mcp stdio package. The endpoint is stateless: it mints no Mcp-Session-Id and ignores one a client sends. Origin header, when present, is validated against the 0xinsider + localhost allowlist. tools/call arguments are validated against the tool's advertised inputSchema before anything runs: an unknown key, a wrong type, an out-of-range number, a value outside an enum or an argument combination outside a oneOf answers a tool result with isError true whose text names the field, never a query built from the arguments that fit; a tools/call without name, or whose arguments is not an object, answers JSON-RPC error -32602 and runs nothing. Every tools/call result carries the REST envelope's meta verbatim (request_id, cached, cache_age_s, cost, and the route's provenance such as source and completeness on get_whale_trades_history or ranking_source and directional_source on get_edge_hunter) as structuredContent.meta beside the payload's own keys, and a tool failure carries structuredContent.error with the REST error fields verbatim (code, reason, param, doc_url, retry_at) plus retry_after_seconds, request_id and status, beside its text. tools/list answers every tool unless the endpoint URL names toolsets: /api/v1/mcp?toolsets=core lists the 16 core tools, and ?toolsets=games,picks lists those groups (the toolsets parameter names them all). A shortened list leaves out the deprecated alias tools; tools/call still runs every tool; an unknown toolset answers JSON-RPC error -32602. The MCP-Protocol-Version request header is checked on every POST: a value outside 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 answers HTTP 400 with the standard error envelope (error.code bad_request); an absent header is served as 2025-03-26, the transport specification's compatibility default. Revision 2026-07-28 also requires the Mcp-Method header (JSON-RPC error -32020 without it) and adds resultType to every result. Browser preflight allows MCP-Protocol-Version, Mcp-Method and Mcp-Name.",
         "tags": ["MCP"],
         "parameters": [
           {
@@ -54074,6 +54106,14 @@
             "type": ["number", "null"],
             "description": "Sports and esports realized P&L in USD, display-safe. null when the split basis has no published realized figure to split."
           },
+          "cost_basis": {
+            "type": "number",
+            "description": "Additive (#37253): USD deployed into sports and esports positions (trader_product_scope_records.cost_basis), truncated to 2 decimal places when positive. Omitted when zero, on cached bodies written before this field, and on leaderboard serving rows."
+          },
+          "roi": {
+            "type": "number",
+            "description": "Additive (#37253): return on sports and esports capital, realized_pnl divided by cost_basis, truncated to 4 decimal places when cost_basis is positive and realized_pnl is present. Omitted otherwise."
+          },
           "markets": {
             "type": "integer",
             "description": "Sports and esports markets the wallet has traded, any status."
@@ -54398,6 +54438,10 @@
             "$ref": "#/components/schemas/TraderPriceEdge",
             "description": "Edge over the price paid: the profile's Edge badge and the leaderboard's Edge measure (#32622). Present on every read of a wallet with at least one settled sports or esports market of $20 or more at a known entry price; omitted for a wallet with none, where there is nothing to measure."
           },
+          "execution_mode": {
+            "$ref": "#/components/schemas/TraderExecutionMode",
+            "description": "Additive (#37253): deterministic execution-mode classification over the wallet's settled sports and esports $20+ sample markets (pregame_directional, in_play, two_sided, endgame_harvester, or mixed). Present once the wallet has at least 5 such resolved markets and pre-kickoff stats are computed; omitted below 5 markets."
+          },
           "breakdowns": {
             "$ref": "#/components/schemas/TraderBreakdowns",
             "description": "The profile's strategy measures over the wallet's sports and esports markets: P&L and win rate by UTC hour, hold-time and first-trade-hour bands, position sizes with category concentration, and entry-price buckets (#32622). Present only when expand=breakdowns or expand[]=breakdowns is requested, on GET /api/v1/trader/{address} only: POST /api/v1/traders/batch refuses the expand. Computed on the read from the wallet's whole sports and esports history, so a large wallet can take seconds; a read that cannot finish answers 503 with Retry-After."
@@ -54441,6 +54485,102 @@
           "field_average": {
             "type": "number",
             "description": "The mean edge of every ranked wallet that traded in the last 180 days, the value shrunk_edge is pulled toward. Present only with shrunk_edge."
+          },
+          "pregame": {
+            "$ref": "#/components/schemas/TraderPregamePriceEdge",
+            "description": "Additive (#37253): pre-kickoff subset of the wallet's settled sports and esports $20+ price-edge sample, restricted to markets whose last fill preceded kickoff (markets.game_start_time). Omitted when the wallet has 0 settled pre-kickoff calibration markets."
+          }
+        }
+      },
+      "TraderPregamePriceEdge": {
+        "type": "object",
+        "description": "Pre-kickoff settled sports and esports price-edge sample (#37253): how often the side a wallet bought won minus the average price paid, over settled $20+ sports and esports markets in buckets of at least 5 samples whose last fill preceded kickoff (trader_category_bucket_stats.pregame_*, #36825). Probabilities throughout: edge 0.012 is 1.2 percentage points.",
+        "required": ["markets", "hit_rate", "avg_price", "edge", "shrunk_edge", "status"],
+        "properties": {
+          "markets": {
+            "type": "integer",
+            "description": "Settled pre-kickoff sports and esports $20+ markets at a known entry price."
+          },
+          "hit_rate": {
+            "type": "number",
+            "description": "Share of those pre-kickoff markets whose bought side won, 0-1."
+          },
+          "avg_price": {
+            "type": "number",
+            "description": "Mean entry price paid across those pre-kickoff markets, 0-1."
+          },
+          "edge": {
+            "type": "number",
+            "description": "Pre-kickoff hit_rate minus avg_price, full precision, before shrinkage."
+          },
+          "shrunk_edge": {
+            "type": "number",
+            "description": "Pre-kickoff edge pulled toward 0.0 by sample size: (markets / (markets + 30)) * edge."
+          },
+          "realized_pnl": {
+            "type": "number",
+            "description": "Realized P&L in USD across the wallet's pre-kickoff $20+ settled sample markets, truncated to 2 decimal places."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ranked", "too_few_markets", "sample_mismatch"],
+            "description": "Whether the pre-kickoff edge clears PriceEdge's sample bar. ranked: at least 30 pre-kickoff priced settled markets, with the share of decided ones won at settlement within 10 percentage points of the pre-kickoff sample win rate. too_few_markets: fewer than 30 such markets. sample_mismatch: that share differs by more than 10 percentage points."
+          }
+        }
+      },
+      "ExecutionModeKind": {
+        "type": "string",
+        "enum": [
+          "pregame_directional",
+          "in_play",
+          "two_sided",
+          "endgame_harvester",
+          "mixed"
+        ],
+        "description": "Deterministic execution-mode label (#37253). Evaluated in order over at least 5 resolved sports and esports $20+ sample markets: two_sided when two_sided_share >= 0.50; else endgame_harvester when avg_entry_price >= 0.93 with at least 5 one-sided calibration markets; else pregame_directional when pregame_share >= 0.60; else in_play when pregame_share <= 0.25 with at least 5 one-sided calibration markets; else mixed."
+      },
+      "TraderExecutionMode": {
+        "type": "object",
+        "description": "Execution-mode summary over a wallet's settled sports and esports $20+ sample markets (#37253), separating pre-kickoff directional forecasters from live reactive traders, two-sided spread traders, and high-probability endgame harvesters. Present from 5 resolved sample markets.",
+        "required": [
+          "mode",
+          "resolved_markets",
+          "two_sided_markets",
+          "two_sided_share",
+          "pregame_markets",
+          "in_play_markets"
+        ],
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ExecutionModeKind"
+          },
+          "resolved_markets": {
+            "type": "integer",
+            "description": "Settled sports and esports $20+ sample markets backing this classification."
+          },
+          "two_sided_markets": {
+            "type": "integer",
+            "description": "Resolved sample markets where the wallet bought shares on both outcomes."
+          },
+          "two_sided_share": {
+            "type": "number",
+            "description": "two_sided_markets divided by resolved_markets, truncated to 4 decimal places."
+          },
+          "pregame_markets": {
+            "type": "integer",
+            "description": "One-sided calibration sample markets whose last fill preceded kickoff."
+          },
+          "in_play_markets": {
+            "type": "integer",
+            "description": "One-sided calibration sample markets traded at or after kickoff (or without a kickoff timestamp)."
+          },
+          "pregame_share": {
+            "type": "number",
+            "description": "pregame_markets divided by one-sided calibration sample markets, truncated to 4 decimal places. Omitted when the wallet has 0 one-sided calibration markets."
+          },
+          "avg_entry_price": {
+            "type": "number",
+            "description": "Mean entry price across one-sided sports and esports calibration sample markets, truncated to 4 decimal places. Omitted when the wallet has 0 one-sided calibration markets."
           }
         }
       },
