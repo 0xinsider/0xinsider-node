@@ -54414,7 +54414,8 @@
           },
           "sync_status": {
             "type": "string",
-            "description": "synced, unknown, or pending."
+            "enum": ["pending", "syncing", "synced", "failed", "permanently_failed", "unknown"],
+            "description": "Where 0xinsider's sync of the wallet stands: pending (tracked, waiting for its first or next sync), syncing (a sync is running now), synced (the last sync completed), failed (the last sync failed; it is retried later), permanently_failed (0xinsider stopped syncing the wallet and does not retry it), or unknown (0xinsider holds no data for this address yet; re-check later, not in a tight loop). Handle a value you do not recognize as not synced. Until 2026-11-30 (#37286) this listed only synced, unknown and pending, though the route also served syncing, failed and permanently_failed."
           },
           "data_quality": {
             "$ref": "#/components/schemas/DataQuality",
