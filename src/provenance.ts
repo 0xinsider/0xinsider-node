@@ -7,9 +7,9 @@
 // document to see whether a release is behind the API.
 
 export const OPENAPI_SOURCE = "0xinsider/0xinsider:web/public/api/v1/openapi.json";
-export const OPENAPI_SHA256 = "edd83e7b88db2e26718248abe4363bc9b354d4eca377407c3771fce123b81a6f";
+export const OPENAPI_SHA256 = "5ec97fb22d584199321b569e4a4c1be014a3b591f0d5857ec11df227981c009f";
 export const OPENAPI_VERSION = "1.0.0";
 export const OPERATION_COUNT = 120;
 export const APP_REPOSITORY = "0xinsider/0xinsider";
 export const APP_SPEC_PATH = "web/public/api/v1/openapi.json";
-export const APP_COMMIT: string | null = "2467dd2d9ea7a3d4a611c567e4859708a6941b1e";
+export const APP_COMMIT: string | null = "77751b70774df011187318ec0714d9cc9683ecb1";
