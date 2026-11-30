@@ -2137,13 +2137,23 @@ export type GameSharpMoney = {
     /** The side the provider designates this outcome's team: home or away, by Polymarket's own home/away designation (teams[].ordering), never the outcome's place in this list; draw for a 1X2 draw. null when the provider designates neither team home or away; never inferred from order. */
     side: "home" | "draw" | "away" | null;
     usd: number;
-    wallets: {
-      a: number;
-      b: number;
-      s: number;
-    };
+    /** Wallets holding this outcome, by grade: usd counts s and a; b, c, d and f hold it and their money is not counted. */
+    wallets: GameSharpMoneyWallets;
     /** The most one S or A wallet holds of usd, on the same basis, never above usd (#36883). Published while lifecycle is live and usd > 0; null when usd is 0, when lifecycle is in_play, ended, settled or indeterminate, or when no S or A wallet backs the outcome. */
     top_wallet_usd: number | null;
+    /** The S or A wallet behind top_wallet_usd: the one holding the largest part of usd, not the first holder by grade (#37330). null whenever top_wallet_usd is null. */
+    top_wallet: GameSharpMoneyTopWallet | null;
+    /** This outcome's price as a share of the game's outcomes, 0 to 1: its implied probability over the sum of every outcome's, the price divergence is measured against (#37330). Published while lifecycle is live and the money was compared with the price. null on every outcome at once otherwise: in play, ended, settled or indeterminate, on a soccer three-way (1X2) game, when allocation is degraded, when a market has no real price, or with no graded money. */
+    price_share: number | null;
+    /** How far this outcome's share of the graded USD sits from price_share, as a fraction from -1 to 1 at full precision; above 0 when the money is heavier than the price (#37330). The share is usd over the attributed graded USD, unrounded, not pct. On leans_over_price, verdict.divergence_pts is the named outcome's divergence times 100, rounded. Published and null exactly with price_share. */
+    divergence: number | null;
+    /** S and A shares that pay $1 each if this outcome wins, at full precision (#37330). A two-way game counts one side of its market. A three-way game counts this outcome's Yes shares plus the No shares of every other outcome's market, so a No share counts on each outcome it pays on and the outcomes do not add up to a total. null when lifecycle is settled, whose wallets hold no tokens, and on a three-way game whose markets could not be confirmed to be its whole set of results. */
+    shares: number | null;
+    /** A three-way game's outcome, its own market's Yes and No money held apart (#37330). The outcome's usd is its Yes money plus a price-weighted part of the other outcomes' No money; yes and no show its own market's two tokens as held. null on a two-way game and when lifecycle is settled. */
+    leg_yes_no: {
+      yes: GameSharpMoneyLegSide;
+      no: GameSharpMoneyLegSide;
+    } | null;
   })[];
   status: "computed" | "not_computed" | "unavailable";
   total_usd: number | null;
@@ -2186,6 +2196,32 @@ export type GameSharpMoney = {
   no_lean_reason: "aligned" | "divided" | null;
 };
 
+/** One token of a three-way outcome's own market, its Yes or its No (#37330). */
+export type GameSharpMoneyLegSide = {
+  /** S and A USD held in this token, at full precision. */
+  usd: number;
+  /** Integer share of the game's pool of the same token: this token's usd over the sum of every outcome's Yes usd, or No usd; the three sum to 100. 0 on every outcome unless lifecycle is live, and when the pool holds no money. */
+  pct: number;
+  /** S and A shares of this token, at full precision; null when not counted. */
+  shares: number | null;
+  /** The most one S or A wallet holds of this token, in USD at full precision. Published while lifecycle is live and usd > 0; null otherwise. */
+  top_wallet_usd: number | null;
+  /** The wallet behind top_wallet_usd; null whenever top_wallet_usd is null. */
+  top_wallet: GameSharpMoneyTopWallet | null;
+  /** Wallets holding this token, by grade: usd counts s and a. */
+  wallets: GameSharpMoneyWallets;
+};
+
+/** The S or A wallet holding the largest part of a side's graded money (#37330). */
+export type GameSharpMoneyTopWallet = {
+  /** The wallet's address. */
+  address: string;
+  /** Its display name; null when it has none. */
+  name: string | null;
+  /** Its grade: only S and A wallets' money is counted. */
+  grade: "S" | "A";
+};
+
 export type GameSharpMoneyVerdict = {
   kind: "no_sharp_money";
 } | {
@@ -2207,6 +2243,16 @@ export type GameSharpMoneyVerdict = {
   kind: "no_clear_lean";
 } | {
   kind: "withheld";
+};
+
+/** Wallet counts by grade. c, d and f are null together when the read did not count the lower grades (#37330): unknown, never zero. */
+export type GameSharpMoneyWallets = {
+  s: number;
+  a: number;
+  b: number;
+  c: number | null;
+  d: number | null;
+  f: number | null;
 };
 
 /** Where the game is in its own life, as the provider reports it. A postponement, a cancellation and a suspension each keep their own state, so a client can tell a game that will be played later from one that never will be. */
