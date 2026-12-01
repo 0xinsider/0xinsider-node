@@ -207,6 +207,7 @@ export type CategoryLeader = {
   address: string;
   as_of: string;
   category: string;
+  /** Unshrunk 95% lower confidence bound of the category calibration edge; used as the fallback ranking key only on rows awaiting recompute. */
   edge_lower_bound: number | null;
   grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
   id: string;
@@ -220,6 +221,8 @@ export type CategoryLeader = {
   win_rate: number | null;
   /** Whether n_resolved, win_rate and pnl take the wallet's latest settlements (#36089). */
   category_numbers: CategoryNumbers;
+  /** Empirical-Bayes shrunk pre-kickoff calibration edge pulled toward 0.0 across independent events; primary ranking key when computed (null on rows awaiting recompute). */
+  edge_shrunk: number | null;
 };
 
 /** Whether a wallet's category figures take its latest settlements (#36089). The figures are updated from a queue as the wallet's markets settle. state is behind when an update for this wallet has waited over an hour, because the whole queue is behind or because the wallet's own updates wait until its settled record is complete; the figures then stay served, and as_of says when the oldest waiting update was queued. Read from a check the server runs about every three minutes, never on the request. */
@@ -230,18 +233,8 @@ export type CategoryNumbers = {
   state: "current" | "behind" | "unknown";
 };
 
-/** Model-wide readiness, read in the same database snapshot as category_records. Individual category rows retain their own status. */
-export type CategorySkillModelReadiness = {
-  status: "live" | "insufficient" | "stale" | "unknown" | "degraded";
-  model_version: string;
-  taxonomy_version: string;
-  observation_started_at: string;
-  as_of: string;
-  source_last_success_at: string | null;
-};
-
-/** Forward-only category evidence from observed Polymarket taker fills. Status is category eligibility, not a global letter grade or a guarantee of positive edge. Scores are probability differences. Unknown and degraded rows withhold scores. Coverage is partial; observation counts are not lifetime market counts. */
-export type CategorySkillV2 = {
+/** Forward-only category evidence from observed Polymarket taker fills in the [0.05, 0.85] pre-kickoff forecasting band. Status is category eligibility, not a global letter grade or a guarantee of positive edge. Scores are probability differences. Unknown and degraded rows withhold scores. Coverage is partial; observation counts are not lifetime market counts. */
+export type CategorySkill = {
   status: "live" | "insufficient" | "stale" | "unknown" | "degraded";
   model_version: string;
   taxonomy_version: string | null;
@@ -260,7 +253,19 @@ export type CategorySkillV2 = {
   edge_sd: number | null;
   edge_se: number | null;
   edge_lower_95: number | null;
+  /** Empirical-Bayes shrunk equal-event calibration edge pulled toward 0.0 across independent pre-kickoff events; null when status withholds scores or before the row's next projection pass. */
+  edge_shrunk: number | null;
   brier_event_avg: number | null;
+};
+
+/** Model-wide readiness, read in the same database snapshot as category_records. Individual category rows retain their own status. */
+export type CategorySkillModelReadiness = {
+  status: "live" | "insufficient" | "stale" | "unknown" | "degraded";
+  model_version: string;
+  taxonomy_version: string;
+  observation_started_at: string;
+  as_of: string;
+  source_last_success_at: string | null;
 };
 
 export type Clv = {
@@ -2377,7 +2382,7 @@ export type GameVolume = {
 export type HolderCategoryEvidence = {
   status: "live" | "insufficient" | "stale" | "unknown" | "degraded";
   canonical_category?: string;
-  skill?: CategorySkillV2;
+  skill?: CategorySkill;
 };
 
 /** The instant a stored kickoff roster stands at, with each of its clocks (#34064). Present only on as_of=kickoff; every clock is before kickoff_at. */
@@ -5786,7 +5791,7 @@ export type Trader = {
   /** Field-level trust metadata. Present only when expand=trust or expand[]=trust is requested. */
   trust?: TraderTrust;
   /** Current evidence for observed and known categories (expand=categories or expand[]=categories). Omitted unless expanded. Includes insufficient, stale, unknown and degraded rows; absence of a category is not proof of skill. The global grade is unchanged. Sports and esports only (#28827): a category outside them is omitted, as on GET /api/v1/trader/{address}/categories. */
-  category_records?: CategorySkillV2[];
+  category_records?: CategorySkill[];
   category_skill_model?: CategorySkillModelReadiness;
   /** Edge over the price paid: the profile's Edge badge and the leaderboard's Edge measure (#32622). Present on every read of a wallet with at least one settled sports or esports market of $20 or more at a known entry price; omitted for a wallet with none, where there is nothing to measure. */
   price_edge?: TraderPriceEdge;
@@ -9213,7 +9218,7 @@ export interface OperationResponse {
     data: OperationData["getCategoryLeaderboard"];
     has_more: boolean;
     next_cursor?: string;
-    /** Wallets in the category whose edge lower bound is above zero, Wallets in the full walk across every page: those in the category, under this request's active_within and min_events, whose edge lower bound is above zero. The same on every page. */
+    /** Wallets in the full walk across every page: those in the category, under this request's active_within and min_events, that clear the positive edge floor. The same on every page. */
     total?: number;
     meta: ResponseMeta;
   };
