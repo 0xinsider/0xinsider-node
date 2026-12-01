@@ -44,6 +44,7 @@ import type {
   EdgeHunterSignalsResponse,
   EdgeHunterObservationsResponse,
   TraderExportArtifactManifest,
+  WhaleDatasetArtifactManifest,
 } from "./schema.js";
 
 /**
@@ -2211,7 +2212,7 @@ export class OxinsiderApiClient {
   private async getEdgeHunter(params: EdgeHunterParams = {}, options: ConvenienceOptions = {}): Promise<OperationResult<"getEdgeHunter">> {
     const request: OperationRequestOptions<"getEdgeHunter"> = { ...options, query: params };
     const response: OperationResult<"getEdgeHunter"> = await this.call("getEdgeHunter", request);
-    if (isNotModified(response)) return response;
+    if (isApiNotModifiedResponse(response)) return response;
     const view = params.view ?? "board";
     const meta = response.meta;
     const validMeta = typeof meta === "object" && meta !== null && !Array.isArray(meta) &&
@@ -2240,7 +2241,7 @@ export class OxinsiderApiClient {
       throw new TypeError("Edge Hunter conditional reads require view signals or observations");
     }
     const response = await this.getEdgeHunter(params, options);
-    if (isNotModified(response) || response.object === "list") return response;
+    if (isApiNotModifiedResponse(response) || response.object === "list") return response;
     throw new InvalidResponseError(200, "Edge Hunter advanced response must be a list envelope", response);
   }
 
@@ -2487,11 +2488,6 @@ export class OxinsiderApiClient {
     );
   }
 
-  /**
-   * Read the owner-authorized lifecycle and artifact manifest for one export
-   * job. The manifest is immutable for the artifact; the download URL remains
-   * temporary and is resolved separately.
-   */
   /** Submit a bounded cross-market snapshot; repeated identical live requests reuse it. */
   submitWhaleDataset(body: OperationBody["submitWhaleDataset"], options: ConvenienceOptions = {}) {
     return this.call("submitWhaleDataset", { ...options, body });
@@ -2507,6 +2503,9 @@ export class OxinsiderApiClient {
 
   /** Resolve only the signed URL. Never log it or forward API credentials to storage. */
   async getWhaleDatasetDownloadUrl(jobId: number, options: ConvenienceOptions = {}): Promise<TraderExportDownloadTarget> {
+    if (!this.apiKey && !this.sandbox) {
+      throw new Error("downloadWhaleDataset requires an API key (oxi_sk_*)");
+    }
     return this.request(
       { method: "GET", path: "/api/v1/datasets/whale-trades/{job_id}/download", operationId: "downloadWhaleDataset", auth: "bearer" },
       { ...options, path: { job_id: jobId } },
@@ -2539,22 +2538,36 @@ export class OxinsiderApiClient {
   /** Stream decoded NDJSON, validating its manifest hash when the body finishes. */
   async downloadWhaleDataset(jobId: number, options: TraderExportDownloadOptions = {}): Promise<TraderExportDownload> {
     const { downloadTimeoutMs, verifyChecksum = true, ...requestOptions } = options;
-    const status = await this.getWhaleDatasetStatus(jobId, requestOptions);
-    if (isApiNotModifiedResponse(status) || status.data.status !== "ready" || !status.data.artifact?.manifest) {
-      throw new InvalidResponseError(200, "Dataset has no ready manifest; follow next_action on the status resource.", status);
+    let manifest: WhaleDatasetArtifactManifest | null = null;
+    let target: TraderExportDownloadTarget;
+    if (verifyChecksum) {
+      const [status, resolvedTarget] = await Promise.all([
+        this.getWhaleDatasetStatus(jobId, requestOptions),
+        this.getWhaleDatasetDownloadUrl(jobId, requestOptions),
+      ]);
+      if (isApiNotModifiedResponse(status) || status.data.status !== "ready" || !status.data.artifact?.manifest) {
+        throw new InvalidResponseError(200, "Dataset has no ready manifest; follow next_action on the status resource.", status);
+      }
+      manifest = status.data.artifact.manifest;
+      target = resolvedTarget;
+    } else {
+      target = await this.getWhaleDatasetDownloadUrl(jobId, requestOptions);
     }
-    const manifest = status.data.artifact.manifest;
-    const target = await this.getWhaleDatasetDownloadUrl(jobId, requestOptions);
     return this.downloadExportObject(target, {
       ...(downloadTimeoutMs === undefined ? {} : { downloadTimeoutMs }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
-    }, verifyChecksum ? {
+    }, manifest ? {
       jobId, expectedSha256: manifest.content_sha256, expectedSizeBytes: manifest.content_size_bytes,
     } : undefined, (status) => new InvalidResponseError(
       status, "Dataset signed URL failed; request a fresh download URL.", null,
     ));
   }
 
+  /**
+   * Read the owner-authorized lifecycle and artifact manifest for one export
+   * job. The manifest is immutable for the artifact; the download URL remains
+   * temporary and is resolved separately.
+   */
   getTraderExportStatus(
     address: OperationPath["getTraderExportStatus"]["address"],
     jobId: OperationQuery["getTraderExportStatus"]["job_id"],
@@ -2649,12 +2662,12 @@ export class OxinsiderApiClient {
       ...requestOptions
     } = options;
     let manifest: TraderExportArtifactManifest | null = null;
+    let target: TraderExportDownloadTarget;
     if (verifyChecksum) {
-      const status = await this.getTraderExportStatus(
-        address,
-        jobId,
-        requestOptions,
-      );
+      const [status, resolvedTarget] = await Promise.all([
+        this.getTraderExportStatus(address, jobId, requestOptions),
+        this.getTraderExportDownloadUrl(address, jobId, requestOptions),
+      ]);
       if (isApiNotModifiedResponse(status)) {
         throw new InvalidResponseError(
           304,
@@ -2670,12 +2683,14 @@ export class OxinsiderApiClient {
         );
       }
       manifest = status.data.artifact.manifest;
+      target = resolvedTarget;
+    } else {
+      target = await this.getTraderExportDownloadUrl(
+        address,
+        jobId,
+        requestOptions,
+      );
     }
-    const target = await this.getTraderExportDownloadUrl(
-      address,
-      jobId,
-      requestOptions,
-    );
     return this.downloadExportObject(target, {
       ...(downloadTimeoutMs === undefined ? {} : { downloadTimeoutMs }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
@@ -2885,7 +2900,7 @@ export class OxinsiderApiClient {
       throw new TypeError("Edge Hunter list reads require view signals or observations");
     }
     const result = await this.call<unknown>(operationId, options);
-    if (isNotModified(result)) {
+    if (isApiNotModifiedResponse(result)) {
       throw new OxinsiderApiError(
         304,
         "list() received a 304 not_modified; use call() if you send If-None-Match on a list endpoint",
@@ -4052,12 +4067,6 @@ export class OxinsiderApiClient {
  * (#16136).
  */
 export function isApiNotModifiedResponse<R extends { object: string }>(
-  response: R,
-): response is Extract<R, ApiNotModifiedResponse> {
-  return response.object === "not_modified";
-}
-
-function isNotModified<R extends { object: string }>(
   response: R,
 ): response is Extract<R, ApiNotModifiedResponse> {
   return response.object === "not_modified";
