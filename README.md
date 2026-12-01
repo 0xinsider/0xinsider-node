@@ -1,21 +1,17 @@
 # @0xinsider/sdk
 
-Official TypeScript SDK for the [0xinsider](https://0xinsider.com) API: analytics for Polymarket sports and esports markets. Wallet grades, large trades, combos, profitable-wallet flows, market intel and OHLC candles, a live SSE feed, and signed webhooks.
+Official TypeScript SDK for the [0xinsider](https://0xinsider.com) API: analytics for Polymarket sports and esports markets. Wallet grades, large trades, combos, profitable-wallet flows, market flow and OHLC candles, a live SSE feed, and signed webhooks.
 
-The types are generated from the [published OpenAPI document](https://0xinsider.com/api/v1/openapi.json). The release check compares generated types and the operation table against the committed OpenAPI snapshot.
+The merge gate checks the operation table and generated response types against the repository's OpenAPI contract.
 
-- Website and API keys: https://0xinsider.com/developers
-- Authentication (API keys and OAuth 2.1): https://0xinsider.com/auth.md
-- OpenAPI 3.1: https://0xinsider.com/api/v1/openapi.json
-- Documentation: https://docs.0xinsider.com
-- MCP server: https://api.0xinsider.com/api/v1/mcp
+> Status: this directory is where the SDK is written; npm publishes it from the public repository [0xinsider/0xinsider-node](https://github.com/0xinsider/0xinsider-node) (`docs/sdk-release-process.md`). Install the released package with `npm install @0xinsider/sdk` (see Install). The canonical machine-readable contract lives at [`/llms-full.txt`](https://0xinsider.com/llms-full.txt) and [`/agents.md`](https://0xinsider.com/agents.md).
 
 ## Requirements
 
 - Node.js 22+ (uses native `fetch`, `ReadableStream`, and `node:crypto`). Zero runtime dependencies.
 - Every API call has a 15 s SDK deadline (`DEFAULT_TIMEOUT_MS`). Set `timeoutMs` on the client or per call; `null` disables it. Only the SDK's deadline rejects with `RequestTimeoutError` (no status, body, or request id). An API call cancelled by the caller's `signal` rejects with its exact abort reason, including a caller-owned `TimeoutError`. `streamFeed` has no deadline; signed object downloads use their separate `downloadTimeoutMs` option.
 - API call cancellation stays active while the response body is read and during retry backoff. The first signal to abort determines the rejection; no further attempt starts after cancellation. On runtimes without `AbortSignal.any`, request-owned listeners are removed when the call finishes, including failures; one cancellation signal can be reused across pages without accumulating listeners.
-- `baseUrl` is the server URL, `https://api.0xinsider.com` by default or `https://0xinsider.com/sandbox`; a path on it is kept and the `/api/v1/...` operation paths are appended after it. It must be `https:`; `http:` is accepted only for a loopback host (`localhost`, `127.0.0.1`, `[::1]`). The constructor throws otherwise, so the API key is never sent to an untrusted origin.
+- `baseUrl` is the server URL, `https://api.0xinsider.com` by default or `https://0xinsider.com/sandbox`; a path on it is kept and the `/api/v1/...` operation paths are appended after it. It must be `https:`; `http:` is accepted only for a loopback host (`localhost`, `127.0.0.1`). The constructor throws otherwise, so the API key is never sent to an untrusted origin.
 - An API key. Your key looks like `oxi_sk_live_...`. Create one at [0xinsider.com/developers](https://0xinsider.com/developers). The [sandbox](#sandbox) needs none.
 
 ## Install
@@ -24,45 +20,25 @@ The types are generated from the [published OpenAPI document](https://0xinsider.
 npm install @0xinsider/sdk
 ```
 
-For local SDK development, build this repository and install it from the folder:
-
-```bash
-git clone https://github.com/0xinsider/0xinsider-node
-(cd 0xinsider-node && npm ci && npm run build)
-npm install ./0xinsider-node   # from your project, with the path to the clone
-```
-
-The package is ESM-only (`import`, not `require`) and ships its own type declarations.
-
-Development checks use `npm run check-types` and `npm run lint`. The SDK checks collection indexing and optional fields strictly: callers guard missing array entries, and request options omit absent fields. These checks preserve API payloads and caller-owned abort reasons.
-The [lint contract exceptions](https://github.com/0xinsider/0xinsider-node/blob/main/docs/typescript-safety.md) record the named compatibility aliases, exact abort reasons and stream cleanup behavior preserved by the configuration.
-
-Try it with no key against the [sandbox](#sandbox):
+For local SDK development, build it from the public repository and install the build:
 
 ```bash
 git clone https://github.com/0xinsider/0xinsider-node && cd 0xinsider-node
-npm ci && npm run build && node examples/sandbox.mjs
+npm ci && npm run build
+cd ../your-project && npm install ../0xinsider-node
 ```
+
+Inside this repository, run `./scripts/sync-npm-dependencies.sh . sdk`, then `cd sdk && npm run build`. The sync installs `sdk/node_modules` with `npm ci` from `sdk/package-lock.json`.
+
+Then reference it via a workspace path or `npm pack` tarball.
+
+Development checks use `npm run check-types` and `npm run lint`. The SDK checks collection indexing and optional fields strictly: callers guard missing array entries, and request options omit absent fields. These checks preserve API payloads and caller-owned abort reasons.
 
 ## Types
 
-SDK 0.28.0 requires Node.js 22 or newer: `engines.node` is `>=22`, and the
-package type-checks against Node 22's types. Node 18 reached end of life on
-2025-04-30 and Node 20 on 2026-04-30. Request deadlines and caller signals now
-combine through `AbortSignal.any`, which every supported Node version has.
-Method names, request options and response types are unchanged; two scheduled
-Pick of the Day doc comments are refreshed.
-
-SDK 0.27.1 refreshes Pick of the Day field guidance and synchronizes the current
-canonical response declarations. `getMarketHolders.total` is required in the
-returned type, matching the existing API response; consumers constructing mock
-values must include it. Existing webhook payload names remain available and use
-the generated contract declarations. Request behavior and the Node.js 18+
-requirement are unchanged.
-
-API response types come from the published OpenAPI document
-(https://0xinsider.com/api/v1/openapi.json), generated by
-`scripts/generate.mjs` into `src/schema.ts`. All component schemas
+Every type comes from the public OpenAPI contract
+(`web/public/api/v1/openapi.json`), generated by
+`scripts/generate-sdk-types.mjs` into `src/schema.ts`. All component schemas
 are exported by name, and five per-operation maps (`OperationPath`,
 `OperationQuery`, `OperationBody`, `OperationData`, `OperationResponse`) type
 every convenience method, `call`, `list` and `paginate` by the operation they
@@ -91,30 +67,6 @@ if (batch.object === "trader_batch") batch.meta.request_cost; // BatchResponseMe
 client.listSuspiciousTrades({ min_grade: "S" }); // compile error: the route takes min_suspicion and severity
 ```
 
-Every method forwards the same transport options, so a conditional read,
-a deadline or a cancellation looks the same everywhere:
-`client.listLargeTradesConditional({ min_grade: "S", since }, { signal, timeoutMs: 5_000, maxRetries: 0, headers: { "If-None-Match": etag } })`.
-A list method such as `listLargeTrades()` throws on a `304`; send
-`If-None-Match` through a `...Conditional` method or `call()`, which return the
-typed `not_modified` result instead.
-
-`call`, `list`, `paginate`, `paginatePages` and `collect` are typed the same
-way when the operation id is a literal. Given an id chosen at runtime, or an
-explicit type argument, they fall back to the loose form (`path`, `query` and
-`body` as plain records, the generic `{ object, data, meta? }` envelope back)
-for the caller that asserts the shape itself.
-
-`npm run check` regenerates from the committed snapshot and compares on every
-push, so a contract change that nobody regenerated fails CI rather than
-shipping as a stale type.
-
-SDK 0.25.0 adds `PnlCorrection`: `pnl.correction` on a `Trader`, and `pnl_correction` on a `LeaderboardEntry` and a `TrendingWallet`. It is present only when 0xinsider corrects Polymarket's P&L for neg-risk conversions Polymarket misbooks, in either direction: cost charged to inactive placeholder outcomes and never booked as a loss, or shares a conversion minted that Polymarket's records leave out. `markets_measured` says how many of the wallet's converted markets the amount sums; `markets_excluded`, when present, counts markets left at Polymarket's figure because shares moved in or out by direct transfer. A correction is published only once every converted market of the wallet is checked; until then `pnl.correction_pending` is `true` on a `Trader`. The body's own P&L fields keep Polymarket's figures; `correction.net_total` is the total the 0xinsider profile shows and `correction.realized` is what the grade uses.
-
-```ts
-const trader = await client.getTrader("swisstony");
-const total = trader.data.pnl.correction?.net_total ?? trader.data.pnl.net_total;
-```
-
 SDK 0.27.0 types 23 response fields as always present, because the API sends them on every response and earlier releases typed them `field?: T`. Among them: `freshness` and `score_components` on an `ExploreMarket`, `pick_rank` on a `PickOfTheDayArchiveEntry`, `stake_usd` and `series` on a `PickOfTheDayHitRate`, and `large_trade_count` in market flows. Code that checks them for `undefined` keeps compiling, and the checks can go. The same release removes `monthly_quota.unavailable_reason` from the usage type, which the API has never sent: code that reads it no longer compiles.
 
 SDK 0.29.0 adds `monthly_quota.unavailable_reason` back to the usage type, now that `GET /api/v1/usage` sends it on every response: `"usage_price_reconciliation_required"` while the account's usage subscription carries a price billing has not reconciled to its plan (pay as you go stays off), otherwise `null`.
@@ -123,7 +75,7 @@ SDK 0.30.0 follows the API to sports and esports markets only. A market or event
 
 SDK 0.31.0 types the deprecated `supersedes_pick_id` on `PickOfTheDayNoEntitledPicks` as `string | null`, the same as every other Pick of the Day shape. Earlier releases typed it `null`. The API still always sends `null`. Code that assigns the field to a variable typed `null` no longer compiles: type it `string | null`, or stop reading it and identify picks by `pick_id`.
 
-SDK 0.32.0 removes the old names from the September 2026 renames. Each removed name was an alias of the name that replaces it, so the replacement takes the same arguments and returns the same data. Code that uses an old name stops compiling; switch to the new name. The API paths behind the old methods still answer until their sunset on 2027-02-01, and `call()` and `paginate()` accept only the new operation ids.
+SDK 0.32.0 removes the old names from the September 2026 renames (#29350). Each removed name was an alias of the name that replaces it, so the replacement takes the same arguments and returns the same data. Code that uses an old name stops compiling; switch to the new name. The API paths behind the old methods still answer until their sunset on 2027-02-01 (#29351), and `call()` and `paginate()` accept only the new operation ids.
 
 | Removed | Use |
 | --- | --- |
@@ -155,7 +107,7 @@ for (const row of page.data) {
 }
 ```
 
-SDK 0.105.0 types `protocol_version`: `"v1"` for a market that trades on Polymarket's CTF exchanges, `"v2"` for one on Protocol V2, where an outcome's `token_id` is its V2 position id. It is on every `listGameMarkets` and `listProps` row, `getFairPrice`, the large-trade and position rows, the market snapshot, candles, close and trades reads, and position timelines. `listGameMarkets` and `listProps` take a `protocol_version` filter, and on `listGameMarkets` `trading_terms.trading` names where an order on the market is signed:
+SDK 0.105.0 types `protocol_version` (#35904): `"v1"` for a market that trades on Polymarket's CTF exchanges, `"v2"` for one on Protocol V2, where an outcome's `token_id` is its V2 position id. It is on every `listGameMarkets` and `listProps` row, `getFairPrice`, the large-trade and position rows, the market snapshot, candles, close and trades reads, and position timelines. `listGameMarkets` and `listProps` take a `protocol_version` filter, and on `listGameMarkets` `trading_terms.trading` names where an order on the market is signed:
 
 ```ts
 const v2 = await client.listGameMarkets("polyv2-nba-gsw-mem-2026-11-19", { protocol_version: "v2", expand: ["trading_terms"] });
@@ -169,72 +121,6 @@ for (const row of v2.data) {
 ```
 
 SDK 0.106.0 types `category_numbers` (#36089): whether a wallet's category figures take its latest settlements. It is on every `getSportLeaderboard` row, every `getCategoryLeaderboard` and `listCategoryLeaders` row, and on `getTrader` with `expand: ["categories"]`. `state` is `current`, `behind` (an update for the wallet has waited over an hour; `as_of` is when the oldest waiting one was queued, and the figures stay served) or `unknown` (the server's check has no recent result: treat the figures as unverified, not current). New type: `CategoryNumbers`.
-
-```ts
-const board = await client.getSportLeaderboard("tennis");
-for (const row of board.data.rows) {
-  if (row.category_numbers.state === "behind") row.category_numbers.as_of; // string, UTC
-}
-```
-
-SDK 0.145.0 documents `outcomes[].leg_yes_no` on settled three-way games (#37352). `GET /api/v1/games/{event_slug}/sharp-money` now populates `leg_yes_no` on a settled three-way match (previously `null`): each market resolves independently, so the winning outcome's `yes` and each losing outcome's `no` carry the realized profit (`usd`) and redeeming wallet counts by grade (`wallets`), while the market's losing token is `0` with zero wallets, `pct` is `0`, and `shares`, `top_wallet_usd` and `top_wallet` are `null`. No type shapes change.
-
-SDK 0.144.0 types `getGame` as `SingleGame`, which has no `sharp_money` (#37345). `GET /api/v1/games/{event_slug}` never sent it: the route has no `expand`. `listGames` still returns `Game`, whose `sharp_money` fills on `expand: ["sharp_money"]`. `getGameSharpMoney` reads one game's sharp money. Code that read `sharp_money` from a `getGame` result only ever got `undefined`, and no longer compiles.
-
-```ts
-const game = await client.getGame("epl-eve-liv-2026-11-29"); // SingleGame
-const money = await client.getGameSharpMoney("epl-eve-liv-2026-11-29");
-```
-
-SDK 0.142.0 adds `execution_mode` (`LeaderboardExecutionMode`: `{ mode, resolved_markets, two_sided_share, pregame_share? }`, omitted below 5 settled `$20+` sports and esports sample markets) to `listLeaderboard()`, `getSportLeaderboard()` and `listTrendingWallets()` entries, adds the repeatable `execution_mode` / `executionMode` filter (`LEADERBOARD_EXECUTION_MODES`: `"pregame_directional"`, `"in_play"`, `"two_sided"`, `"endgame_harvester"`, `"mixed"`) to `listLeaderboard()` and `getSportLeaderboard()`, exports `SportLeaderboardParams` and `LeaderboardExecutionModeInput`, and marks `quant_metrics.copy_score` deprecated alongside `quant_metrics` (never sent since October 27, 2026; #22187, #37269).
-
-```ts
-const pregame = await client.listLeaderboard({ executionMode: "pregame_directional", limit: 20 });
-for (const row of pregame.data) {
-  row.execution_mode?.mode; // "pregame_directional"
-  row.execution_mode?.pregame_share; // number | undefined, 0 to 1
-}
-```
-
-SDK 0.140.0 types the Match analytics panel's figures on `getGameSharpMoney`, and on `listGames` with `expand: ["sharp_money"]` (#37330). Each outcome adds `top_wallet` (the S or A wallet behind `top_wallet_usd`: address, name and grade), `price_share` and `divergence` (the outcome's share of the graded money minus its share of the price, from -1 to 1), `shares`, the `c`, `d` and `f` wallet counts, and on a three-way game `leg_yes_no`, its own market's Yes and No money held apart. Every new field is additive and nullable: null is unknown, never zero.
-
-```ts
-const game = await client.getGameSharpMoney("nfl-car-tb-2026-12-01");
-for (const outcome of game.data.outcomes) {
-  if (outcome.top_wallet) outcome.top_wallet.grade; // "S" | "A"
-}
-```
-
-SDK 0.107.0 types a third most-held selection for Edge Hunter observations (#36106): `admission: "most_held_48h_min_25_usd"`, on `cohort: "wider_holder"`. It is the `most_held_48h` selection counting only graded holders whose position in the market is worth $25 or more, so a market held by many small positions no longer outranks one held by fewer, larger ones. Each row carries `indexed_graded_holders_min_25_usd`, the count that ordered it, and `admitted_by: "most_held_48h_min_25_usd"`; each `most_held_48h_cutoffs` entry carries the same field for its sport's last admitted market. `most_held_48h_position` and `most_held_48h_cutoffs` describe this selection's own order. `most_held_48h` and `most_held_48h_by_type` do not change. A sport not asked for in the last 30 minutes answers 503 `read_model_warming` with `Retry-After` while the next refresh computes it.
-
-```ts
-const held = await client.edgeHunter.observations({
-  cohort: "wider_holder", admission: "most_held_48h_min_25_usd", sports: ["Basketball"], limit: 20,
-});
-if (held.object === "list") {
-  for (const row of held.data ?? []) {
-    row.indexed_graded_holders_min_25_usd; // number on this selection, never above row.indexed_graded_holders
-  }
-  held.most_held_48h_cutoffs?.map((cutoff) => cutoff.indexed_graded_holders_min_25_usd);
-}
-```
-
-SDK 0.108.0 reads both outcomes in a Pick of the Day holder's `after_release` (#36149). `state` gains `hedged` (the wallet bought the other outcome, by more than it added to the backed one, and still holds more of the backed one) and `switched` (it ended the window holding at least one share of the other outcome and more of it than of the backed one). `switched` outranks `redeemed`, so a wallet that switched and later redeemed backed shares reads `switched` beside `redeemed_shares`. `after_release.other_shares_after` is the other outcome's shares at the end of the change window. Each `display_holders` item carries `backed_outcome_shares` and `other_outcome_shares`, the two outcomes' shares when the pick was released, from one observation; both are absent on rosters recorded before the pair was. A wallet that bought the other side after release no longer reads `added` or `held`.
-
-```ts
-const slate = await client.getPickOfTheDay();
-if (slate.object === "pick_of_the_day") {
-  const full = slate.data.picks?.flatMap((pick) => ("display_holders" in pick ? [pick] : [])) ?? []; // a teaser lists no holders
-  for (const holder of full.flatMap((pick) => pick.display_holders ?? [])) {
-    const after = holder.after_release;
-    if (after?.state === "hedged" || after?.state === "switched") {
-      console.log(holder.other_outcome_shares, after.other_shares_after); // other side at release, then at the end of the window
-    }
-  }
-}
-```
-
-SDK 0.109.0 gives `switched` and `hedged` a 10% share margin (#36174). `switched` now needs at least 10% more shares of the other outcome than of the backed one, so a wallet holding equal shares of both no longer reads `switched`. `hedged` now needs other-outcome shares of at least a tenth of the backed shares, so a small other-side leg against a large position no longer reads `hedged`. A wallet that falls out of either state reads by the rest of the precedence: one that redeemed reads `redeemed`. Only the description of `after_release.state` changes; the type and its values do not.
 
 SDK 0.111.0 types `protocol_version` (#35904) on the rest of the market objects that hand out a `token_id`: `market` on `getMarketFlow`, `batchGetMarketFlow`, `getMarketHolders`, `getMarketTopHolders` and each `getGameHolders` item, every `exploreMarkets` market, every Edge Hunter board, signal and observation row, a full `getPickOfTheDay` pick and its summary item, and each report's `top_large_trades[]` and `top_whale_trades[]` entry, which also gains `condition_id`. On a report built before November 19, 2026 both are `null`: that body is kept as built, and the protocol is unknown.
 
@@ -275,7 +161,51 @@ const flow = await client.getMarketFlow("0x...");
 if (flow.data.sharp_money.direction === "NEUTRAL") flow.data.sharp_money.token_id; // null
 ```
 
-SDK 0.41.0 adds the closing line (#32517). `getMarketClose(conditionId)` reads a market's stored close: each outcome's price in the last provider minute bucket that ended at or before kickoff, captured once after settlement. Its `status` is `measured`, `pending` or `unavailable`, with `unavailable_reason`; a missing close is never 0. Every large trade (`listLargeTrades`, `listLargeTradeHistory`, `getLargeTrade`, and the expanded trades of the `getEventReplaySince` replay) now carries `clv`: cents per share against that close, positive when the trade beat it, measured on pre-kickoff trades only (`status` `measured`, `in_play`, `pending` or `unavailable`). `getTraderClv(address, { from, to, min_size, category })` summarizes one wallet's large trades in a window: the mean, stake-weighted and per-market mean CLV with a 95% interval, the share that beat the close, and the trades excluded by status. `batchGetMarketClose({ condition_ids })` reads up to 25 markets' closes in one request (#33025). New types: `MarketClose`, `TraderClv`.
+```ts
+const board = await client.getSportLeaderboard("tennis");
+for (const row of board.data.rows) {
+  if (row.category_numbers.state === "behind") row.category_numbers.as_of; // string, UTC
+}
+```
+
+SDK 0.142.0 adds `execution_mode` (`LeaderboardExecutionMode`: `{ mode, resolved_markets, two_sided_share, pregame_share? }`, omitted below 5 settled `$20+` sports and esports sample markets) to `listLeaderboard()`, `getSportLeaderboard()` and `listTrendingWallets()` entries, adds the repeatable `execution_mode` / `executionMode` filter (`LEADERBOARD_EXECUTION_MODES`: `"pregame_directional"`, `"in_play"`, `"two_sided"`, `"endgame_harvester"`, `"mixed"`) to `listLeaderboard()` and `getSportLeaderboard()`, exports `SportLeaderboardParams` and `LeaderboardExecutionModeInput`, and marks `quant_metrics.copy_score` deprecated alongside `quant_metrics` (never sent since October 27, 2026; #22187, #37269).
+
+```ts
+const pregame = await client.listLeaderboard({ executionMode: "pregame_directional", limit: 20 });
+for (const row of pregame.data) {
+  row.execution_mode?.mode; // "pregame_directional"
+  row.execution_mode?.pregame_share; // number | undefined, 0 to 1
+}
+```
+
+SDK 0.140.0 types the Match analytics panel's figures on `getGameSharpMoney`, and on `listGames` with `expand: ["sharp_money"]` (#37330). Each outcome adds `top_wallet` (the S or A wallet behind `top_wallet_usd`: address, name and grade), `price_share` and `divergence` (the outcome's share of the graded money minus its share of the price, from -1 to 1), `shares`, the `c`, `d` and `f` wallet counts, and on a three-way game `leg_yes_no`, its own market's Yes and No money held apart. Every new field is additive and nullable: null is unknown, never zero.
+
+```ts
+const game = await client.getGameSharpMoney("nfl-car-tb-2026-12-01");
+for (const outcome of game.data.outcomes) {
+  if (outcome.top_wallet) outcome.top_wallet.grade; // "S" | "A"
+}
+```
+
+SDK 0.141.0 says when a `split` is the wallet floor's (#37343). On `getGameSharpMoney`, and on `listGames` with `expand: ["sharp_money"]`, `no_lean_reason` widens to `"aligned" | "divided" | "too_few_wallets" | null`. It reads `too_few_wallets` on a `split` where the money or the price named a side but fewer than three S and A wallets held money on the game. `at_kickoff` and `since_start` each add their own `no_lean_reason`, which is `too_few_wallets` or null. A `switch` that handled `aligned` and `divided` exhaustively no longer compiles until it handles `too_few_wallets`. `verdict.kind` stays `split`.
+
+```ts
+const game = await client.getGameSharpMoney("nba-okc-bkn-2026-11-30");
+if (game.data.verdict?.kind === "split" && game.data.no_lean_reason === "too_few_wallets") {
+  game.data.trader_count; // under 3
+}
+```
+
+SDK 0.144.0 types `getGame` as `SingleGame`, which has no `sharp_money` (#37345). `GET /api/v1/games/{event_slug}` never sent it: the route has no `expand`. `listGames` still returns `Game`, whose `sharp_money` fills on `expand: ["sharp_money"]`. `getGameSharpMoney` reads one game's sharp money. Code that read `sharp_money` from a `getGame` result only ever got `undefined`, and no longer compiles.
+
+```ts
+const game = await client.getGame("epl-eve-liv-2026-11-29"); // SingleGame
+const money = await client.getGameSharpMoney("epl-eve-liv-2026-11-29");
+```
+
+SDK 0.145.0 documents `outcomes[].leg_yes_no` on settled three-way games (#37352). `GET /api/v1/games/{event_slug}/sharp-money` now populates `leg_yes_no` on a settled three-way match (previously `null`): each market resolves independently, so the winning outcome's `yes` and each losing outcome's `no` carry the realized profit (`usd`) and redeeming wallet counts by grade (`wallets`), while the market's losing token is `0` with zero wallets, `pct` is `0`, and `shares`, `top_wallet_usd` and `top_wallet` are `null`. No type shapes change.
+
+SDK 0.41.0 adds the closing line (#32517). `getMarketClose(conditionId)` reads a market's stored close: each outcome's price in the last provider minute bucket that ended at or before kickoff, captured once after settlement. Its `status` is `measured`, `pending` or `unavailable`, with `unavailable_reason`; a missing close is never 0. Every large trade (`listLargeTrades`, `listLargeTradeHistory`, `getLargeTrade`, and the expanded trades of the `getEventReplaySince` replay) now carries `clv`: cents per share against that close, positive when the trade beat it, measured on pre-kickoff trades only (`status` `measured`, `in_play`, `pending` or `unavailable`). `getTraderClv(address, { from, to, min_size, category })` summarizes one wallet's large trades in a window: the mean, stake-weighted and per-market mean CLV with a 95% interval, the share that beat the close, and the trades excluded by status. New types: `MarketClose`, `TraderClv`.
 
 ```ts
 const close = await client.getMarketClose("0x2faf55d4e596992b4c41c565cc83c0420c74d0b8a11d34c63f6403937c72aa13");
@@ -284,10 +214,6 @@ if (close.data?.status === "measured") close.data.outcomes[0]?.close_price; // n
 const clv = await client.getTraderClv("0x...", { category: "sports" });
 clv.data?.measured.stake_weighted_clv_cents; // number | null
 ```
-
-SDK 0.42.0 types line moves and fixes how `streamFeedResilient()` counts reconnects. The `market_price_moved` webhook and the `MarketPriceMoved` stream frame report a sports or esports market whose outcome-0 midpoint moved a whole-cent level over a window (#32518, #33027): `MarketPriceMovedEvent`, `MarketPriceMovedData`, and `price_move_filters` (`PriceMoveSubscriptionFilters`) on webhook create, update and read. `StreamFilters` gains `league`, `min_move_cents` and `window_seconds` for those frames. A quiet `streamFeedResilient()` filter no longer throws `StreamReconnectsExhaustedError` after 10 server lifetimes; see "Stops" under [Live stream (SSE)](#live-stream-sse) and the new `STREAM_HEALTHY_CONNECTION_MS` export (#33187). Two type changes can break code that reads them: Pick of the Day entries no longer carry `selected_by`, and the stats no longer offer the `selections` section (#32696). A `GameSharpMoney` outcome's `side` can now be `null` when the provider names no home or away team (#33110).
-
-SDK 0.43.0 types game market settlement and game end times. The `market_settled` webhook and the `MarketSettled` stream frame report a sports or esports game market that settled, once per settled state, the first time 0xinsider records it (#33443): `MarketSettledEvent`, `MarketSettledData`, and `settlement_filters` (`SettlementSubscriptionFilters`) on webhook create, update and read. A `MarketSettled` stream frame carries the `MarketSettledData` fields beside `seq`, `published_at` and `type`. Deduplicate on `settlement_id`: a market can settle twice, first as a resolved UMA question row whose `settlement.payouts` is `null`, then as the condition row with payouts, and each is its own event. `GameStatus` gains `ended_at` and `ended_at_source` (#33444): when the game ended, as first observed, and who observed it (`sports_ws` or `gamma_finished`). Both are `null` when no end was observed; an end time is never inferred from the kickoff, the clock or the market's resolution. Also new: `listProps()` for `GET /api/v1/props`, `meta.queryUnmatched` from `X-Query-Unmatched` (#33373), and `FillHistoryTooLargeError` for a 404 `fill_history_too_large` (#33245).
 
 SDK 0.68.0 adds `getClv(params)` (#34558): the closing line value of one price against a market's stored close, the close `getMarketClose` reads. Pass `condition_id`, `outcome` (0 or 1) and either `price` (a Polymarket fill, 0 to 1) or `odds` with `format` (`american` or `decimal`); `side: "sell"` grades a price received, and `placed_at` at or after kickoff answers `in_play`. When `status` is `measured`, `clv` carries `points` (percentage points), `price_pct`, `ev_at_close_pct` and, for a price entry, `cents`; otherwise every figure is null, never 0. New types: `Clv`, `ClvOutcome`.
 
@@ -412,14 +338,59 @@ if ("view" in page.data) console.log(page.data.page.next_cursor);
 `getPickOfTheDayLedgerEntry(pickId)` reads the public proof for one pick without an API key. Keep `pick_id` as its decimal string; converting it to `Number` can lose precision.
 
 ```ts
-const publicClient = new OxinsiderApiClient();
-const proof = await publicClient.getPickOfTheDayLedgerEntry("731");
+const proof = await client.getPickOfTheDayLedgerEntry(pick.pick_id);
 if (proof.object === "pick_of_the_day_ledger_entry") {
   console.log(proof.data.state, proof.data.pick_id);
 }
 ```
 
 Committed entries carry `commitment_version`: legacy version 1 payload bytes remain unchanged; new version 2 payloads bind `pick_id` and `version: 2` instead of a rank. Only opened entries disclose the payload and nonce. Deprecated `pick_rank` fields and dated routes remain compatible.
+
+## Exact decimal atoms
+
+Trader profiles add `stats.exact.total_volume`, and positions add an `exact` object for verified source values. Each atom carries decimal text in `value` plus `unit`, `scale`, and `basis`; the existing numeric twins remain display-safe values. Parse `value` with a decimal library instead of converting it through `Number`.
+
+```ts
+import Decimal from "decimal.js";
+
+const profile = await client.getTrader("swisstony");
+const atom = profile.data.stats.exact?.total_volume;
+const volume = atom ? new Decimal(atom.value) : null;
+```
+
+The exact block or an optional member is omitted when its verified source is unavailable. An omitted value is not zero.
+
+A `Trader`'s figures cover sports and esports markets only (#29830). `pnl.in_scope` is the wallet's sports and esports record, and `stats.markets_traded`, `stats.win_rate` and `stats.total_volume` count the same markets. `pnl.total`, `pnl.net_total`, `pnl.realized`, `pnl.correction`, `pnl.exact` and `stats.daily_win_rate` covered every Polymarket market of the wallet; they stay in the types, marked `@deprecated`, and are never sent. `pnl.unrealized` values the open positions on the wallet's synced markets, which are its sports and esports markets since 2026-10-27 (#29366). On `TraderContext.position_summary`, the market counts and open figures cover the same synced markets, while `markets_total`, `total_realized_pnl` and `synced_realized_pnl` cover every Polymarket market of the wallet.
+
+```ts
+const trader = await client.getTrader("swisstony");
+const sportsPnl = trader.data.pnl.in_scope?.realized_pnl ?? null;
+```
+
+`PnlCorrection` (#24066) stays on a `LeaderboardEntry` and a `TrendingWallet` as `pnl_correction`. It is present only when 0xinsider corrects Polymarket's P&L for neg-risk conversions Polymarket misbooks, in either direction: cost charged to inactive placeholder outcomes and never booked as a loss, or shares a conversion minted that Polymarket's records leave out. `markets_measured` says how many of the wallet's converted markets the amount sums; `markets_excluded`, when present, counts markets left at Polymarket's figure because shares moved in or out by direct transfer. On a `Trader`, the correction's sports and esports part is inside `pnl.in_scope.realized_pnl`, and `pnl.correction_pending` is `true` while the wallet's converted markets with a sports or esports event are still being checked.
+
+The Insider Radar names were renamed to suspicious trades (#16301). `listSuspiciousTrades()`, `getSuspiciousTrade()`, `SuspiciousTradesListParams`, `SuspiciousTrade` and the `suspicious_trade_flagged` event are canonical. SDK 0.32.0 removed the old method and type names; the `insider_radar_flag_raised` event name is still delivered to an endpoint that registered it.
+
+A `Trader` always carries `data_quality` (#16151): `status`, an `as_of` for the oldest clock the body rests on, and six `field_groups` (`sync`, `sports_record`, `ranking`, `leaderboard_rank`, `volume`, `positions`), each naming the table and column that writes it, its own `as_of` where one exists, and why it is not `fresh` where it is not. A clocked group reads `stale` when its `as_of` is older than its writer's refresh budget, which it carries as `max_age_s`, and `status` is `stale` when every group is `fresh` or `stale` and one is `stale` (#32458). Read it instead of `expand=trust` when you only need to know whether a body is current enough. `leaderboard_rank` is dated by the completion time of the latest fully completed global rank refresh. `sports_record` is dated by the sports and esports record behind `pnl.in_scope`, `stats.markets_traded` and `stats.win_rate`. `positions` is dated by the latest successful position snapshot, with the last completed trader sync as fallback; that clock covers the open-position aggregate and does not date closed or native accounting values.
+
+The per-trade 0-1 score on a `LargeTrade` is the review score (#16311): read `review_score` and `recorded_review_score`. The `signal_score` and `recorded_signal_score` keys carry the same values, stay on the wire, and are typed `@deprecated`. The score ranks trades for review; it does not predict an outcome.
+
+Every method forwards the same transport options, so a conditional read,
+a deadline or a cancellation looks the same everywhere:
+`client.listLargeTradesConditional({ min_grade: "S", since }, { signal, timeoutMs: 5_000, maxRetries: 0, headers: { "If-None-Match": etag } })`.
+A list method such as `listLargeTrades()` throws on a `304`; send
+`If-None-Match` through a `...Conditional` method or `call()`, which return the
+typed `not_modified` result instead.
+
+`call`, `list`, `paginate`, `paginatePages` and `collect` are typed the same
+way when the operation id is a literal. Given an id chosen at runtime, or an
+explicit type argument, they fall back to the loose form (`path`, `query` and
+`body` as plain records, the generic `{ object, data, meta? }` envelope back)
+for the caller that asserts the shape itself.
+
+`scripts/check-sdk-openapi-drift.mjs` regenerates and compares on the merge
+path, so a contract change that nobody regenerated fails the gate rather than
+shipping as a stale type.
 
 ## Quickstart
 
@@ -451,7 +422,7 @@ for (const item of batch.data) {
 
 // A list endpoint returns the Stripe-style envelope:
 // { object: "list", data, has_more, next_cursor, meta }
-const board = await client.listLeaderboard({ strategy: "swing_trader", limit: 100 });
+const board = await client.listLeaderboard({ strategy: "category_focused", limit: 100 });
 console.log(board.data, board.has_more, board.next_cursor);
 
 `listPositions()`, `listLargeTrades()` and `listLargeTradeHistory()` add
@@ -492,18 +463,17 @@ unrecognized status.
 // Keep compatibility by default, or opt into rejection of unsupported query
 // names. The SDK exposes the server's diagnostics on response metadata.
 const checked = await client.listLeaderboard(
-  { strategy: "swing_trader" },
+  { strategy: "category_focused" },
   { strictQuery: true },
 );
 console.log(checked.meta?.effectiveQuery, checked.meta?.queryIgnored);
 
-// OHLC candles for a market (open or resolved). SDK 0.87.0 types "5m" and "1h",
-// Polymarket's five-minute and hourly buckets, beside "1d" and "1w". From 0.88.0
-// each 5m or 1h candle types its basis: "provisional_minutes" marks a recent
-// bucket built from Polymarket's 60-second prices, replaced on a later read:
+// OHLC candles for a market (open or resolved). SDK 0.87.0+ types "5m" and "1h"
+// beside "1d" and "1w", and 0.146.1 adds "live_clob" on candle.basis for
+// sub-second live CLOB OHLC bars with real intra-bucket wicks:
 const candles = await client.getMarketCandles("0xabc...", { resolution: "5m" });
-const provisional = candles.data?.outcomes[0]?.candles.filter(
-  (candle) => candle.basis === "provisional_minutes",
+const liveBars = candles.data?.outcomes[0]?.candles.filter(
+  (candle) => candle.basis === "live_clob",
 );
 
 // Webhook event catalog (self-describing) and one endpoint's delivery log:
@@ -776,7 +746,7 @@ for await (const trade of paginate(client, "listLargeTrades", {
 }
 ```
 
-The loop ends when a page says `has_more: false`, whatever its `next_cursor` or `next_offset` says. On offset-paginated list routes where `next_cursor` is absent and `next_offset` is returned (such as `listComboFills` with `sort=largest` or `sort=payout`), the walk advances `query.offset` from `next_offset`. A page that says `has_more: true` with no usable `next_cursor` or `next_offset`, a `next_cursor` that repeats a cursor the walk already requested, or a `next_offset` that does not advance past the requested offset is a broken response rather than the end of the collection: the walk throws `PaginationError` (`reason` `missing_cursor`, `repeated_cursor`, or `non_advancing_offset`) before yielding that page and before any duplicate request, with the received `page` on the error so its data is not lost. The last 1,024 cursors are remembered for the repeat check (`CURSOR_HISTORY_LIMIT`), which keeps a long walk's memory flat. A list response whose `has_more` is not a boolean, whose `next_cursor` is not a string, null, or omitted, or whose `next_offset` is not a number, null, or omitted throws `InvalidResponseError`. A null terminal cursor is preserved for Edge Hunter observations.
+The loop ends when a page says `has_more: false`, whatever its `next_cursor` or `next_offset` says. On offset-paginated list routes where `next_cursor` is absent and `next_offset` is returned (such as `listComboFills` with `sort=largest` or `sort=payout`), the walk advances `query.offset` from `next_offset`. A page that says `has_more: true` with no usable `next_cursor` or `next_offset`, a `next_cursor` that repeats a cursor the walk already requested, or a `next_offset` that does not advance past the requested offset is a broken response rather than the end of the collection: the walk throws `PaginationError` (`reason` `missing_cursor`, `repeated_cursor`, or `non_advancing_offset`) before yielding that page and before any duplicate request, with the received `page` on the error so its data is not lost. The last 1,024 cursors are remembered for the repeat check (`CURSOR_HISTORY_LIMIT`), which keeps a long walk's memory flat. A list response whose `has_more` is not a boolean, whose `next_cursor` is not a string, null, or omitted, or whose `next_offset` is not a number, null, or omitted throws `InvalidResponseError`.
 
 `maxPages` caps fetches and is checked before any request: a positive integer or `Infinity`; `0`, a negative, fractional or `NaN` value throws `RangeError`. Reaching it is your choice, not exhaustion. Pass a `progress` object to tell the two apart and keep the continuation:
 
@@ -1097,7 +1067,7 @@ A delivery that exhausts its retries, or that was queued when its endpoint was d
 
 Every readable non-2xx response throws an `OxinsiderApiError`. The SDK dispatches to a specific subclass by the documented error code:
 
-An owned JSON/text body that fails during consumption throws `ResponseBodyReadError`, carrying `responseStatus`, `phase: "response_body"` and original transport `cause`. Its message includes no body or credential. Client deadlines keep `RequestTimeoutError`, caller cancellation keeps its exact reason, and invalid JSON remains a response-contract failure. Already consumed/locked custom-fetch responses and allocation failures keep their local rejection. Body failures gain no automatic retry; reconcile an uncertain write before replaying it.
+If consuming an owned JSON/text response fails, `ResponseBodyReadError` carries the header `responseStatus`, `phase: "response_body"` and original transport `cause`, with a message that contains no payload or credential. It replaces the untyped native body-read rejection; malformed JSON still follows the response-contract path. A consumed/locked custom-fetch response or allocation failure remains a local contract failure. Client deadlines still throw `RequestTimeoutError`, and caller cancellation preserves its exact reason. Body-read failures do not trigger an automatic retry, including for writes whose outcome may be unknown.
 
 | Code | Subclass |
 | --- | --- |
@@ -1140,45 +1110,19 @@ Direct error constructors accept optional `ApiErrorTransportMetadata` after thei
 
 Pass `apiKey` to the client constructor. Public operations (`getApiDiscovery`, `getCoverage`, `getHealth`, `getPickOfTheDayLedger`, `getPickOfTheDayLedgerEntry`, and `registerAgent`, which mints the sandbox key) do not require a key; everything else does, and the SDK throws before making a request if a key is missing for a bearer operation, unless the client is in [sandbox](#sandbox) mode, where no operation needs one. Pro-only data (graded webhook events, parts of the stream) requires a key on an active Pro subscription.
 
-## Examples
+## Example
 
-- [`examples/sandbox.mjs`](examples/sandbox.mjs): no key. The sandbox leaderboard, then a documented `429` on demand.
-- [`examples/sdk-list-s-grade-wallets.ts`](examples/sdk-list-s-grade-wallets.ts): a live key. S-grade wallets, S-grade whale trades with cursor pagination, and a filtered live stream.
+A complete end-to-end example (list S-grade wallets, paginate S-grade whale trades, open a filtered live stream) is in [`examples/sdk-list-s-grade-wallets.ts`](examples/sdk-list-s-grade-wallets.ts).
 
-## How it is built
+## Reference
 
-`src/schema.ts` is generated from the [OpenAPI document](https://0xinsider.com/api/v1/openapi.json) with the same generator the 0xinsider app runs (vendored in `scripts/app/`). A release takes the document and the types from one app commit: `scripts/sync-from-app.mjs` copies the app's document at that commit into `openapi.json` byte for byte, copies its `src/schema.ts`, and writes `src/provenance.ts`, so the types never depend on what the live site serves at release time. The client itself (`src/client.ts`, `src/stream.ts`, `src/pagination.ts`, `src/retry.ts`, `src/webhooks.ts`, `src/errors.ts`) is hand-written against those types.
-
-```bash
-npm run generate     # re-render src/schema.ts and src/provenance.ts from the committed openapi.json
-node scripts/generate.mjs --live  # fetch the published document; rewrite openapi.json, src/schema.ts, src/provenance.ts
-npm run check        # the committed files match the committed snapshot, and the client table matches it
-npm run check:live   # the same checks against the published document: is this release behind the API?
-npm test             # build, then the unit tests (node:test, no network)
-npm run test:sandbox # live calls against https://0xinsider.com/sandbox, no key
-```
-
-A weekly workflow regenerates from the published document and opens a pull request when it changed. The drift check fails when the document gains or loses an operation, a query parameter or an `Idempotency-Key` route that the hand-written client does not follow, so that pull request says what to add. Releases publish to npm from GitHub Actions through trusted publishing, with a provenance attestation; [RELEASING.md](RELEASING.md) has the steps.
-
-## Provenance
-
-`src/provenance.ts`, generated alongside the types, says which document a release was generated from, and the package exports it: `OPENAPI_SHA256` (the SHA-256 of the document bytes), `OPENAPI_VERSION`, `OPERATION_COUNT`, `OPENAPI_SOURCE`, and `APP_COMMIT`, the `0xinsider/0xinsider` commit that last changed `web/public/api/v1/openapi.json` (or `null` when it could not be resolved).
-
-```ts
-import { OPENAPI_SHA256 } from "@0xinsider/sdk";
-```
-
-Compare `OPENAPI_SHA256` with `curl -s https://0xinsider.com/api/v1/openapi.json | shasum -a 256` to see whether a release is behind the API.
-
-## Other official tools
-
-- Python SDK: `pip install 0xinsider` ([0xinsider/0xinsider-python](https://github.com/0xinsider/0xinsider-python))
-- Go SDK: `go get github.com/0xinsider/0xinsider-go` ([0xinsider/0xinsider-go](https://github.com/0xinsider/0xinsider-go))
-- Rust SDK: crate `oxinsider` ([0xinsider/0xinsider-rust](https://github.com/0xinsider/0xinsider-rust); until its first crates.io release, `cargo add oxinsider --git https://github.com/0xinsider/0xinsider-rust`)
-- CLI and MCP server: `npm install --global @0xinsider/mcp` or `brew install 0xinsider/tap/oxinsider`
-- Remote MCP server: `https://api.0xinsider.com/api/v1/mcp`
-- Agent Plugin and skills: [0xinsider/agent-plugin](https://github.com/0xinsider/agent-plugin)
+- API docs and key management: https://0xinsider.com/developers
 - Machine-readable contract: https://0xinsider.com/llms-full.txt and https://0xinsider.com/agents.md
+- OpenAPI spec: https://api.0xinsider.com/api/v1/openapi.json
+
+## Relationship to the in-app client
+
+This package promoted the app's original repo-owned client (`web/src/lib/api-client`, removed in #9060) into a standalone, publishable SDK. The SDK is now the sole client implementation; `scripts/check-sdk-openapi-drift.mjs` pins its operation table, each row's response kind and the generated types to the public contract, and accounts for every published operation as supported, redirect-only or explicitly unsupported.
 
 ## License
 
