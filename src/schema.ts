@@ -2154,7 +2154,7 @@ export type GameSharpMoney = {
     divergence: number | null;
     /** S and A shares that pay $1 each if this outcome wins, at full precision (#37330). A two-way game counts one side of its market. A three-way game counts this outcome's Yes shares plus the No shares of every other outcome's market, so a No share counts on each outcome it pays on and the outcomes do not add up to a total. null when lifecycle is settled, whose wallets hold no tokens, and on a three-way game whose markets could not be confirmed to be its whole set of results. */
     shares: number | null;
-    /** A three-way game's outcome, its own market's Yes and No money held apart (#37330). The outcome's usd is its Yes money plus a price-weighted part of the other outcomes' No money; yes and no show its own market's two tokens as held. null on a two-way game and when lifecycle is settled. */
+    /** A three-way game's outcome, its own market's Yes and No money held apart (#37330, #37352). The outcome's usd is its Yes money plus a price-weighted part of the other outcomes' No money; yes and no show its own market's two tokens as held. On a settled three-way game, each market resolves independently: the winning outcome's yes and each losing outcome's no carry the realized profit (usd) and redeeming wallet counts by grade (wallets) of the wallets that held that winning token and redeemed it in profit, while the market's losing token is 0 with zero wallets, pct is 0, and shares, top_wallet_usd and top_wallet are null. null on a two-way game. */
     leg_yes_no: {
       yes: GameSharpMoneyLegSide;
       no: GameSharpMoneyLegSide;
@@ -2205,17 +2205,17 @@ export type GameSharpMoney = {
 
 /** One token of a three-way outcome's own market, its Yes or its No (#37330). */
 export type GameSharpMoneyLegSide = {
-  /** S and A USD held in this token, at full precision. */
+  /** S and A USD held in this token, at full precision. On a settled game, the realized profit of the S and A wallets that held this token and redeemed it in profit, 0 on that market's losing token (#37352). */
   usd: number;
   /** Integer share of the game's pool of the same token: this token's usd over the sum of every outcome's Yes usd, or No usd; the three sum to 100. 0 on every outcome unless lifecycle is live, and when the pool holds no money. */
   pct: number;
-  /** S and A shares of this token, at full precision; null when not counted. */
+  /** S and A shares of this token, at full precision; null when lifecycle is settled (nobody holds tokens) or when not counted. */
   shares: number | null;
   /** The most one S or A wallet holds of this token, in USD at full precision. Published while lifecycle is live and usd > 0; null otherwise. */
   top_wallet_usd: number | null;
   /** The wallet behind top_wallet_usd; null whenever top_wallet_usd is null. */
   top_wallet: GameSharpMoneyTopWallet | null;
-  /** Wallets holding this token, by grade: usd counts s and a. */
+  /** Wallets holding this token, by grade: usd counts s and a. On a settled game, the wallets that held this token and redeemed it in profit. */
   wallets: GameSharpMoneyWallets;
 };
 

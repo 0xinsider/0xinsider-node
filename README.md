@@ -177,6 +177,8 @@ for (const row of board.data.rows) {
 }
 ```
 
+SDK 0.145.0 documents `outcomes[].leg_yes_no` on settled three-way games (#37352). `GET /api/v1/games/{event_slug}/sharp-money` now populates `leg_yes_no` on a settled three-way match (previously `null`): each market resolves independently, so the winning outcome's `yes` and each losing outcome's `no` carry the realized profit (`usd`) and redeeming wallet counts by grade (`wallets`), while the market's losing token is `0` with zero wallets, `pct` is `0`, and `shares`, `top_wallet_usd` and `top_wallet` are `null`. No type shapes change.
+
 SDK 0.144.0 types `getGame` as `SingleGame`, which has no `sharp_money` (#37345). `GET /api/v1/games/{event_slug}` never sent it: the route has no `expand`. `listGames` still returns `Game`, whose `sharp_money` fills on `expand: ["sharp_money"]`. `getGameSharpMoney` reads one game's sharp money. Code that read `sharp_money` from a `getGame` result only ever got `undefined`, and no longer compiles.
 
 ```ts
