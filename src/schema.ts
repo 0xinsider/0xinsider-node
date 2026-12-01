@@ -187,7 +187,7 @@ export type BatchTraderItem = {
   error?: ApiErrorBody;
 };
 
-/** One bucketed OHLC price candle. Prices are in provider [0, 1] units: truncated to 4 decimals at 1d and 1w, unrounded at 5m and 1h. At 5m and 1h, basis says which Polymarket series the candle comes from: provider_bucket is Polymarket's own bucket price, so open, high, low and close are equal; provisional_minutes is built from Polymarket's 60-second prices in a bucket it has not published yet. */
+/** One bucketed OHLC price candle. Prices are in provider [0, 1] units: truncated to 4 decimals at 1d and 1w, unrounded at 5m and 1h. basis names the candle's provenance: provider_bucket is Polymarket's historical bucket price, live_clob is aggregated from live CLOB quotes and trades with real intra-bucket open/high/low/close wicks, and provisional_minutes is built from Polymarket's 60-second prices. */
 export type Candle = {
   /** Bucket-start unix epoch (seconds): the five-minute or hour boundary for 5m and 1h, UTC midnight for 1d, the ISO-week Monday's UTC midnight for 1w. */
   t: number;
@@ -199,8 +199,8 @@ export type Candle = {
   l: number;
   /** Close price in provider [0, 1] units (last observed point in the bucket). */
   c: number;
-  /** 5m and 1h only; absent at 1d and 1w. provider_bucket: Polymarket's own five-minute or hourly bucket, one price, so o=h=l=c. provisional_minutes: a bucket after Polymarket's newest published one, in a window that ended under 3 hours ago, built from Polymarket's 60-second prices inside it: o the first minute's price, h the highest, l the lowest, c the last. Provisional: a later read replaces it with Polymarket's bucket once published (its price has equalled the first minute's price, so o carries over and h, l and c collapse to it), and the bucket in progress gains minutes until it closes. A bucket with no 60-second price has no candle. */
-  basis?: "provider_bucket" | "provisional_minutes";
+  /** Present on 5m and 1h candles and on open-market 1d/1w candles enriched with live CLOB ticks; absent on stored-only 1d and 1w candles. provider_bucket: Polymarket's historical five-minute or hourly bucket from CLOB batch-prices-history. live_clob: rolling OHLC bar aggregated from live CLOB two-sided narrow midpoints and trade executions (high >= max(open, close) and low <= min(open, close)). provisional_minutes: built from Polymarket 60-second prices. */
+  basis?: "provider_bucket" | "provisional_minutes" | "live_clob";
 };
 
 export type CategoryLeader = {
@@ -2867,7 +2867,7 @@ export type LiveSportsUpdatedData = {
   snapshot_url: string;
 };
 
-/** Provider-first bucketed OHLC price candles for a market's outcome tokens (open and resolved markets): 5m and 1h from Polymarket's /v2/prices-history buckets, 1d and 1w from our stored copy of its price history. */
+/** Provider-first bucketed OHLC price candles for a market's outcome tokens (open and resolved markets): 5m and 1h from Polymarket CLOB batch-prices-history spliced with sub-second live CLOB OHLC bars, 1d and 1w from stored daily history plus open-market live 1d CLOB bars. */
 export type MarketCandles = {
   /** Market condition id the candles were read for. */
   condition_id: string;
@@ -2877,7 +2877,7 @@ export type MarketCandles = {
   window_start?: number;
   /** 5m and 1h only: the end of the covered window, unix seconds, exclusive. Every candle has t before it. A bucket inside the window with no candle had no Polymarket price; nothing is filled in. */
   window_end?: number;
-  /** 5m and 1h only: when Polymarket's series was read. A window that reaches the present, or holds a provisional_minutes candle, is re-read after at most 60 seconds. */
+  /** 5m and 1h only: newest live CLOB observation or batch-prices-history backfill instant behind the series. */
   observed_at?: string;
   /** One entry per present provider token (YES first, then NO); empty when no tokens have been fetched yet. */
   outcomes: OutcomeCandles[];
