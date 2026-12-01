@@ -302,7 +302,7 @@ export type {
 } from "./webhooks.js";
 
 export type { TraderPnlInScope as ProductScopePnl } from "./schema.js";
-/** @deprecated Use `CategorySkill`. */
+/** @deprecated Use `CategorySkill`; removed at the 2027-02-01 sunset (#29663). */
 export type { CategorySkill as CategorySkillV2 } from "./schema.js";
 
 // Which OpenAPI document this release was generated from (scripts/generate.mjs).
@@ -325,6 +325,9 @@ export {
 // method are typed by (#16136). Regenerate rather than edit:
 // `node scripts/generate-sdk-types.mjs`.
 // BEGIN GENERATED SCHEMA EXPORTS
+export {
+  OPERATION_QUERY_PARAMETERS,
+} from "./schema.js";
 export type {
   AccountIdentity,
   AgentRegistration,
