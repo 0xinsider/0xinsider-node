@@ -15946,7 +15946,7 @@
       "get": {
         "operationId": "listCategoryLeaders",
         "summary": "List every category's top edge leaders",
-        "description": "Every sports and esports category's top three edge leaders in one read, the board the site's categories index shows. In each category, wallets are ranked as GET /api/v1/leaderboard/categories/{slug} ranks them, by the 95% lower bound of their edge over the price they paid; only wallets whose lower bound is above zero are listed, so a category can carry fewer than three, or none. Rows come by category, then rank, in the same row shape as the per-category board. Not paginated. 503 read_model_warming, with Retry-After, while the category-skill ranking is being rebuilt or its model is degraded: never an empty 200.",
+        "description": "Every sports and esports category's top three edge leaders in one read, the board the site's categories index shows. In each category, non-automated S, A and B wallets are ranked as GET /api/v1/leaderboard/categories/{slug} ranks them, by edge_shrunk (Empirical-Bayes shrunk pre-kickoff edge over the price paid, falling back to edge_lower_bound on rows awaiting recompute); only wallets above the positive edge floor are listed, so a category can carry fewer than three, or none. Rows come by category, then rank, in the same row shape as the per-category board. Not paginated. 503 read_model_warming, with Retry-After, while the category-skill ranking is being rebuilt or its model is degraded: never an empty 200.",
         "tags": ["Leaderboard"],
         "parameters": [
           {
@@ -16057,7 +16057,8 @@
                           "username": "example",
                           "platform": "polymarket",
                           "grade": "A",
-                          "edge_lower_bound": 0.184,
+                          "edge_lower_bound": 0.0184,
+                          "edge_shrunk": 0.0412,
                           "independent_events": 31,
                           "unresolved_events": 0,
                           "n_resolved": 479,
@@ -16077,7 +16078,8 @@
                           "username": null,
                           "platform": "polymarket",
                           "grade": "S",
-                          "edge_lower_bound": 0.1412,
+                          "edge_lower_bound": 0.0212,
+                          "edge_shrunk": 0.0385,
                           "independent_events": 58,
                           "unresolved_events": 2,
                           "n_resolved": 611,
@@ -16307,7 +16309,7 @@
       "get": {
         "operationId": "getCategoryLeaderboard",
         "summary": "Get a category's edge leaderboard",
-        "description": "One sports or esports category's edge leaderboard, the board the site's category pages show. Wallets are ranked by edge_lower_bound, the 95% lower bound of their edge over the price they paid in the category, counted over independent events (independent_events breaks ties, then the wallet). Only wallets whose lower bound is above zero are listed; total counts them across every page. active_within keeps wallets that traded in the category within 7d, 30d or 90d, and min_events sets the independent events a wallet needs. A sibling of GET /api/v1/leaderboard and GET /api/v1/leaderboard/sports/{sport}, which rank the grade score and the settled-record edge; this ranking is the category-skill model's lower bound, with its own cursor. A slug outside sports and esports is 404 with error.param=slug. 503 read_model_warming, with Retry-After, while the category-skill ranking is being rebuilt or its model is degraded: never an empty 200.",
+        "description": "One sports or esports category's edge leaderboard, the board the site's category pages show. Non-automated S, A and B wallets are ranked by edge_shrunk, the Empirical-Bayes shrunk pre-kickoff edge over the price paid across independent events (falling back to edge_lower_bound on rows awaiting recompute; independent_events breaks ties, then the wallet). Only wallets above the positive edge floor are listed; total counts them across every page. active_within keeps wallets that traded in the category within 7d, 30d or 90d, and min_events sets the independent events a wallet needs. A sibling of GET /api/v1/leaderboard and GET /api/v1/leaderboard/sports/{sport}, which rank the grade score and the settled-record edge; this ranking uses the category-skill estimator, with its own cursor. A slug outside sports and esports is 404 with error.param=slug. 503 read_model_warming, with Retry-After, while the category-skill ranking is being rebuilt or its model is degraded: never an empty 200.",
         "tags": ["Leaderboard"],
         "parameters": [
           {
@@ -16446,7 +16448,7 @@
                     },
                     "total": {
                       "type": "integer",
-                      "description": "Wallets in the category whose edge lower bound is above zero, Wallets in the full walk across every page: those in the category, under this request's active_within and min_events, whose edge lower bound is above zero. The same on every page."
+                      "description": "Wallets in the full walk across every page: those in the category, under this request's active_within and min_events, that clear the positive edge floor. The same on every page."
                     },
                     "meta": {
                       "$ref": "#/components/schemas/ResponseMeta"
@@ -16466,7 +16468,8 @@
                           "username": "example",
                           "platform": "polymarket",
                           "grade": "A",
-                          "edge_lower_bound": 0.184,
+                          "edge_lower_bound": 0.0184,
+                          "edge_shrunk": 0.0412,
                           "independent_events": 31,
                           "unresolved_events": 0,
                           "n_resolved": 479,
@@ -16486,7 +16489,8 @@
                           "username": null,
                           "platform": "polymarket",
                           "grade": "S",
-                          "edge_lower_bound": 0.1223,
+                          "edge_lower_bound": 0.0123,
+                          "edge_shrunk": 0.0368,
                           "independent_events": 66,
                           "unresolved_events": 0,
                           "n_resolved": 829,
@@ -28854,10 +28858,7 @@
                             ]
                           },
                           "description": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
+                            "type": ["string", "null"],
                             "description": "Polymarket's own text for the market, verbatim, the rules it resolves by: on a game market, the outcome each result resolves to, whether overtime counts, and the date past which a game that has not started or was abandoned resolves 50-50. The market's description as 0xinsider stores it from Polymarket's Gamma record, the same text GET /api/v1/market/{condition_id}/snapshot serves as market.description; it does not include the clarifications Polymarket posts after trading begins, which the snapshot serves as clarifications. Only with expand=description; null when Polymarket's record carries none."
                           }
                         }
@@ -47130,7 +47131,8 @@
             "type": "string"
           },
           "edge_lower_bound": {
-            "type": ["number", "null"]
+            "type": ["number", "null"],
+            "description": "Unshrunk 95% lower confidence bound of the category calibration edge; used as the fallback ranking key only on rows awaiting recompute."
           },
           "grade": {
             "anyOf": [
@@ -47174,6 +47176,10 @@
           "category_numbers": {
             "$ref": "#/components/schemas/CategoryNumbers",
             "description": "Whether n_resolved, win_rate and pnl take the wallet's latest settlements (#36089)."
+          },
+          "edge_shrunk": {
+            "type": ["number", "null"],
+            "description": "Empirical-Bayes shrunk pre-kickoff calibration edge pulled toward 0.0 across independent events; primary ranking key when computed (null on rows awaiting recompute)."
           }
         },
         "required": [
@@ -47191,7 +47197,8 @@
           "win_rate",
           "pnl",
           "as_of",
-          "category_numbers"
+          "category_numbers",
+          "edge_shrunk"
         ]
       },
       "LeaderboardLeagues": {
@@ -54673,7 +54680,7 @@
           "category_records": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategorySkillV2"
+              "$ref": "#/components/schemas/CategorySkill"
             },
             "description": "Current evidence for observed and known categories (expand=categories or expand[]=categories). Omitted unless expanded. Includes insufficient, stale, unknown and degraded rows; absence of a category is not proof of skill. The global grade is unchanged. Sports and esports only (#28827): a category outside them is omitted, as on GET /api/v1/trader/{address}/categories."
           },
@@ -54776,13 +54783,7 @@
       },
       "ExecutionModeKind": {
         "type": "string",
-        "enum": [
-          "pregame_directional",
-          "in_play",
-          "two_sided",
-          "endgame_harvester",
-          "mixed"
-        ],
+        "enum": ["pregame_directional", "in_play", "two_sided", "endgame_harvester", "mixed"],
         "description": "Deterministic execution-mode label (#37253). Evaluated in order over at least 5 resolved sports and esports $20+ sample markets: two_sided when two_sided_share >= 0.50; else endgame_harvester when avg_entry_price >= 0.93 with at least 5 one-sided calibration markets; else pregame_directional when pregame_share >= 0.60; else in_play when pregame_share <= 0.25 with at least 5 one-sided calibration markets; else mixed."
       },
       "TraderExecutionMode": {
@@ -63389,9 +63390,9 @@
           }
         }
       },
-      "CategorySkillV2": {
+      "CategorySkill": {
         "type": "object",
-        "description": "Forward-only category evidence from observed Polymarket taker fills. Status is category eligibility, not a global letter grade or a guarantee of positive edge. Scores are probability differences. Unknown and degraded rows withhold scores. Coverage is partial; observation counts are not lifetime market counts.",
+        "description": "Forward-only category evidence from observed Polymarket taker fills in the [0.05, 0.85] pre-kickoff forecasting band. Status is category eligibility, not a global letter grade or a guarantee of positive edge. Scores are probability differences. Unknown and degraded rows withhold scores. Coverage is partial; observation counts are not lifetime market counts.",
         "required": [
           "status",
           "model_version",
@@ -63411,6 +63412,7 @@
           "edge_sd",
           "edge_se",
           "edge_lower_95",
+          "edge_shrunk",
           "brier_event_avg"
         ],
         "properties": {
@@ -63479,6 +63481,10 @@
           "edge_lower_95": {
             "type": ["number", "null"]
           },
+          "edge_shrunk": {
+            "type": ["number", "null"],
+            "description": "Empirical-Bayes shrunk equal-event calibration edge pulled toward 0.0 across independent pre-kickoff events; null when status withholds scores or before the row's next projection pass."
+          },
           "brier_event_avg": {
             "type": ["number", "null"]
           }
@@ -63533,7 +63539,7 @@
             "type": "string"
           },
           "skill": {
-            "$ref": "#/components/schemas/CategorySkillV2"
+            "$ref": "#/components/schemas/CategorySkill"
           }
         }
       },

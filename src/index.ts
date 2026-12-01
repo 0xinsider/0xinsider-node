@@ -302,6 +302,8 @@ export type {
 } from "./webhooks.js";
 
 export type { TraderPnlInScope as ProductScopePnl } from "./schema.js";
+/** @deprecated Use `CategorySkill`. */
+export type { CategorySkill as CategorySkillV2 } from "./schema.js";
 
 // Which OpenAPI document this release was generated from (scripts/generate.mjs).
 // Compare OPENAPI_SHA256 with the SHA-256 of the live document to see whether a
@@ -340,8 +342,8 @@ export type {
   Candle,
   CategoryLeader,
   CategoryNumbers,
+  CategorySkill,
   CategorySkillModelReadiness,
-  CategorySkillV2,
   Clv,
   ClvOutcome,
   Combo,
