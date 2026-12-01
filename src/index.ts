@@ -535,6 +535,7 @@ export type {
   ScoreFormat,
   SettledMarketData,
   SettlementSubscriptionFilters,
+  SingleGame,
   SmartMoneyFlowMarket,
   SnapshotCompleteness,
   SnapshotState,

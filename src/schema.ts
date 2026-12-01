@@ -5325,6 +5325,42 @@ export type SharpMoneyFlowDetectedData = {
   window: string;
 };
 
+/** One game as GET /api/v1/games/{event_slug} returns it: the Game object GET /api/v1/games lists, without sharp_money, which only that list fills, on expand=sharp_money. GET /api/v1/games/{event_slug}/sharp-money reads one game's sharp money. */
+export type SingleGame = {
+  object: "game";
+  /** The game's identity, for example mlb-mil-cin-2026-06-22. The same key the live_sports_updated webhook pulse carries and the same key /api/v1/games/{event_slug} takes. */
+  event_slug: string;
+  /** The provider's Gamma gameId, as a string. Omitted when the canonical owner has no single value for this slug: the provider stamps one gameId across an event's derivative siblings, so an ambiguous read is reported as unknown rather than guessed. */
+  game_id?: string;
+  /** The canonical sport bucket, for example Soccer or Table Tennis. Omitted when neither the board scope nor the provider category names one. */
+  sport?: string;
+  /** The league tag, for example nfl or epl. Omitted for a sport served as one whole bucket with no league scope. */
+  league?: string;
+  /** The provider's event title, served while the board carries the game. Omitted when the provider sent none, and on a game served from its stored record (freshness.source stored), which keeps no event title; competitors name that game. */
+  title?: string;
+  /** Kickoff in UTC, as the provider supplied it. Omitted when the provider published none; coverage.schedule then reads unavailable. */
+  scheduled_at?: string;
+  status: GameStatus;
+  /** Both sides, in the provider's own order. That order states no home or away: Polymarket lists the away team first in US leagues and the home team first in soccer. Read a market's side for home and away. Empty when the provider identified neither side. */
+  competitors: GameCompetitor[];
+  /** The esports series length, for example Bo3. Omitted for everything else. */
+  series_format?: string;
+  /** Whether this read includes a market classified as paying on a draw, including the independent draw leg of a soccer 1X2 event or of a cricket match that can end in a draw. Read this instead of assuming a two-outcome moneyline. */
+  draw_offered: boolean;
+  /** The game's winner markets the sports board binds to its sides (the moneyline, or the three legs of a game that can end in a draw: a soccer 1X2 event, or a Test or first-class cricket match), ordered by condition_id. Spreads, totals, period lines and props are on GET /api/v1/games/{event_slug}/markets. */
+  markets: GameMarket[];
+  freshness: GameFreshness;
+  coverage: GameCoverage;
+  /** The game's page on 0xinsider. */
+  url: string;
+  /** The game's traded volume, with its source, basis, unit and observation clock. A client can rank or filter games by volume.value. A live or upcoming game carries the figure the sports board holds for it. A game read from its stored record (freshness.source stored) carries the game volume summed from the stored volumes of its markets, the same game-lines rule, with no observed_at; it can trail the provider's final figure slightly. Omitted when neither holds a volume for the game, as for a match nobody traded; never 0 in place of a missing figure. */
+  volume?: GameVolume;
+  /** A tennis game's tournament edition: its tier, city and country, venue time zone and official dates, from 0xinsider's reviewed registry, the same facts the game's page states. Omitted outside tennis, on a finished game read from its stored record (freshness.source stored), and when the registry holds no single edition for the game's competition label, players' tour and kickoff; never a guessed value. */
+  tournament?: GameTournament;
+  /** An esports series' maps, each with its score per competitor and its result, the map in play, and when the reading behind them was taken. The same per-map state the game's page shows. Present on every esports game, omitted for every other sport. */
+  map_state?: GameMapState;
+};
+
 export type SmartMoneyFlowMarket = {
   market: {
     id: string;
@@ -7139,7 +7175,7 @@ export interface OperationData {
   getEventReplaySince: EventReplayEvent[];
   getFairPrice: FairPrice;
   getFeeQuote: FeeQuote;
-  getGame: Game;
+  getGame: SingleGame;
   getGameHolders: BatchGameHoldersItem[];
   getGameSharpMoney: GameSharpMoney;
   getHealth: {

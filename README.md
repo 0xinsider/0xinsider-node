@@ -177,6 +177,13 @@ for (const row of board.data.rows) {
 }
 ```
 
+SDK 0.144.0 types `getGame` as `SingleGame`, which has no `sharp_money` (#37345). `GET /api/v1/games/{event_slug}` never sent it: the route has no `expand`. `listGames` still returns `Game`, whose `sharp_money` fills on `expand: ["sharp_money"]`. `getGameSharpMoney` reads one game's sharp money. Code that read `sharp_money` from a `getGame` result only ever got `undefined`, and no longer compiles.
+
+```ts
+const game = await client.getGame("epl-eve-liv-2026-11-29"); // SingleGame
+const money = await client.getGameSharpMoney("epl-eve-liv-2026-11-29");
+```
+
 SDK 0.142.0 adds `execution_mode` (`LeaderboardExecutionMode`: `{ mode, resolved_markets, two_sided_share, pregame_share? }`, omitted below 5 settled `$20+` sports and esports sample markets) to `listLeaderboard()`, `getSportLeaderboard()` and `listTrendingWallets()` entries, adds the repeatable `execution_mode` / `executionMode` filter (`LEADERBOARD_EXECUTION_MODES`: `"pregame_directional"`, `"in_play"`, `"two_sided"`, `"endgame_harvester"`, `"mixed"`) to `listLeaderboard()` and `getSportLeaderboard()`, exports `SportLeaderboardParams` and `LeaderboardExecutionModeInput`, and marks `quant_metrics.copy_score` deprecated alongside `quant_metrics` (never sent since October 27, 2026; #22187, #37269).
 
 ```ts
