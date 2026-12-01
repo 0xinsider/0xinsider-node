@@ -8060,12 +8060,12 @@ export interface OperationQuery {
     league?: string;
     /** Ranking axis. Any other value returns 400 bad_request with error.param=sort. */
     sort?: "edge" | "pnl" | "win_rate";
+    /** Rows to return from the top of the board. Out-of-range values are clamped to 1..100. */
+    limit?: number;
     /** Filter rows by deterministic execution-mode classification over settled sports and esports $20+ sample markets (since 2026-12-01, #37269). Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. Any unknown or empty value returns 400 bad_request with error.param=execution_mode. */
     execution_mode?: ExecutionModeKind[];
     /** Bracket alias for execution_mode, for clients that emit array query keys. Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. */
     "execution_mode[]"?: ExecutionModeKind[];
-    /** Rows to return from the top of the board. Out-of-range values are clamped to 1..100. */
-    limit?: number;
   };
   getStream: {
     /** Query-string fallback for the Last-Event-ID resume cursor when the client cannot set the request header. Numeric cluster-shared sequence id; non-numeric or absent attaches live with no replay. A future or expired id emits resync. */

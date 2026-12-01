@@ -15555,6 +15555,18 @@
             }
           },
           {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Rows to return from the top of the board. Out-of-range values are clamped to 1..100.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
             "name": "execution_mode",
             "in": "query",
             "required": false,
@@ -15581,18 +15593,6 @@
             },
             "style": "form",
             "explode": true
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Rows to return from the top of the board. Out-of-range values are clamped to 1..100.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
           },
           {
             "name": "If-None-Match",
