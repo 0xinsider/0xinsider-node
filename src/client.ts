@@ -33,6 +33,7 @@ import {
   sleepUnlessAborted,
 } from "./retry.js";
 import type {
+  ExecutionModeKind,
   OperationBody,
   OperationData,
   OperationPath,
@@ -2087,13 +2088,49 @@ export const LEADERBOARD_STRATEGIES = [
 ] as const;
 export type LeaderboardStrategy = (typeof LEADERBOARD_STRATEGIES)[number];
 
+/** `GET /api/v1/leaderboard` and `/api/v1/leaderboard/sports/{sport}` -> parameters -> execution_mode (#37269). */
+export const LEADERBOARD_EXECUTION_MODES = [
+  "pregame_directional",
+  "in_play",
+  "two_sided",
+  "endgame_harvester",
+  "mixed",
+] as const satisfies readonly ExecutionModeKind[];
+
+export type LeaderboardExecutionModeInput = ExecutionModeKind | readonly ExecutionModeKind[];
+
 /**
  * Query parameters for `GET /api/v1/leaderboard`, from the operation
  * (#16136). The board has no `min_grade`: it only holds S, A, and B traders,
  * and the backend drops an unknown query key instead of rejecting it
  * (#10642), which is why the type now refuses one.
  */
-export type LeaderboardListParams = OperationQuery["listLeaderboard"];
+export type LeaderboardListParams = Omit<OperationQuery["listLeaderboard"], "execution_mode"> & {
+  /** Filter by deterministic execution mode over 5+ settled sports and esports $20+ sample markets (#37269). */
+  execution_mode?: LeaderboardExecutionModeInput;
+  /** Camel-case alias for `execution_mode`, normalized to `execution_mode` on the wire (#37269). */
+  executionMode?: LeaderboardExecutionModeInput;
+};
+
+/** Query parameters for `GET /api/v1/leaderboard/sports/{sport}` (#37269). */
+export type SportLeaderboardParams = Omit<OperationQuery["getSportLeaderboard"], "execution_mode"> & {
+  /** Filter rows by deterministic execution mode over 5+ settled sports and esports $20+ sample markets (#37269). */
+  execution_mode?: LeaderboardExecutionModeInput;
+  /** Camel-case alias for `execution_mode`, normalized to `execution_mode` on the wire (#37269). */
+  executionMode?: LeaderboardExecutionModeInput;
+};
+
+function normalizeExecutionModeQuery<
+  T extends { execution_mode?: LeaderboardExecutionModeInput; executionMode?: LeaderboardExecutionModeInput },
+>(params: T): Omit<T, "execution_mode" | "executionMode"> & { execution_mode?: ExecutionModeKind[] } {
+  const { execution_mode, executionMode, ...rest } = params;
+  if (execution_mode === undefined && executionMode === undefined) {
+    return rest;
+  }
+  const toArray = (value: LeaderboardExecutionModeInput | undefined): readonly ExecutionModeKind[] =>
+    value === undefined ? [] : typeof value === "string" ? [value] : value;
+  return { ...rest, execution_mode: [...toArray(execution_mode), ...toArray(executionMode)] };
+}
 
 /** Query parameters for `GET /api/v1/leaderboard/trending`. */
 export type TrendingWalletsParams = OperationQuery["listTrendingWallets"];
@@ -3049,7 +3086,7 @@ export class OxinsiderApiClient {
   }
 
   listLeaderboard(params: LeaderboardListParams = {}, options: ConvenienceOptions = {}) {
-    return this.list("listLeaderboard", { ...options, query: params });
+    return this.list("listLeaderboard", { ...options, query: normalizeExecutionModeQuery(params) });
   }
 
   listTrendingWallets(params: TrendingWalletsParams = {}, options: ConvenienceOptions = {}) {
@@ -3068,10 +3105,14 @@ export class OxinsiderApiClient {
    */
   getSportLeaderboard(
     sport: OperationPath["getSportLeaderboard"]["sport"],
-    params: OperationQuery["getSportLeaderboard"] = {},
+    params: SportLeaderboardParams = {},
     options: ConvenienceOptions = {},
   ) {
-    return this.call("getSportLeaderboard", { ...options, path: { sport }, query: params });
+    return this.call("getSportLeaderboard", {
+      ...options,
+      path: { sport },
+      query: normalizeExecutionModeQuery(params),
+    });
   }
 
   /**
