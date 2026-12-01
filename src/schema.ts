@@ -2717,6 +2717,19 @@ export type LeaderboardEntry = {
   win_rate_status?: "measured" | "not_enough_data";
   /** Additive (since 2026-11-25, #36706): the wallet's sports and esports volume over the request's window, the value a sort=volume&window= page is ordered by. Sent on every entry of a page with window, and only there. Until every wallet's recent volume is computed, such a page answers 503 rate_limit_unavailable with error.reason read_model_warming instead. */
   window_volume?: LeaderboardWindowVolume;
+  /** Additive (since 2026-12-01, #37269): deterministic execution-mode classification over the wallet's settled sports and esports $20+ sample markets (pregame_directional, in_play, two_sided, endgame_harvester, or mixed). Present from 5 resolved sample markets; omitted below 5. */
+  execution_mode?: LeaderboardExecutionMode;
+};
+
+/** Compact execution-mode classification on leaderboard rows (#37269), computed from the same settled sports and esports $20+ sample rules as TraderExecutionMode (#37253). Present from 5 resolved sample markets; omitted below 5. */
+export type LeaderboardExecutionMode = {
+  mode: ExecutionModeKind;
+  /** Settled sports and esports $20+ sample markets backing this classification (at least 5). */
+  resolved_markets: number;
+  /** Share of resolved_markets where the wallet bought shares on both outcomes, 0-1, rounded to 4 decimal places. */
+  two_sided_share: number;
+  /** Share of one-sided calibration sample markets whose last fill preceded kickoff, 0-1, rounded to 4 decimal places. Omitted when the wallet has 0 one-sided calibration sample markets. */
+  pregame_share?: number;
 };
 
 /** Every league with a skill leaderboard, by sport: the league values GET /api/v1/leaderboard/sports/{sport} accepts. */
@@ -2777,7 +2790,7 @@ export type LeaderboardResponseMeta = {
   continued_from_generation?: number;
 };
 
-/** The whole board's totals, the counts the 0xinsider leaderboard page shows (#32737), read with the ranking snapshot the page is served at. Sent on every page of a request with no category and no strategy, whatever its sort, dir and activity, which order or split the same wallets. Omitted on a category or strategy page, which lists a subset these totals do not describe, and while the ranking has no totals for the served generation. */
+/** The whole board's totals, the counts the 0xinsider leaderboard page shows (#32737), read with the ranking snapshot the page is served at. Sent on every page of a request with no category, strategy or execution_mode, whatever its sort, dir and activity, which order or split the same wallets. Omitted on a category, strategy or execution_mode page, which lists a subset these totals do not describe, and while the ranking has no totals for the served generation. */
 export type LeaderboardSummary = {
   /** Ranked wallets on the board: the wallets the unfiltered list pages through. */
   ranked_total: number;
@@ -5463,6 +5476,8 @@ export type SportLeaderboard = {
     wins: number;
     /** Whether this row's figures take the wallet's latest settlements (#36089). A row whose state is behind keeps its rank and its figures, dated by as_of. */
     category_numbers: CategoryNumbers;
+    /** Additive (#37269): deterministic execution-mode classification over the wallet's settled sports and esports $20+ sample markets, present from 5 resolved sample markets and omitted below 5. */
+    execution_mode?: LeaderboardExecutionMode;
   })[];
   /** The order rows are in. edge: by edge_skill, with every wallet whose edge is not ranked, or is held, after the ranked ones. pnl: by realized P&L in the sport or league. win_rate: by the Wilson lower bound of the win rate. */
   sort: "edge" | "pnl" | "win_rate";
@@ -5732,13 +5747,16 @@ export type Trader = {
   /** Per-category rank context when expand=categories is requested. Values include available rank, category totals, performance and record counts; scaled_total_pnl is a legacy alias of total_pnl. Its measurement basis and update timing differ from the plain record returned by GET /api/v1/trader/{address}/categories, so the two need not agree. Use this for rank context and that route for the plain record. Sports and esports only (#28761): keys are sports and esports categories, and a category outside them is omitted, as on that route. The inner key-set is intentionally unconstrained and may contain additional compatibility fields. */
   category_strengths?: Record<string, unknown>;
   /**
-   * Deprecated since 2026-10-27 and never sent. These advanced risk and performance metrics covered every Polymarket market of the wallet, and wallet figures cover sports and esports markets only (#29589). expand=quant_metrics is still accepted and adds nothing. For the sports and esports record read pnl.in_scope here, and GET /api/v1/trader/{address}/pnl for its daily series. The member shape below is what the object held before; it is kept so existing type declarations still compile.
+   * Deprecated since 2026-10-27 (#22187, #29589) and never sent. These advanced risk and performance metrics covered every Polymarket market of the wallet, and wallet figures cover sports and esports markets only. expand=quant_metrics is still accepted and adds nothing. For execution style and pre-kickoff edge read execution_mode and price_edge.pregame; for the sports and esports record read pnl.in_scope here, and GET /api/v1/trader/{address}/pnl for its daily series. The member shape below is what the object held before; it is kept so existing type declarations still compile.
    * @deprecated
    */
   quant_metrics?: {
     /** Trader smart score on a 0..100 display scale; higher is stronger. Null when unavailable. */
     smart_score: number | null;
-    /** Copyability score, 0-100. Same base as smart_score minus penalties for traits that make a strategy hard to replicate: -20 if fewer than 50 markets traded, -15 if positions are highly concentrated, -15 if position sizing exceeds about 2x Kelly, -10 if the largest loss on one settled market exceeds 30% of the capital the wallet deployed across all its positions, -10 if edge is inconsistent; result clamped to 0-100. Higher means easier to follow. null when insufficient history. */
+    /**
+     * Deprecated since 2026-10-27 (#22187) and never sent: quant_metrics stopped returning data on 2026-10-27. Use execution_mode and price_edge.pregame to evaluate pre-kickoff directional wallets instead. Historical 0-100 copyability score: smart_score minus heuristic penalties for sample size, concentration, sizing, single-market drawdown and consistency.
+     * @deprecated
+     */
     copy_score: number | null;
     /** Sharpe ratio over the trailing 30 days (risk-adjusted return; higher is better). Magnitude can be large for small samples. null when insufficient history. */
     sharpe_30d: number | null;
@@ -6550,6 +6568,8 @@ export type TrendingWallet = {
   }[];
   /** `ready` when daily_pnl_series is served; an all-zero one is a wallet with no sports or esports P&L in the window. `pending` when the wallet's sports and esports record does not carry its daily series yet, or the wallet is not in the 0xinsider database: daily_pnl_series is empty and never means zero. Retry later. */
   daily_pnl_series_status: "ready" | "pending";
+  /** Additive (since 2026-12-01, #37269): deterministic execution-mode classification over the wallet's settled sports and esports $20+ sample markets. Present from 5 resolved sample markets; omitted when the wallet has fewer than 5 or is not yet synced locally. */
+  execution_mode?: LeaderboardExecutionMode;
 };
 
 /** Whether the described value or result set is complete for its stated contract. */
@@ -8040,6 +8060,10 @@ export interface OperationQuery {
     league?: string;
     /** Ranking axis. Any other value returns 400 bad_request with error.param=sort. */
     sort?: "edge" | "pnl" | "win_rate";
+    /** Filter rows by deterministic execution-mode classification over settled sports and esports $20+ sample markets (since 2026-12-01, #37269). Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. Any unknown or empty value returns 400 bad_request with error.param=execution_mode. */
+    execution_mode?: ExecutionModeKind[];
+    /** Bracket alias for execution_mode, for clients that emit array query keys. Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. */
+    "execution_mode[]"?: ExecutionModeKind[];
     /** Rows to return from the top of the board. Out-of-range values are clamped to 1..100. */
     limit?: number;
   };
@@ -8314,12 +8338,16 @@ export interface OperationQuery {
   listLeaderboard: {
     /** Maximum number of ranked traders to return. Out-of-range values are clamped to 1..100. */
     limit?: number;
-    /** Opaque lbv1_ pagination cursor from a prior response. It binds the finite score/address boundary to the effective category/strategy filters, and on a sorted page to its sort, dir, activity and window, and it names the leaderboard generation it was read at. A cursor from another sort, dir or window is a 400 bad_request on cursor; one from another activity, category or strategy is cursor_expired. A cursor from an earlier generation continues after its boundary in the current ranking (since 2026-11-07, #33377); meta.continued_from_generation is set when the ranking moved under it. Legacy, malformed, non-finite, and unsupported-version cursors are rejected. */
+    /** Opaque lbv1_ pagination cursor from a prior response. It binds the finite score/address boundary to the effective category, strategy and execution_mode filters, and on a sorted page to its sort, dir, activity and window, and it names the leaderboard generation it was read at. A cursor from another sort, dir or window is a 400 bad_request on cursor; one from another activity, category, strategy or execution_mode is cursor_expired. A cursor from an earlier generation continues after its boundary in the current ranking (since 2026-11-07, #33377); meta.continued_from_generation is set when the ranking moved under it. Legacy, malformed, non-finite, and unsupported-version cursors are rejected. */
     cursor?: string;
     /** Filter by category: a sport or esports bucket, matched case-insensitively. League values fold into their sport (NBA and NCAAB into Basketball, NFL into Football). Sports and esports only (#27306): a category outside them returns 400 bad_request with param category and names the accepted buckets. The word sports, in any casing, matches every sport but Esports, the provider's catch-all Sports category (cycling, lacrosse) included: use esports for Esports alone, or omit category for both (#32657). */
     category?: string;
     /** Filter by observed trading style. Current styles: two_sided, category_focused, high_activity, diversified, mixed, unclassified. Current styles count the wallet's sports and esports markets only. The ten archetype keys retired on 2026-10-01 (accumulator, algo_trader, arbitrageur, directional, event_driven, market_maker, momentum, scalper, speculator, swing_trader) are still accepted and match no wallet. Style describes recorded behavior; grade measures performance. */
     strategy?: "category_focused" | "diversified" | "high_activity" | "mixed" | "two_sided" | "unclassified";
+    /** Filter by deterministic execution-mode classification over settled sports and esports $20+ sample markets (since 2026-12-01, #37269). Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. Matches wallets with at least 5 resolved sample markets whose execution_mode.mode is in the set. Any unknown or empty value returns 400 bad_request with error.param execution_mode. */
+    execution_mode?: ExecutionModeKind[];
+    /** Bracket alias for execution_mode, for clients that emit array query keys. Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. */
+    "execution_mode[]"?: ExecutionModeKind[];
     /** Order of the list, the sort columns of the site's leaderboard (/skill-leaderboard). rank (default) is the board's own order, the rank the site and the trader profile show. grade orders by score. volume orders by sports and esports USD volume, the figure GET /api/v1/trader/{address} serves as stats.total_volume, or with window by that volume over its last 1, 7 or 30 UTC days. predictions orders by markets_traded. pnl orders by in_scope.realized_pnl. win_rate orders by win_rate among wallets with at least 5 decided sports and esports markets; a wallet with fewer sorts as having none. edge orders by price_edge.edge among wallets whose price_edge.status is ranked and that carry no price_edge.hold; any other wallet sorts as having none. The site's Edge column ranks those same wallets by their edge pulled toward the sports and esports average, a figure the API does not send, so the two orders can differ. A wallet without the value sorts as the lowest, so last in the natural direction and first with the direction reversed. Ties fall to address ascending. With ?category= a sort still orders by these whole-record figures; the category only decides which wallets are listed. Since 2026-11-02 (#32237; edge, #32270). */
     sort?: "rank" | "grade" | "volume" | "predictions" | "pnl" | "win_rate" | "edge";
     /** Direction of sort. Omitted, each sort reads in its natural direction: rank 1 first for rank (asc), largest first for every other sort (desc). The opposite value reverses the list. Since 2026-11-02 (#32237). */

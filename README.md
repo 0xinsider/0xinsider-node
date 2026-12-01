@@ -177,6 +177,16 @@ for (const row of board.data.rows) {
 }
 ```
 
+SDK 0.141.0 adds `execution_mode` (`LeaderboardExecutionMode`: `{ mode, resolved_markets, two_sided_share, pregame_share? }`, omitted below 5 settled `$20+` sports and esports sample markets) to `listLeaderboard()`, `getSportLeaderboard()` and `listTrendingWallets()` entries, adds the repeatable `execution_mode` / `executionMode` filter (`LEADERBOARD_EXECUTION_MODES`: `"pregame_directional"`, `"in_play"`, `"two_sided"`, `"endgame_harvester"`, `"mixed"`) to `listLeaderboard()` and `getSportLeaderboard()`, exports `SportLeaderboardParams` and `LeaderboardExecutionModeInput`, and marks `quant_metrics.copy_score` deprecated alongside `quant_metrics` (never sent since October 27, 2026; #22187, #37269).
+
+```ts
+const pregame = await client.listLeaderboard({ executionMode: "pregame_directional", limit: 20 });
+for (const row of pregame.data) {
+  row.execution_mode?.mode; // "pregame_directional"
+  row.execution_mode?.pregame_share; // number | undefined, 0 to 1
+}
+```
+
 SDK 0.140.0 types the Match analytics panel's figures on `getGameSharpMoney`, and on `listGames` with `expand: ["sharp_money"]` (#37330). Each outcome adds `top_wallet` (the S or A wallet behind `top_wallet_usd`: address, name and grade), `price_share` and `divergence` (the outcome's share of the graded money minus its share of the price, from -1 to 1), `shares`, the `c`, `d` and `f` wallet counts, and on a three-way game `leg_yes_no`, its own market's Yes and No money held apart. Every new field is additive and nullable: null is unknown, never zero.
 
 ```ts
