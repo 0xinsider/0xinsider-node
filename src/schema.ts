@@ -187,7 +187,7 @@ export type BatchTraderItem = {
   error?: ApiErrorBody;
 };
 
-/** One bucketed OHLC price candle. Prices are in provider [0, 1] units: truncated to 4 decimals at 1d and 1w, unrounded at 5m and 1h. basis names the candle's provenance: provider_bucket is Polymarket's historical bucket price, live_clob is aggregated from live CLOB quotes and trades with real intra-bucket open/high/low/close wicks, and provisional_minutes is built from Polymarket's 60-second prices. */
+/** One bucketed OHLC price candle. Prices are in provider [0, 1] units: truncated to 4 decimals at 1d and 1w, unrounded at 5m and 1h. At 5m and 1h, basis says which Polymarket series the candle comes from: provider_bucket is Polymarket's own bucket price, so open, high, low and close are equal; provisional_minutes is built from Polymarket's 60-second prices in a bucket it has not published yet. */
 export type Candle = {
   /** Bucket-start unix epoch (seconds): the five-minute or hour boundary for 5m and 1h, UTC midnight for 1d, the ISO-week Monday's UTC midnight for 1w. */
   t: number;
@@ -199,8 +199,8 @@ export type Candle = {
   l: number;
   /** Close price in provider [0, 1] units (last observed point in the bucket). */
   c: number;
-  /** Present on 5m and 1h candles and on open-market 1d/1w candles enriched with live CLOB ticks; absent on stored-only 1d and 1w candles. provider_bucket: Polymarket's historical five-minute or hourly bucket from CLOB batch-prices-history. live_clob: rolling OHLC bar aggregated from live CLOB two-sided narrow midpoints and trade executions (high >= max(open, close) and low <= min(open, close)). provisional_minutes: built from Polymarket 60-second prices. */
-  basis?: "provider_bucket" | "provisional_minutes" | "live_clob";
+  /** 5m and 1h only; absent at 1d and 1w. provider_bucket: Polymarket's own five-minute or hourly bucket, one price, so o=h=l=c. provisional_minutes: a bucket after Polymarket's newest published one, in a window that ended under 3 hours ago, built from Polymarket's 60-second prices inside it: o the first minute's price, h the highest, l the lowest, c the last. Provisional: a later read replaces it with Polymarket's bucket once published (its price has equalled the first minute's price, so o carries over and h, l and c collapse to it), and the bucket in progress gains minutes until it closes. A bucket with no 60-second price has no candle. */
+  basis?: "provider_bucket" | "provisional_minutes";
 };
 
 export type CategoryLeader = {
@@ -2867,7 +2867,7 @@ export type LiveSportsUpdatedData = {
   snapshot_url: string;
 };
 
-/** Provider-first bucketed OHLC price candles for a market's outcome tokens (open and resolved markets): 5m and 1h from Polymarket CLOB batch-prices-history spliced with sub-second live CLOB OHLC bars, 1d and 1w from stored daily history plus open-market live 1d CLOB bars. */
+/** Provider-first bucketed OHLC price candles for a market's outcome tokens (open and resolved markets): 5m and 1h from Polymarket's /v2/prices-history buckets, 1d and 1w from our stored copy of its price history. */
 export type MarketCandles = {
   /** Market condition id the candles were read for. */
   condition_id: string;
@@ -2877,7 +2877,7 @@ export type MarketCandles = {
   window_start?: number;
   /** 5m and 1h only: the end of the covered window, unix seconds, exclusive. Every candle has t before it. A bucket inside the window with no candle had no Polymarket price; nothing is filled in. */
   window_end?: number;
-  /** 5m and 1h only: newest live CLOB observation or batch-prices-history backfill instant behind the series. */
+  /** 5m and 1h only: when Polymarket's series was read. A window that reaches the present, or holds a provisional_minutes candle, is re-read after at most 60 seconds. */
   observed_at?: string;
   /** One entry per present provider token (YES first, then NO); empty when no tokens have been fetched yet. */
   outcomes: OutcomeCandles[];
@@ -5986,6 +5986,65 @@ export type TraderContext = {
   freshness_note: string;
 };
 
+/** Prospective follower copy test over one wallet's large buys (#37269). */
+export type TraderCopyTest = {
+  address: string;
+  buys: {
+    settled: number;
+    settled_50_50: number;
+    settled_with_follow_quote: {
+      "60": number;
+      "300": number;
+    };
+    total: number;
+    with_follow_quote: {
+      "60": number;
+      "300": number;
+    };
+  };
+  coverage_from: string;
+  edge_points: {
+    at_wallet_price: number | null;
+    follower_300s_ask?: number;
+    follower_300s_ask_after_fee?: number;
+    follower_60s_ask?: number;
+    follower_60s_ask_after_fee?: number;
+  };
+  examples: ({
+    event_slug?: string;
+    fee_rate?: number;
+    market: string;
+    outcome: string;
+    pre_kickoff: boolean | null;
+    price_300s: number | null;
+    price_60s: number | null;
+    settled: number | null;
+    traded_at: string;
+    wallet_price: number;
+  })[];
+  execution_mode?: LeaderboardExecutionMode;
+  filters: {
+    category: string | null;
+    delay: number | null;
+    phase: "all" | "pregame" | "in_play";
+    side_rule: "all_buys" | "first_buy_per_market";
+  };
+  grade?: "S" | "A" | "B" | "C" | "D" | "F";
+  id: string;
+  interval_95: {
+    follower_300s_ask_after_fee?: number[];
+    follower_60s_ask_after_fee?: number[];
+  };
+  min_buys: number;
+  status: "measured" | "not_enough_buys" | "no_coverage" | "unknown_wallet";
+  username?: string;
+  window: {
+    from: string;
+    preset: "7d" | "30d" | "90d";
+    to: string;
+  };
+};
+
 /** Results by the entry price the wallet paid for the side it held, over its settled sports and esports positions with a held entry price. coverage counts the settled positions the buckets leave out, and why. */
 export type TraderEntryPriceAnalysis = {
   /** One bucket per price band that has a market, in bucket_order. */
@@ -7348,6 +7407,7 @@ export interface OperationData {
   getTraderClv: TraderClv;
   getTraderContext: TraderContext;
   getTraderContextMarkdown: string;
+  getTraderCopyTest: TraderCopyTest;
   getTraderExportSnapshot: TraderExportSnapshot;
   getTraderExportStatus: {
     job_id: number;
@@ -8159,6 +8219,18 @@ export interface OperationQuery {
   };
   getTraderContext: Record<string, never>;
   getTraderContextMarkdown: Record<string, never>;
+  getTraderCopyTest: {
+    /** Lookback window ending now: 7d, 30d (default), or 90d. Requesting 90d before 90 days have elapsed since coverage_from returns status no_coverage. */
+    window?: "7d" | "30d" | "90d";
+    /** Follower horizon in seconds: 60 or 300. Omit to return both +60s and +300s edge figures and confidence intervals. */
+    delay?: 60 | 300;
+    /** Filter by sports or esports category (case-insensitive), matching GET /api/v1/large-trades/history. An out-of-scope category returns 400 bad_request with param category. */
+    category?: string;
+    /** Filter buys by game phase: pregame (strictly before kickoff), in_play (at or after kickoff), or all (default). */
+    phase?: "all" | "pregame" | "in_play";
+    /** Entry deduplication per market: all_buys (default) evaluates every large buy, while first_buy_per_market keeps only the earliest large buy per condition_id in the window so two-sided or mid-game reversal buys are not counted. */
+    side_rule?: "all_buys" | "first_buy_per_market";
+  };
   getTraderExportSnapshot: Record<string, never>;
   getTraderExportStatus: {
     /** Export job id returned by the submit route. */
@@ -8787,6 +8859,7 @@ export const OPERATION_QUERY_PARAMETERS = {
   getTraderClv: ["from", "to", "min_size", "category"],
   getTraderContext: [],
   getTraderContextMarkdown: [],
+  getTraderCopyTest: ["window", "delay", "category", "phase", "side_rule"],
   getTraderExportSnapshot: [],
   getTraderExportStatus: ["job_id"],
   getTraderGradeAt: ["as_of"],
@@ -8999,6 +9072,10 @@ export interface OperationPath {
   };
   getTraderContextMarkdown: {
     /** Ethereum wallet address (0x...), known trader username, or trd_-prefixed trader ID emitted by this API. */
+    address: string;
+  };
+  getTraderCopyTest: {
+    /** Wallet address (0x...), username, or trd_-prefixed trader id. A syntactically valid 0x address with no trader row yet returns 200 with status unknown_wallet. */
     address: string;
   };
   getTraderExportSnapshot: {
@@ -9227,6 +9304,7 @@ export interface OperationBody {
   getTraderClv: never;
   getTraderContext: never;
   getTraderContextMarkdown: never;
+  getTraderCopyTest: never;
   getTraderExportSnapshot: never;
   getTraderExportStatus: never;
   getTraderGradeAt: never;
@@ -9597,6 +9675,11 @@ export interface OperationResponse {
     meta: ResponseMeta;
   };
   getTraderContextMarkdown: string;
+  getTraderCopyTest: {
+    object: "trader_copy_test";
+    data: OperationData["getTraderCopyTest"];
+    meta: ResponseMeta;
+  };
   getTraderExportSnapshot: {
     object: "trader_export_snapshot";
     data: OperationData["getTraderExportSnapshot"];

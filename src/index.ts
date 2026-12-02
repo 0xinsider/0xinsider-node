@@ -554,6 +554,7 @@ export type {
   TraderCategoryScopeRecord,
   TraderClv,
   TraderContext,
+  TraderCopyTest,
   TraderEntryPriceAnalysis,
   TraderEntryPriceBucket,
   TraderEntryPriceCoverage,

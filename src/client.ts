@@ -258,6 +258,12 @@ export const API_CLIENT_OPERATIONS = [
   },
   {
     method: "GET",
+    path: "/api/v1/trader/{address}/copy-test",
+    operationId: "getTraderCopyTest",
+    auth: "bearer",
+  },
+  {
+    method: "GET",
     path: "/api/v1/trader/{address}/markets",
     operationId: "getTraderMarkets",
     auth: "bearer",
@@ -3021,6 +3027,24 @@ export class OxinsiderApiClient {
     options: ConvenienceOptions = {},
   ) {
     return this.call("getTraderClv", {
+      ...options,
+      path: { address },
+      query: params,
+    });
+  }
+
+  /**
+   * Prospective follower copy test over one wallet's large buys (#37269):
+   * replays Polymarket sports and esports large buys (`5,000 USD+`, `side = 0`)
+   * since `coverage_from` (`2026-12-01`) against the `+60s` and `+300s` asks
+   * recorded in `large_trade_follow_quotes`, net of Polymarket's taker fee.
+   */
+  getTraderCopyTest(
+    address: OperationPath["getTraderCopyTest"]["address"],
+    params: OperationQuery["getTraderCopyTest"] = {},
+    options: ConvenienceOptions = {},
+  ) {
+    return this.call("getTraderCopyTest", {
       ...options,
       path: { address },
       query: params,

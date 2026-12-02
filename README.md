@@ -217,6 +217,8 @@ clv.data?.measured.stake_weighted_clv_cents; // number | null
 
 SDK 0.68.0 adds `getClv(params)` (#34558): the closing line value of one price against a market's stored close, the close `getMarketClose` reads. Pass `condition_id`, `outcome` (0 or 1) and either `price` (a Polymarket fill, 0 to 1) or `odds` with `format` (`american` or `decimal`); `side: "sell"` grades a price received, and `placed_at` at or after kickoff answers `in_play`. When `status` is `measured`, `clv` carries `points` (percentage points), `price_pct`, `ev_at_close_pct` and, for a price entry, `cents`; otherwise every figure is null, never 0. New types: `Clv`, `ClvOutcome`.
 
+SDK 0.147.0 adds `getTraderCopyTest(address, params)` (#37269): replays one wallet's Polymarket sports and esports large buys (`$5,000+`, `side = 0`) since `coverage_from` (`2026-12-01`) against the live top-of-book asks recorded 60 and 300 seconds after each fill, before and after the market's taker fee (`fee_rate * p * (1 - p)` per share). Pass optional `window` (`7d`, `30d`, `90d`), `delay` (`60` or `300`), `category`, `phase` (`all`, `pregame`, `in_play`), and `side_rule` (`all_buys` or `first_buy_per_market`). Returns `TraderCopyTest` with `buys`, `edge_points`, `interval_95`, `status` (`measured` at `30` settled follow-quoted buys, `not_enough_buys`, `no_coverage`, or `unknown_wallet`), `min_buys`, and `examples`.
+
 ```ts
 const graded = await client.getClv({
   condition_id: "0x87b847e161ea1a750e1f094223a644ca374e4d97a7b9d0397974a2f3c67e547d",
