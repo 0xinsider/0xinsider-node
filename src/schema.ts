@@ -4544,6 +4544,47 @@ export type PickOfTheDayOutcomeStats = {
   })[];
 };
 
+/** `pick_of_the_day_published` webhook data, also the `pick_of_the_day_published` frame on GET /api/v1/stream: a Pick of the Day selection published and sealed before kickoff. Delivered only when the subscriber's plan covers required_tier (Pro and Max receive free and pro selections; Max alone receives max selections). */
+export type PickOfTheDayPublishedData = {
+  backed_outcome_index: number;
+  backed_side: string;
+  category: string;
+  condition_id: string;
+  display_category: string;
+  kickoff: string | null;
+  market_slug: string | null;
+  matchup: string;
+  permalink: string;
+  pick_date: string;
+  pick_id: number;
+  pick_rank: number;
+  published_at: string;
+  release_price: number | null;
+  required_tier: "free" | "pro" | "max";
+};
+
+/** `pick_of_the_day_settled` webhook data, also the `pick_of_the_day_settled` frame on GET /api/v1/stream: a published Pick of the Day selection transitioned from pending to win, loss or void. Delivered to active Pro and Max subscribers across all slots. */
+export type PickOfTheDaySettledData = {
+  backed_outcome_index: number;
+  backed_side: string;
+  category: string;
+  condition_id: string;
+  display_category: string;
+  kickoff: string | null;
+  market_slug: string | null;
+  matchup: string;
+  outcome: "win" | "loss" | "void";
+  permalink: string;
+  pick_date: string;
+  pick_id: number;
+  pick_rank: number;
+  published_at: string;
+  release_price: number | null;
+  required_tier: "free" | "pro" | "max";
+  settled_at: string;
+  unit_score: number | null;
+};
+
 export type PickOfTheDayStats = {
   categories: PickOfTheDayStatsBucket[];
   days: PickOfTheDayStatsDay[];
@@ -4779,6 +4820,27 @@ export type PickOfTheDayUncommittedPayload = {
   pick_rank: number;
   /** Provider platform. Always polymarket. */
   platform: "polymarket";
+};
+
+/** `pick_of_the_day_withdrawn` webhook data, also the `pick_of_the_day_withdrawn` frame on GET /api/v1/stream: a published Pick of the Day recommendation was withdrawn. Delivered to active Pro and Max subscribers across all slots. */
+export type PickOfTheDayWithdrawnData = {
+  backed_outcome_index: number;
+  backed_side: string;
+  category: string;
+  condition_id: string;
+  display_category: string;
+  kickoff: string | null;
+  market_slug: string | null;
+  matchup: string;
+  permalink: string;
+  pick_date: string;
+  pick_id: number;
+  pick_rank: number;
+  published_at: string;
+  release_price: number | null;
+  required_tier: "free" | "pro" | "max";
+  withdrawal_reason: "provider_game_cancelled" | "published_after_kickoff";
+  withdrawn_at: string;
 };
 
 /** Provider-first sports context for a Pick of the Day market: team crests, league branding, and live score. Each team `logo` is a registered club crest or national flag as a same-origin path where one exists, and provider artwork otherwise. */
@@ -6847,7 +6909,7 @@ export type WebhookEventDescriptor = {
   status: "active" | "dormant";
 };
 
-export type WebhookEventType = "large_trade_inserted_v2" | "large_trades_inserted" | "whale_trades_inserted" | "live_sports_updated" | "trader_synced" | "whale_trader_synced" | "large_positions_updated" | "wallet_grade_changed" | "suspicious_trade_flagged" | "insider_radar_flag_raised" | "sharp_money_flow_detected" | "smart_money_flow_detected" | "export_job_ready" | "export_job_failed" | "export_job_expired" | "export_job_cancelled" | "market_price_moved" | "market_settled";
+export type WebhookEventType = "large_trade_inserted_v2" | "large_trades_inserted" | "whale_trades_inserted" | "live_sports_updated" | "trader_synced" | "whale_trader_synced" | "large_positions_updated" | "wallet_grade_changed" | "suspicious_trade_flagged" | "insider_radar_flag_raised" | "sharp_money_flow_detected" | "smart_money_flow_detected" | "export_job_ready" | "export_job_failed" | "export_job_expired" | "export_job_cancelled" | "market_price_moved" | "market_settled" | "pick_of_the_day_published" | "pick_of_the_day_settled" | "pick_of_the_day_withdrawn";
 
 export type WebhookRetryPolicy = {
   max_attempts: 8;
@@ -7070,6 +7132,9 @@ export interface WebhookEventData {
   live_sports_updated: LiveSportsUpdatedData;
   market_price_moved: MarketPriceMovedData;
   market_settled: MarketSettledData;
+  pick_of_the_day_published: PickOfTheDayPublishedData;
+  pick_of_the_day_settled: PickOfTheDaySettledData;
+  pick_of_the_day_withdrawn: PickOfTheDayWithdrawnData;
   sharp_money_flow_detected: SharpMoneyFlowDetectedData;
   smart_money_flow_detected: SharpMoneyFlowDetectedData;
   suspicious_trade_flagged: SuspiciousTradeFlaggedData;
