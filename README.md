@@ -328,13 +328,22 @@ if (slate.object === "pick_of_the_day") console.log(slate.data.pick_date, slate.
 
 A past day with no published pick throws the 404 `not_found` with `error.param` `date`. A past day does not change, so do not retry it. A date after today throws the 400 `bad_request`.
 
-SDK 0.38.0 types the smaller Pick of the Day reads (#32659): `view: "summary"` and `pick_id` on the pick, `view`, `limit` and `cursor` on the archive, `view` and `sections` on the stats. The archive and stats `data` are now typed as the full body or the smaller one. Only the smaller one carries `view`, so check `"view" in data` before you read a full-only field. A call without these parameters returns the same full body as before.
+SDK 0.38.0 types the smaller Pick of the Day reads (#32659), and SDK 0.150.0 passes query parameters directly on `getPickOfTheDay(params?, options?)`, `getPickOfTheDayForDate(date, params?, options?)`, `getPickOfTheDayArchive(params?, options?)`, and `getPickOfTheDayStats(params?, options?)` (#37506): `view: "summary"` and `pick_id` on the pick, `view`, `limit`, `cursor`, `outcome`, `category`, `from`, and `to` on the archive, and `view` and `sections` on the stats. Existing calls that pass `ConvenienceOptions` as the first argument (or second argument on `getPickOfTheDayForDate`) keep working unchanged. The archive and stats `data` are typed as the full body or the smaller one; only the smaller one carries `view`, so check `"view" in data` before you read a full-only field.
 
 ```ts
-const page = await client.call("getPickOfTheDayArchive", {
-  query: { view: "summary", outcome: "win", category: "NBA", from: "2026-11-01", to: "2026-12-02", limit: 50 },
+const singlePick = await client.getPickOfTheDay({ pick_id: "2552", view: "summary" });
+const page = await client.getPickOfTheDayArchive({
+  view: "summary",
+  outcome: "win",
+  category: "NBA",
+  from: "2026-11-01",
+  to: "2026-12-02",
+  limit: 50,
 });
-if ("view" in page.data) console.log(page.data.page.next_cursor);
+if (page.object === "pick_of_the_day_archive" && "view" in page.data) {
+  console.log(page.data.page.next_cursor);
+}
+const stats = await client.getPickOfTheDayStats({ sections: ["hit_rate", "sports"] });
 ```
 
 ## Pick proof by stable identity

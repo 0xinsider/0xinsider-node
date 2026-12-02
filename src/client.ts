@@ -2166,6 +2166,50 @@ export type SuspiciousTradesListParams = OperationQuery["listSuspiciousTrades"];
 /** Query parameters of `GET /api/v1/markets/explore`. */
 export type ExploreMarketsParams = OperationQuery["exploreMarkets"];
 
+/** Query parameters of `GET /api/v1/pick-of-the-day` (#37506). */
+export type PickOfTheDayParams = OperationQuery["getPickOfTheDay"];
+
+/** Query parameters of {@link OxinsiderApiClient.getPickOfTheDayForDate} (#37506). */
+export type PickOfTheDayForDateParams = Omit<OperationQuery["getPickOfTheDay"], "date">;
+
+/** Query parameters of `GET /api/v1/pick-of-the-day/archive` (#37506). */
+export type PickOfTheDayArchiveParams = OperationQuery["getPickOfTheDayArchive"];
+
+/** Query parameters of `GET /api/v1/pick-of-the-day/stats` (#37506). */
+export type PickOfTheDayStatsParams = OperationQuery["getPickOfTheDayStats"];
+
+/** Query parameters of `GET /api/v1/pick-of-the-day/picks/{pick_id}/wallets/{address}/markets` (#37506). */
+export type PickOfTheDayWalletMarketsParams = OperationQuery["getPickOfTheDayWalletMarkets"];
+
+const CONVENIENCE_OPTION_KEYS: ReadonlySet<string> = new Set([
+  "headers",
+  "strictQuery",
+  "signal",
+  "timeoutMs",
+  "maxRetries",
+  "idempotencyKey",
+]);
+
+function splitConvenienceParams<P extends object>(
+  paramsOrOptions: P | ConvenienceOptions | undefined,
+  options: ConvenienceOptions | undefined,
+): { params: P | undefined; options: ConvenienceOptions } {
+  if (options !== undefined) {
+    return { params: paramsOrOptions as P | undefined, options };
+  }
+  if (paramsOrOptions === undefined) {
+    return { params: undefined, options: {} };
+  }
+  const keys = Object.keys(paramsOrOptions);
+  if (keys.length === 0) {
+    return { params: undefined, options: {} };
+  }
+  if (keys.every((key) => CONVENIENCE_OPTION_KEYS.has(key))) {
+    return { params: undefined, options: paramsOrOptions };
+  }
+  return { params: paramsOrOptions as P, options: {} };
+}
+
 /**
  * Body-level `expand` values of `POST /api/v1/traders/batch`. The type is the
  * operation's own body (`OperationBody["batchGetTraders"]["expand"]`); the
@@ -3907,34 +3951,108 @@ export class OxinsiderApiClient {
     return this.call("getUsage", options);
   }
 
-  /** Fetch today's algorithmic Pick of the Day slate (single-object envelope). */
-  getPickOfTheDay(options: ConvenienceOptions = {}) {
-    return this.call("getPickOfTheDay", options);
+  /**
+   * Fetch today's algorithmic Pick of the Day slate, a dated slate, or one
+   * pick by `pick_id` (single-object envelope). Pass `{ view: "summary" }` for
+   * the compact representation or `{ pick_id }` for one entitled pick; passing
+   * transport options (`ConvenienceOptions`) as the first argument remains
+   * supported for existing callers.
+   */
+  getPickOfTheDay(
+    params?: PickOfTheDayParams,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDay">>;
+  getPickOfTheDay(
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDay">>;
+  getPickOfTheDay(
+    paramsOrOptions?: PickOfTheDayParams | ConvenienceOptions,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDay">> {
+    const resolved = splitConvenienceParams<PickOfTheDayParams>(paramsOrOptions, options);
+    return this.call("getPickOfTheDay", {
+      ...resolved.options,
+      ...(resolved.params === undefined ? {} : { query: resolved.params }),
+    });
   }
 
   /**
    * Fetch a past product day's Pick of the Day slate (single-object envelope),
    * gated by the key's tier the same way the dated web page is. `date` is a
    * product day in America/New_York, `YYYY-MM-DD`; today's date is the same
-   * read as `getPickOfTheDay`. A past day with no published pick throws the
-   * 404 `not_found` with `error.param` `date`, which a retry cannot change;
-   * a date after today throws the 400 `bad_request`.
+   * read as `getPickOfTheDay`. Pass `{ view: "summary" }` or `{ pick_id }` as
+   * `params`; passing `ConvenienceOptions` as the second argument remains
+   * supported. A past day with no published pick throws the 404 `not_found`
+   * with `error.param` `date`, which a retry cannot change; a date after today
+   * throws the 400 `bad_request`.
    */
   getPickOfTheDayForDate(
     date: NonNullable<OperationQuery["getPickOfTheDay"]["date"]>,
-    options: ConvenienceOptions = {},
-  ) {
-    return this.call("getPickOfTheDay", { ...options, query: { date } });
+    params?: PickOfTheDayForDateParams,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDay">>;
+  getPickOfTheDayForDate(
+    date: NonNullable<OperationQuery["getPickOfTheDay"]["date"]>,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDay">>;
+  getPickOfTheDayForDate(
+    date: NonNullable<OperationQuery["getPickOfTheDay"]["date"]>,
+    paramsOrOptions?: PickOfTheDayForDateParams | ConvenienceOptions,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDay">> {
+    const resolved = splitConvenienceParams<PickOfTheDayForDateParams>(paramsOrOptions, options);
+    return this.call("getPickOfTheDay", {
+      ...resolved.options,
+      query: { ...resolved.params, date },
+    });
   }
 
-  /** Fetch the Pick of the Day archive with hit-rate (single-object envelope). */
-  getPickOfTheDayArchive(options: ConvenienceOptions = {}) {
-    return this.call("getPickOfTheDayArchive", options);
+  /**
+   * Fetch the Pick of the Day archive with hit-rate (single-object envelope).
+   * Supports `view` (`"full"` | `"summary"`), `limit`, `cursor`, `outcome`
+   * (`"win"` | `"loss"` | `"void"` | `"pending"`), `category`, `from`, and
+   * `to`; passing `ConvenienceOptions` as the first argument remains supported.
+   */
+  getPickOfTheDayArchive(
+    params?: PickOfTheDayArchiveParams,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayArchive">>;
+  getPickOfTheDayArchive(
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayArchive">>;
+  getPickOfTheDayArchive(
+    paramsOrOptions?: PickOfTheDayArchiveParams | ConvenienceOptions,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayArchive">> {
+    const resolved = splitConvenienceParams<PickOfTheDayArchiveParams>(paramsOrOptions, options);
+    return this.call("getPickOfTheDayArchive", {
+      ...resolved.options,
+      ...(resolved.params === undefined ? {} : { query: resolved.params }),
+    });
   }
 
-  /** Fetch the Pick of the Day track-record breakdown the stats page shows (single-object envelope). */
-  getPickOfTheDayStats(options: ConvenienceOptions = {}) {
-    return this.call("getPickOfTheDayStats", options);
+  /**
+   * Fetch the Pick of the Day track-record breakdown the stats page shows
+   * (single-object envelope). Supports `view` (`"full"` | `"summary"`) and
+   * `sections`; passing `ConvenienceOptions` as the first argument remains
+   * supported.
+   */
+  getPickOfTheDayStats(
+    params?: PickOfTheDayStatsParams,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayStats">>;
+  getPickOfTheDayStats(
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayStats">>;
+  getPickOfTheDayStats(
+    paramsOrOptions?: PickOfTheDayStatsParams | ConvenienceOptions,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayStats">> {
+    const resolved = splitConvenienceParams<PickOfTheDayStatsParams>(paramsOrOptions, options);
+    return this.call("getPickOfTheDayStats", {
+      ...resolved.options,
+      ...(resolved.params === undefined ? {} : { query: resolved.params }),
+    });
   }
 
   /**
@@ -3948,7 +4066,7 @@ export class OxinsiderApiClient {
   getPickOfTheDayWalletMarkets(
     pickId: string,
     address: string,
-    params: OperationQuery["getPickOfTheDayWalletMarkets"],
+    params: PickOfTheDayWalletMarketsParams,
     options: ConvenienceOptions = {},
   ) {
     return this.call("getPickOfTheDayWalletMarkets", {
