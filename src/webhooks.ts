@@ -239,6 +239,13 @@ export const WEBHOOK_EVENT_TYPES = [
   // Pro and Max. A game market settled, once per settled state (#33443);
   // the endpoint's `settlement_filters` picks the markets.
   "market_settled",
+  // Pro and Max (tier-gated: Max alone receives `required_tier = "max"` slots).
+  // A Pick of the Day selection published and sealed before kickoff (#37497).
+  "pick_of_the_day_published",
+  // Pro and Max (all slots). A Pick of the Day selection settled (#37497).
+  "pick_of_the_day_settled",
+  // Pro and Max (all slots). A Pick of the Day recommendation withdrawn (#37497).
+  "pick_of_the_day_withdrawn",
 ] as const satisfies readonly WebhookEvent["type"][];
 
 /**
@@ -295,6 +302,9 @@ export type {
   LiveSportsUpdatedData,
   MarketPriceMovedData,
   MarketSettledData,
+  PickOfTheDayPublishedData,
+  PickOfTheDaySettledData,
+  PickOfTheDayWithdrawnData,
   SharpMoneyFlowDetectedData,
   SuspiciousTradeFlaggedData,
   TraderSyncedData,
@@ -336,6 +346,23 @@ export type MarketPriceMovedEvent = EventFor<"market_price_moved">;
  * the block the game markets routes serve.
  */
 export type MarketSettledEvent = EventFor<"market_settled">;
+/**
+ * A Pick of the Day selection published and sealed before kickoff (#37497).
+ * Pro and Max endpoints receive `free` and `pro` selections; Max alone receives
+ * `max` selections.
+ */
+export type PickOfTheDayPublishedEvent = EventFor<"pick_of_the_day_published">;
+/**
+ * A published Pick of the Day selection transitioned from pending to `win`,
+ * `loss` or `void` (#37497). Delivered to active Pro and Max endpoints across
+ * all slots.
+ */
+export type PickOfTheDaySettledEvent = EventFor<"pick_of_the_day_settled">;
+/**
+ * A published Pick of the Day recommendation was withdrawn (#37497). Delivered
+ * to active Pro and Max endpoints across all slots.
+ */
+export type PickOfTheDayWithdrawnEvent = EventFor<"pick_of_the_day_withdrawn">;
 
 /**
  * Discriminated union over every typed webhook delivery payload.
@@ -368,7 +395,10 @@ export type WebhookEvent =
   | ExportJobExpiredEvent
   | ExportJobCancelledEvent
   | MarketPriceMovedEvent
-  | MarketSettledEvent;
+  | MarketSettledEvent
+  | PickOfTheDayPublishedEvent
+  | PickOfTheDaySettledEvent
+  | PickOfTheDayWithdrawnEvent;
 
 /**
  * Parse a verified raw body into the typed delivery envelope. Call only AFTER
