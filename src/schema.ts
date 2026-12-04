@@ -8414,7 +8414,7 @@ export interface OperationQuery {
     protocol_version?: "v1" | "v2";
     /** Page size. Out-of-range values are clamped to 1..100. */
     limit?: number;
-    /** Opaque gms_v1_ cursor from next_cursor. It pins the page position (kickoff and event_slug), not a snapshot: the catalog is live, so a game added or removed between pages moves with it. With a finished status, or unknown, suspended or delayed, a page that spent its read budget carries a cursor past everything it read, which may be past the last game it returned. A cursor this endpoint did not issue returns 400 with error.param=cursor. */
+    /** Opaque gms_v1_ cursor from next_cursor. It pins the page position (kickoff and event_slug), not a snapshot: the catalog is live, so a game added or removed between pages moves with it. It also carries the walk's filters (sport, league, status, starts_after, starts_before, window, protocol_version) and its limit, so cursor alone requests the next page of the same walk. A filter sent beside it must be the value it was issued for, and a different one returns 400 with error.reason cursor_expired; an omitted filter is the cursor's. limit sent beside it sets that page's size; expand is not carried, so send it on every page. With a finished status, or unknown, suspended or delayed, a page that spent its read budget carries a cursor past everything it read, which may be past the last game it returned. A cursor this endpoint did not issue returns 400 with error.param=cursor. */
     cursor?: string;
     /** Backward-compatible alias for expand. Repeatable: sharp_money, settlement. */
     "expand[]"?: ("sharp_money" | "settlement")[];
