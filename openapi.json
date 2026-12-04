@@ -27852,7 +27852,7 @@
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "Opaque gms_v1_ cursor from next_cursor. It pins the page position (kickoff and event_slug), not a snapshot: the catalog is live, so a game added or removed between pages moves with it. With a finished status, or unknown, suspended or delayed, a page that spent its read budget carries a cursor past everything it read, which may be past the last game it returned. A cursor this endpoint did not issue returns 400 with error.param=cursor.",
+            "description": "Opaque gms_v1_ cursor from next_cursor. It pins the page position (kickoff and event_slug), not a snapshot: the catalog is live, so a game added or removed between pages moves with it. It also carries the walk's filters (sport, league, status, starts_after, starts_before, window, protocol_version) and its limit, so cursor alone requests the next page of the same walk. A filter sent beside it must be the value it was issued for, and a different one returns 400 with error.reason cursor_expired; an omitted filter is the cursor's. limit sent beside it sets that page's size; expand is not carried, so send it on every page. With a finished status, or unknown, suspended or delayed, a page that spent its read budget carries a cursor past everything it read, which may be past the last game it returned. A cursor this endpoint did not issue returns 400 with error.param=cursor.",
             "schema": {
               "type": "string"
             }
@@ -28186,7 +28186,7 @@
             "x-empty-body": true
           },
           "400": {
-            "description": "Bad request. error.param names the parameter: limit outside 1-100 or not an integer, starts_after or starts_before that is not an RFC 3339 instant, starts_after later than starts_before, or a cursor this endpoint did not issue. A status outside its enum or a window other than all or now answers invalid_query, with error.param=status or window. An unknown sport is not a 400: it returns an empty page and names sport in X-Query-Unmatched.",
+            "description": "Bad request. error.param names the parameter: limit outside 1-100 or not an integer, starts_after or starts_before that is not an RFC 3339 instant, starts_after later than starts_before, or a cursor this endpoint did not issue. A status outside its enum or a window other than all or now answers invalid_query, with error.param=status or window. error.reason cursor_expired: a filter sent beside cursor names a different value than the cursor was issued for; send the cursor alone or with the same filters, or start again without it. An unknown sport is not a 400: it returns an empty page and names sport in X-Query-Unmatched.",
             "content": {
               "application/json": {
                 "schema": {
