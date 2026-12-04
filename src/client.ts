@@ -3276,9 +3276,13 @@ export class OxinsiderApiClient {
    * `event_slug`, with unscheduled games last. Pass `window: "now"` for what is
    * on now (games in play, plus any game whose kickoff was at most 3 hours ago
    * or is still to come); the default, `"all"`, is the whole catalog, which can
-   * start with games weeks old. `protocol_version: "v1"` or `"v2"` keeps the
-   * games with a market on that Polymarket protocol and lists only those
-   * markets, each of which carries `protocol_version`. `"v2"` also counts the
+   * start with games weeks old. The list reaches as far ahead as Polymarket
+   * lists games, about two weeks: a scheduled game past the board's 7-day
+   * window comes from its stored record (`freshness.source` `stored`).
+   * `protocol_version: "v1"` or `"v2"` keeps the games with a winner market on
+   * that Polymarket protocol and lists only those markets, each of which
+   * carries `protocol_version`; `listGameMarkets` with `protocol_version`
+   * lists a game's props on either protocol. `"v2"` also counts the
    * moneyline of the game's Protocol V2 copy (a `polyv2` event): the game keeps
    * its own `event_slug`, and that market names the copy in `copy_event_slug`,
    * the slug `listGameMarkets` takes for the copy's other markets, and carries
