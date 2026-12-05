@@ -13666,7 +13666,7 @@
       "get": {
         "operationId": "getPickOfTheDayArchive",
         "summary": "Get the Pick of the Day track record",
-        "description": "Returns published picks that have not been withdrawn, with their outcome, modeled return, unit score, closing-line value, and cumulative record. Resolved game details and results are public. For unauthorized unresolved selections, game identity, category, image, publication time, and backed facts are omitted; `required_tier` and `backed_side_locked` provide an upgrade action. Pro includes the designated free selection and the first four non-free selections in publication order, five in total. Max opens every available selection, up to twenty-five.\n\nStable `pick_id` values identify selections. Historical picks retain their original IDs, order, and proof bytes. `publication_order` describes presentation and `is_free_selection` records access designation; neither is a quality rating. New selections use a neutral presentation order, while standing selections retain their identity, slot, and release schedule.\n\nEach row carries measured CLV or the reason it was not measured. Coverage is the share of resolved picks published before kickoff that have measured CLV. A post-kickoff publication is `not_applicable`.\n\nWithdrawn recommendations are excluded from archive rows, daily counts, and all track-record statistics, including CLV, financial aggregates, and the cumulative series. Later market settlement does not restore them to the archive. The public ledger retains every published commitment under its original pick_id and proof bytes. Request and response fields are unchanged.\n\n`view=summary` returns the headline record (`hit_rate` without its per-pick `series`) and one page of short rows; `limit` and `cursor` page `picks` in either view and add `page` (`limit`, `returned`, `total`, `has_more`, `next_cursor`). A request with none of the three is the whole record, unchanged: 1,124,089 bytes for 888 picks on 2026-11-03. The MCP tool defaults to the summary.",
+        "description": "Returns published picks that have not been withdrawn, with their outcome, modeled return, unit score, closing-line value, and cumulative record. Resolved game details and results are public. For unauthorized unresolved selections, game identity, category, image, publication time, and backed facts are omitted; `required_tier` and `backed_side_locked` provide an upgrade action. Pro includes the designated free selection and the first four non-free selections in publication order, five in total. Max opens every available selection, up to twenty-five.\n\nStable `pick_id` values identify selections. Historical picks retain their original IDs, order, and proof bytes. `publication_order` describes presentation and `is_free_selection` records access designation; neither is a quality rating. New selections use a neutral presentation order, while standing selections retain their identity, slot, and release schedule.\n\nEach row carries measured CLV or the reason it was not measured. Coverage is the share of resolved picks published before kickoff that have measured CLV. A post-kickoff publication is `not_applicable`.\n\nWithdrawn recommendations are excluded from archive rows, daily counts, and all track-record statistics, including CLV, financial aggregates, and the cumulative series. Later market settlement does not restore them to the archive. The public ledger retains every published commitment under its original pick_id and proof bytes. Request and response fields are unchanged.\n\n`view=summary` returns the headline record (`hit_rate` without its per-pick `series`) and one page of short rows; `limit` and `cursor` page `picks` in either view and add `page` (`limit`, `returned`, `total`, `has_more`, `next_cursor`). A request with none of the three is the whole record, unchanged: 1,124,089 bytes for 888 picks on 2026-11-03. The MCP tool defaults to the summary.\n\nRows name the game by `matchup` and the side by `pick_outcome_label` only. To draw a pick with both teams' full names and crests, read `GET /api/v1/pick-of-the-day?pick_id=<pick_id>`: its `sports_context.yes_team` and `no_team` carry `full_name`, `short_label`, `logo` and the `logo_mark_dark`, `logo_mark_light` and `logo_mark_measured` plate flags, and its `event_slug` names the game for `GET /api/v1/games/{event_slug}`.",
         "tags": ["Pick of the Day"],
         "parameters": [
           {
@@ -52688,7 +52688,15 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "The team as its moneyline outcome names it, the same before, during and after the game (Jaguars, Penn). Where no outcome names the team, for example a soccer game's Yes/No win markets, the provider's full name (FC Bayern München). To identify a team, prefer provider_id."
+            "description": "The team as its moneyline outcome names it, the same before, during and after the game (Jaguars, Penn). Where no outcome names the team, for example a soccer game's Yes/No win markets, the provider's full name (FC Bayern München). To identify a team, prefer provider_id. To label the team on screen, prefer full_name."
+          },
+          "full_name": {
+            "type": "string",
+            "description": "The name the team goes by on screen, for example Kansas City Chiefs where name is Chiefs, or Texas Tech Red Raiders. The same name a Pick of the Day's sports_context gives the team. Omitted when 0xinsider holds no team record for this side; name is then the only name there is."
+          },
+          "short_label": {
+            "type": "string",
+            "description": "The team's short code in upper case, for example KC. Omitted when 0xinsider holds no team record for this side, or the record has no code."
           },
           "provider_id": {
             "type": "string",
@@ -52696,7 +52704,19 @@
           },
           "logo": {
             "type": "string",
-            "description": "Provider crest or logo URL. Omitted when there is none."
+            "description": "Provider crest or logo URL. Omitted when there is none. A path that starts with /api/sports/team-logos/ is served from https://0xinsider.com and https://api.0xinsider.com."
+          },
+          "logo_mark_dark": {
+            "type": "boolean",
+            "description": "true when the logo's artwork disappears on a dark background, so draw it on a light plate. Omitted means false."
+          },
+          "logo_mark_light": {
+            "type": "boolean",
+            "description": "true when the logo's artwork disappears on a white background, so draw it on a dark plate. Omitted means false."
+          },
+          "logo_mark_measured": {
+            "type": "boolean",
+            "description": "true when logo_mark_dark and logo_mark_light are both measurements of this exact logo. Omitted means the logo has not been measured yet, so the two flags say nothing about it."
           },
           "score": {
             "type": "string",

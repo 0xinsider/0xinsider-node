@@ -1882,12 +1882,22 @@ export type Game = {
 
 /** One side of the game. */
 export type GameCompetitor = {
-  /** The team as its moneyline outcome names it, the same before, during and after the game (Jaguars, Penn). Where no outcome names the team, for example a soccer game's Yes/No win markets, the provider's full name (FC Bayern München). To identify a team, prefer provider_id. */
+  /** The team as its moneyline outcome names it, the same before, during and after the game (Jaguars, Penn). Where no outcome names the team, for example a soccer game's Yes/No win markets, the provider's full name (FC Bayern München). To identify a team, prefer provider_id. To label the team on screen, prefer full_name. */
   name: string;
+  /** The name the team goes by on screen, for example Kansas City Chiefs where name is Chiefs, or Texas Tech Red Raiders. The same name a Pick of the Day's sports_context gives the team. Omitted when 0xinsider holds no team record for this side; name is then the only name there is. */
+  full_name?: string;
+  /** The team's short code in upper case, for example KC. Omitted when 0xinsider holds no team record for this side, or the record has no code. */
+  short_label?: string;
   /** The provider's league-scoped competitor id, as a string. Omitted when the provider has not identified this side; coverage.competitors then reads labels. */
   provider_id?: string;
-  /** Provider crest or logo URL. Omitted when there is none. */
+  /** Provider crest or logo URL. Omitted when there is none. A path that starts with /api/sports/team-logos/ is served from https://0xinsider.com and https://api.0xinsider.com. */
   logo?: string;
+  /** true when the logo's artwork disappears on a dark background, so draw it on a light plate. Omitted means false. */
+  logo_mark_dark?: boolean;
+  /** true when the logo's artwork disappears on a white background, so draw it on a dark plate. Omitted means false. */
+  logo_mark_light?: boolean;
+  /** true when logo_mark_dark and logo_mark_light are both measurements of this exact logo. Omitted means the logo has not been measured yet, so the two flags say nothing about it. */
+  logo_mark_measured?: boolean;
   /** The provider's score for this side, verbatim. A string because the provider sends one: a set score, a map score and a run total are not all integers. On ITF singles the provider can be API-Tennis, written as Polymarket writes a set score: for a match Polymarket does not score, and when Polymarket's copy of one it scores trails the API-Tennis match bound to the game. Omitted when no live-score frame carries a score. */
   score?: string;
   /** The provider's season record for this side, for example 12-4. Omitted when the provider sent none. */
