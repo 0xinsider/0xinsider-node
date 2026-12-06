@@ -4721,6 +4721,7 @@ export type PickOfTheDayStats = {
   drop_rates: PickOfTheDayTierDropRates;
   season?: PickOfTheDaySeasonInfo;
   seasons: PickOfTheDaySeasonRecord[];
+  rarities: PickOfTheDayStatsBucket[];
 };
 
 export type PickOfTheDayStatsBucket = {
@@ -4884,6 +4885,7 @@ export type PickOfTheDayStatsSections = {
   drop_rates?: PickOfTheDayTierDropRates;
   season?: PickOfTheDaySeasonInfo;
   seasons?: PickOfTheDaySeasonRecord[];
+  rarities?: PickOfTheDayStatsBucket[];
 };
 
 export type PickOfTheDayStatsStreaks = {
@@ -4921,6 +4923,7 @@ export type PickOfTheDayTierDropRates = {
   mythic: number | null;
   mythic_count: number;
   total_picks: number;
+  tier_stakes_active: boolean;
 };
 
 /** A settled uncommitted pick's market, side and price. The same eight fields as PickOfTheDayCommitmentPayload, in the same key order, so a settled pick's side and price sit under payload whatever the entry's state. It is NOT a commitment: no hash was taken over it before the game, and it proves nothing about when the pick was made. */
@@ -8317,6 +8320,8 @@ export interface OperationQuery {
     cursor?: string;
     /** Filter picks by settlement status (case-insensitive): win, loss, void, or pending. Filters picks before pagination, while days and hit_rate still describe the whole record. Any other value returns 400 bad_request with error.param=outcome. */
     outcome?: "win" | "loss" | "void" | "pending";
+    /** Filter picks by card tier (case-insensitive): epic, legendary, or mythic. Filters picks before pagination, while days, hit_rate, and drop_rates still describe the whole record. Any other value returns 400 bad_request with error.param=rarity. */
+    rarity?: "epic" | "legendary" | "mythic";
     /** Case-insensitive sport or league filter matched against each visible row's category (for example Basketball or Soccer) or display_category (for example NBA, EPL, or ATP). Locked pending rows omit category and never match. A blank value returns 400 bad_request with error.param=category. */
     category?: string;
     /** Inclusive start product day (America/New_York) in YYYY-MM-DD form, filtering picks where pick_date >= from. Malformed dates or from > to return 400 bad_request with error.param=from. */
@@ -8329,15 +8334,17 @@ export interface OperationQuery {
   getPickOfTheDayLedger: {
     /** Season scope: all (default, every published pick across all seasons), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count for that season without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=season. */
     season?: string;
+    /** Card-tier filter (case-insensitive): epic, legendary, or mythic. Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=rarity. */
+    rarity?: "epic" | "legendary" | "mythic";
   };
   getPickOfTheDayLedgerEntry: Record<string, never>;
   getPickOfTheDayStats: {
     /** full (default) is every section. summary returns view, sections and every section except the five that grow with the record: series, days, categories, months and voids. In summary and sections bodies hit_rate carries no series; series is its own top-level section. Ignored when sections is sent. Any other value returns 400 bad_request with error.param=view. */
     view?: "full" | "summary";
-    /** Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored. */
-    sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
+    /** Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, rarities, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored. */
+    sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
     /** Backward-compatible bracket alias for sections, for clients that emit array keys. Repeatable and comma-separated, with the same names. */
-    "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
+    "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
     /** Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes every section to that season while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season. */
     season?: string;
   };
@@ -9063,8 +9070,8 @@ export const OPERATION_QUERY_PARAMETERS = {
   getMarketWalletsInOut: ["window"],
   getMonthlyReportSnapshot: ["month"],
   getPickOfTheDay: ["date", "view", "pick_id"],
-  getPickOfTheDayArchive: ["view", "limit", "cursor", "outcome", "category", "from", "to", "season"],
-  getPickOfTheDayLedger: ["season"],
+  getPickOfTheDayArchive: ["view", "limit", "cursor", "outcome", "rarity", "category", "from", "to", "season"],
+  getPickOfTheDayLedger: ["season", "rarity"],
   getPickOfTheDayLedgerEntry: [],
   getPickOfTheDayStats: ["view", "sections", "season"],
   getPickOfTheDayWalletMarkets: ["sample", "within", "limit", "cursor"],

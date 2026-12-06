@@ -4017,8 +4017,9 @@ export class OxinsiderApiClient {
   /**
    * Fetch the Pick of the Day archive with hit-rate (single-object envelope).
    * Supports `view` (`"full"` | `"summary"`), `limit`, `cursor`, `outcome`
-   * (`"win"` | `"loss"` | `"void"` | `"pending"`), `category`, `from`, and
-   * `to`; passing `ConvenienceOptions` as the first argument remains supported.
+   * (`"win"` | `"loss"` | `"void"` | `"pending"`), `rarity` (`"epic"` |
+   * `"legendary"` | `"mythic"`), `category`, `from`, `to`, and `season`;
+   * passing `ConvenienceOptions` as the first argument remains supported.
    */
   getPickOfTheDayArchive(
     params?: PickOfTheDayArchiveParams,

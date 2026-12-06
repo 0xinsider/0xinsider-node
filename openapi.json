@@ -14395,6 +14395,20 @@
             }
           },
           {
+            "name": "rarity",
+            "in": "query",
+            "required": false,
+            "description": "Filter picks by card tier (case-insensitive): epic, legendary, or mythic. Filters picks before pagination, while days, hit_rate, and drop_rates still describe the whole record. Any other value returns 400 bad_request with error.param=rarity.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "epic",
+                "legendary",
+                "mythic"
+              ]
+            }
+          },
+          {
             "name": "category",
             "in": "query",
             "required": false,
@@ -14678,7 +14692,8 @@
                               "epic": 100,
                               "legendary": 0,
                               "mythic": 0,
-                              "as_of": "2026-06-23"
+                              "as_of": "2026-06-23",
+                              "tier_stakes_active": false
                             }
                           }
                         ],
@@ -14690,7 +14705,8 @@
                           "epic": 100,
                           "legendary": 0,
                           "mythic": 0,
-                          "as_of": "2026-06-23"
+                          "as_of": "2026-06-23",
+                          "tier_stakes_active": false
                         }
                       },
                       "meta": {
@@ -14933,7 +14949,7 @@
             "name": "sections",
             "in": "query",
             "required": false,
-            "description": "Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored.",
+            "description": "Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, rarities, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored.",
             "schema": {
               "type": "array",
               "items": {
@@ -14948,6 +14964,7 @@
                   "categories",
                   "sports",
                   "tiers",
+                  "rarities",
                   "months",
                   "price_bands",
                   "market_types",
@@ -14982,6 +14999,7 @@
                   "categories",
                   "sports",
                   "tiers",
+                  "rarities",
                   "months",
                   "price_bands",
                   "market_types",
@@ -15132,7 +15150,8 @@
                               "epic": 88.00461361014995,
                               "legendary": 10.034602076124568,
                               "mythic": 1.9607843137254901,
-                              "as_of": "2026-11-01"
+                              "as_of": "2026-11-01",
+                              "tier_stakes_active": false
                             }
                           }
                         ],
@@ -15144,7 +15163,8 @@
                           "epic": 88.00461361014995,
                           "legendary": 10.034602076124568,
                           "mythic": 1.9607843137254901,
-                          "as_of": "2026-11-01"
+                          "as_of": "2026-11-01",
+                          "tier_stakes_active": false
                         },
                         "voids": [
                           {
@@ -15416,6 +15436,98 @@
                             "clv_avg_display": "-0.3%",
                             "clv_avg_pp": -0.1511904761904764,
                             "clv_avg_pp_display": "-0.2 pp"
+                          }
+                        ],
+                        "rarities": [
+                          {
+                            "key": "epic",
+                            "label": "Epic",
+                            "picks": 763,
+                            "wins": 442,
+                            "losses": 315,
+                            "void": 3,
+                            "pending": 3,
+                            "settled": 757,
+                            "win_rate_pct": 58.4,
+                            "win_rate_display": "58.4%",
+                            "priced_decided": 757,
+                            "priced_in_pct": 57.6,
+                            "priced_in_display": "57.6%",
+                            "edge_pp": 0.788,
+                            "edge_display": "+0.8 pp",
+                            "small_sample": false,
+                            "staked_usd": 757000,
+                            "net_profit_usd": 12410.12,
+                            "net_profit_display": "+$12,410",
+                            "roi_pct": 1.6,
+                            "roi_display": "+1.6%",
+                            "unit_score": 12.41012,
+                            "unit_score_display": "+12.41u",
+                            "clv_measured": 750,
+                            "clv_avg_pct": -0.2,
+                            "clv_avg_display": "-0.2%",
+                            "clv_avg_pp": -0.1,
+                            "clv_avg_pp_display": "-0.1 pp"
+                          },
+                          {
+                            "key": "legendary",
+                            "label": "Legendary",
+                            "picks": 87,
+                            "wins": 55,
+                            "losses": 31,
+                            "void": 0,
+                            "pending": 1,
+                            "settled": 86,
+                            "win_rate_pct": 64.0,
+                            "win_rate_display": "64.0%",
+                            "priced_decided": 86,
+                            "priced_in_pct": 59.1,
+                            "priced_in_display": "59.1%",
+                            "edge_pp": 4.853,
+                            "edge_display": "+4.9 pp",
+                            "small_sample": false,
+                            "staked_usd": 86000,
+                            "net_profit_usd": 6215.29,
+                            "net_profit_display": "+$6,215",
+                            "roi_pct": 7.2,
+                            "roi_display": "+7.2%",
+                            "unit_score": 6.21529,
+                            "unit_score_display": "+6.22u",
+                            "clv_measured": 86,
+                            "clv_avg_pct": 0.1,
+                            "clv_avg_display": "+0.1%",
+                            "clv_avg_pp": 0.1,
+                            "clv_avg_pp_display": "+0.1 pp"
+                          },
+                          {
+                            "key": "mythic",
+                            "label": "Mythic",
+                            "picks": 17,
+                            "wins": 11,
+                            "losses": 6,
+                            "void": 0,
+                            "pending": 0,
+                            "settled": 17,
+                            "win_rate_pct": 64.7,
+                            "win_rate_display": "64.7%",
+                            "priced_decided": 17,
+                            "priced_in_pct": 58.2,
+                            "priced_in_display": "58.2%",
+                            "edge_pp": 6.506,
+                            "edge_display": "+6.5 pp",
+                            "small_sample": true,
+                            "staked_usd": 17000,
+                            "net_profit_usd": 3100.0,
+                            "net_profit_display": "+$3,100",
+                            "roi_pct": 18.2,
+                            "roi_display": "+18.2%",
+                            "unit_score": 3.1,
+                            "unit_score_display": "+3.10u",
+                            "clv_measured": 17,
+                            "clv_avg_pct": 0.4,
+                            "clv_avg_display": "+0.4%",
+                            "clv_avg_pp": 0.2,
+                            "clv_avg_pp_display": "+0.2 pp"
                           }
                         ],
                         "months": [
@@ -15848,6 +15960,20 @@
             "description": "Season scope: all (default, every published pick across all seasons), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count for that season without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=season.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "rarity",
+            "in": "query",
+            "required": false,
+            "description": "Card-tier filter (case-insensitive): epic, legendary, or mythic. Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=rarity.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "epic",
+                "legendary",
+                "mythic"
+              ]
             }
           },
           {
@@ -50937,6 +51063,12 @@
             "items": {
               "$ref": "#/components/schemas/PickOfTheDaySeasonRecord"
             }
+          },
+          "rarities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PickOfTheDayStatsBucket"
+            }
           }
         },
         "required": [
@@ -50957,7 +51089,8 @@
           "ask_comparison",
           "current_season",
           "seasons",
-          "drop_rates"
+          "drop_rates",
+          "rarities"
         ]
       },
       "PickOfTheDayStatsSections": {
@@ -51220,6 +51353,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PickOfTheDaySeasonRecord"
+            }
+          },
+          "rarities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PickOfTheDayStatsBucket"
             }
           }
         },
@@ -76007,7 +76146,8 @@
           "epic",
           "legendary",
           "mythic",
-          "as_of"
+          "as_of",
+          "tier_stakes_active"
         ],
         "properties": {
           "as_of": {
@@ -76043,6 +76183,9 @@
           },
           "total_picks": {
             "type": "integer"
+          },
+          "tier_stakes_active": {
+            "type": "boolean"
           }
         }
       },
