@@ -2178,6 +2178,9 @@ export type PickOfTheDayArchiveParams = OperationQuery["getPickOfTheDayArchive"]
 /** Query parameters of `GET /api/v1/pick-of-the-day/stats` (#37506). */
 export type PickOfTheDayStatsParams = OperationQuery["getPickOfTheDayStats"];
 
+/** Query parameters of `GET /api/v1/pick-of-the-day/ledger` (#37644). */
+export type PickOfTheDayLedgerParams = OperationQuery["getPickOfTheDayLedger"];
+
 /** Query parameters of `GET /api/v1/pick-of-the-day/picks/{pick_id}/wallets/{address}/markets` (#37506). */
 export type PickOfTheDayWalletMarketsParams = OperationQuery["getPickOfTheDayWalletMarkets"];
 
@@ -4110,8 +4113,22 @@ export class OxinsiderApiClient {
    * received and hashing with sha256; do not reserialize the payload, since it
    * is served byte for byte as it was hashed.
    */
-  getPickOfTheDayLedger(options: ConvenienceOptions = {}) {
-    return this.call("getPickOfTheDayLedger", options);
+  getPickOfTheDayLedger(
+    params?: PickOfTheDayLedgerParams,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayLedger">>;
+  getPickOfTheDayLedger(
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayLedger">>;
+  getPickOfTheDayLedger(
+    paramsOrOptions?: PickOfTheDayLedgerParams | ConvenienceOptions,
+    options?: ConvenienceOptions,
+  ): Promise<OperationResult<"getPickOfTheDayLedger">> {
+    const resolved = splitConvenienceParams<PickOfTheDayLedgerParams>(paramsOrOptions, options);
+    return this.call("getPickOfTheDayLedger", {
+      ...resolved.options,
+      ...(resolved.params === undefined ? {} : { query: resolved.params }),
+    });
   }
 
   /** Read a published pick's proof by stable decimal-string pick id. */

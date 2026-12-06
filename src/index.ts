@@ -129,6 +129,7 @@ export type {
   SharpMoneyFlowsParams,
   PickOfTheDayArchiveParams,
   PickOfTheDayForDateParams,
+  PickOfTheDayLedgerParams,
   PickOfTheDayParams,
   PickOfTheDayStatsParams,
   PickOfTheDayWalletMarketsParams,
