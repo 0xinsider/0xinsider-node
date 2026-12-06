@@ -3315,7 +3315,10 @@ export class OxinsiderApiClient {
    * token ids, its oracle `settlement`, and its `protocol_version`: `v1` (CTF)
    * or `v2` (Protocol V2, where each outcome token id is a V2 position id);
    * the `protocol_version` filter keeps one. `families` counts every market
-   * type the event holds. `expand: ["sharp_money"]` adds each row's per-line
+   * type the event holds. `main_lines` names the game's main full-game
+   * `spread` and `total`, the lines the 0xinsider sports board prints, with
+   * `chosen_at`; its `status` reads `unavailable` when no board build in the
+   * last two hours held the game. `expand: ["sharp_money"]` adds each row's per-line
    * sharp-money split, `"quotes"` each outcome's cached `quote`, and
    * `"trading_terms"` the market's fee schedule, reward settings, order delay,
    * tick and `min_order_size_shares` from its Gamma record, with `trading`:
