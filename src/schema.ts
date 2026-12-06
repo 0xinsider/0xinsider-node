@@ -4340,6 +4340,13 @@ export type PickOfTheDayLedgerOpenedEntry = {
   supersedes_pick_id: string | null;
   /** Explicit proof provenance: 1 retains historic eight-field canonical JSON; 2 binds stable pick_id and version without pick_rank. */
   commitment_version: 1 | 2;
+  rarity: "epic" | "legendary" | "mythic";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
 };
 
 /** An unresolved published pick. Carries only date, rank, hash, algorithm, seal instant and permalink. Kickoff and game identity are withheld; seal time remains public commitment provenance. */
@@ -4373,6 +4380,13 @@ export type PickOfTheDayLedgerSealedEntry = {
   supersedes_pick_id: string | null;
   /** Explicit proof provenance: 1 retains historic eight-field canonical JSON; 2 binds stable pick_id and version without pick_rank. */
   commitment_version: 1 | 2;
+  rarity: "epic" | "legendary" | "mythic";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
 };
 
 /** A pick without a commitment, retained so the record cannot omit unprovable entries. Unresolved entries omit game identity; once resolved, matchup, category and payload become public. Existing opened canonical payload bytes and hashes are unchanged. */
@@ -4414,6 +4428,13 @@ export type PickOfTheDayLedgerUncommittedEntry = {
    * @deprecated
    */
   supersedes_pick_id: string | null;
+  rarity: "epic" | "legendary" | "mythic";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
 };
 
 export type PickOfTheDayLockedPick = {
@@ -4552,6 +4573,13 @@ export type PickOfTheDayPublishedData = {
   published_at: string;
   release_price: number | null;
   required_tier: "free" | "pro" | "max";
+  rarity: "epic" | "legendary" | "mythic";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
 };
 
 export type PickOfTheDaySeasonInfo = {
@@ -4606,6 +4634,13 @@ export type PickOfTheDaySettledData = {
   required_tier: "free" | "pro" | "max";
   settled_at: string;
   unit_score: number | null;
+  rarity: "epic" | "legendary" | "mythic";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
 };
 
 /** The side the market's Yes outcome names; when event_matchup is true, the parent game's first side in display order. */
@@ -4896,6 +4931,13 @@ export type PickOfTheDayWithdrawnData = {
   required_tier: "free" | "pro" | "max";
   withdrawal_reason: "provider_game_cancelled" | "published_after_kickoff";
   withdrawn_at: string;
+  rarity: "epic" | "legendary" | "mythic";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
 };
 
 /** Provider-first sports context for a Pick of the Day market: team crests, league branding, and live score. Each team `logo` is a registered club crest or national flag as a same-origin path where one exists, and provider artwork otherwise. */
@@ -8250,7 +8292,10 @@ export interface OperationQuery {
     /** Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes picks, days, hit_rate, and drop_rates while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season. */
     season?: string;
   };
-  getPickOfTheDayLedger: Record<string, never>;
+  getPickOfTheDayLedger: {
+    /** Season scope: all (default, every published pick across all seasons), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count for that season without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=season. */
+    season?: string;
+  };
   getPickOfTheDayLedgerEntry: Record<string, never>;
   getPickOfTheDayStats: {
     /** full (default) is every section. summary returns view, sections and every section except the five that grow with the record: series, days, categories, months and voids. In summary and sections bodies hit_rate carries no series; series is its own top-level section. Ignored when sections is sent. Any other value returns 400 bad_request with error.param=view. */
@@ -8985,7 +9030,7 @@ export const OPERATION_QUERY_PARAMETERS = {
   getMonthlyReportSnapshot: ["month"],
   getPickOfTheDay: ["date", "view", "pick_id"],
   getPickOfTheDayArchive: ["view", "limit", "cursor", "outcome", "category", "from", "to", "season"],
-  getPickOfTheDayLedger: [],
+  getPickOfTheDayLedger: ["season"],
   getPickOfTheDayLedgerEntry: [],
   getPickOfTheDayStats: ["view", "sections", "season"],
   getPickOfTheDayWalletMarkets: ["sample", "within", "limit", "cursor"],

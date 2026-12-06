@@ -13977,7 +13977,14 @@
                         "pick_id": "1000",
                         "publication_order": 1,
                         "is_free_selection": true,
-                        "supersedes_pick_id": null
+                        "supersedes_pick_id": null,
+                        "rarity": "epic",
+                        "stake_units": 1,
+                        "stake_units_display": "1u",
+                        "season": 1,
+                        "season_year": 2026,
+                        "season_label": "Season I",
+                        "season_number": 1
                       },
                       "meta": {
                         "request_id": "req_example",
@@ -15826,6 +15833,15 @@
             }
           },
           {
+            "name": "season",
+            "in": "query",
+            "required": false,
+            "description": "Season scope: all (default, every published pick across all seasons), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count for that season without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=season.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "If-None-Match",
             "in": "header",
             "required": false,
@@ -15933,7 +15949,14 @@
                             "pick_id": "1000",
                             "publication_order": 1,
                             "is_free_selection": true,
-                            "supersedes_pick_id": null
+                            "supersedes_pick_id": null,
+                            "rarity": "epic",
+                            "stake_units": 1,
+                            "stake_units_display": "1u",
+                            "season": 1,
+                            "season_year": 2026,
+                            "season_label": "Season I",
+                            "season_number": 1
                           },
                           {
                             "state": "opened",
@@ -15965,7 +15988,14 @@
                             "publication_order": 1,
                             "is_free_selection": true,
                             "supersedes_pick_id": null,
-                            "commitment_version": 1
+                            "commitment_version": 1,
+                            "rarity": "epic",
+                            "stake_units": 1,
+                            "stake_units_display": "1u",
+                            "season": 1,
+                            "season_year": 2026,
+                            "season_label": "Season I",
+                            "season_number": 350
                           }
                         ],
                         "entry_count": 2,
@@ -45095,7 +45125,14 @@
                         "pick_id": "1000",
                         "publication_order": 1,
                         "is_free_selection": true,
-                        "supersedes_pick_id": null
+                        "supersedes_pick_id": null,
+                        "rarity": "epic",
+                        "stake_units": 1,
+                        "stake_units_display": "1u",
+                        "season": 1,
+                        "season_year": 2026,
+                        "season_label": "Season I",
+                        "season_number": 1
                       },
                       "meta": {
                         "request_id": "req_example",
@@ -49802,7 +49839,14 @@
                       "backed_outcome_index": 0,
                       "release_price": 0.54,
                       "published_at": "2026-12-02T14:05:12.418902Z",
-                      "permalink": "https://0xinsider.com/pick-of-the-day/picks/512"
+                      "permalink": "https://0xinsider.com/pick-of-the-day/picks/512",
+                      "rarity": "legendary",
+                      "stake_units": 1,
+                      "stake_units_display": "1u",
+                      "season": 1,
+                      "season_year": 2026,
+                      "season_label": "Season I",
+                      "season_number": 512
                     }
                   }
                 }
@@ -49904,7 +49948,14 @@
                       "permalink": "https://0xinsider.com/pick-of-the-day/picks/512",
                       "outcome": "win",
                       "unit_score": 0.8518518518518517,
-                      "settled_at": "2026-12-02T22:04:19.104511Z"
+                      "settled_at": "2026-12-02T22:04:19.104511Z",
+                      "rarity": "legendary",
+                      "stake_units": 1,
+                      "stake_units_display": "1u",
+                      "season": 1,
+                      "season_year": 2026,
+                      "season_label": "Season I",
+                      "season_number": 512
                     }
                   }
                 }
@@ -50005,7 +50056,14 @@
                       "published_at": "2026-12-02T13:20:08.112004Z",
                       "permalink": "https://0xinsider.com/pick-of-the-day/picks/513",
                       "withdrawal_reason": "provider_game_cancelled",
-                      "withdrawn_at": "2026-12-02T18:12:04.009321Z"
+                      "withdrawn_at": "2026-12-02T18:12:04.009321Z",
+                      "rarity": "epic",
+                      "stake_units": 1,
+                      "stake_units_display": "1u",
+                      "season": 1,
+                      "season_year": 2026,
+                      "season_label": "Season I",
+                      "season_number": 513
                     }
                   }
                 }
@@ -57987,6 +58045,28 @@
               "pro",
               "max"
             ]
+          },
+          "rarity": {
+            "type": "string",
+            "enum": ["epic", "legendary", "mythic"]
+          },
+          "season": {
+            "type": "integer"
+          },
+          "season_label": {
+            "type": "string"
+          },
+          "season_number": {
+            "type": "integer"
+          },
+          "season_year": {
+            "type": "integer"
+          },
+          "stake_units": {
+            "type": "number"
+          },
+          "stake_units_display": {
+            "type": "string"
           }
         },
         "required": [
@@ -58004,7 +58084,13 @@
           "backed_outcome_index",
           "release_price",
           "published_at",
-          "permalink"
+          "permalink",
+          "rarity",
+          "stake_units",
+          "stake_units_display",
+          "season",
+          "season_year",
+          "season_label"
         ]
       },
       "PickOfTheDaySettledData": {
@@ -58090,6 +58176,28 @@
               "number",
               "null"
             ]
+          },
+          "rarity": {
+            "type": "string",
+            "enum": ["epic", "legendary", "mythic"]
+          },
+          "season": {
+            "type": "integer"
+          },
+          "season_label": {
+            "type": "string"
+          },
+          "season_number": {
+            "type": "integer"
+          },
+          "season_year": {
+            "type": "integer"
+          },
+          "stake_units": {
+            "type": "number"
+          },
+          "stake_units_display": {
+            "type": "string"
           }
         },
         "required": [
@@ -58110,7 +58218,13 @@
           "permalink",
           "outcome",
           "unit_score",
-          "settled_at"
+          "settled_at",
+          "rarity",
+          "stake_units",
+          "stake_units_display",
+          "season",
+          "season_year",
+          "season_label"
         ]
       },
       "PickOfTheDayWithdrawnData": {
@@ -58189,6 +58303,28 @@
           "withdrawn_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "rarity": {
+            "type": "string",
+            "enum": ["epic", "legendary", "mythic"]
+          },
+          "season": {
+            "type": "integer"
+          },
+          "season_label": {
+            "type": "string"
+          },
+          "season_number": {
+            "type": "integer"
+          },
+          "season_year": {
+            "type": "integer"
+          },
+          "stake_units": {
+            "type": "number"
+          },
+          "stake_units_display": {
+            "type": "string"
           }
         },
         "required": [
@@ -58208,7 +58344,13 @@
           "published_at",
           "permalink",
           "withdrawal_reason",
-          "withdrawn_at"
+          "withdrawn_at",
+          "rarity",
+          "stake_units",
+          "stake_units_display",
+          "season",
+          "season_year",
+          "season_label"
         ]
       },
       "MarketPriceMovedData": {
@@ -63512,7 +63654,13 @@
           "publication_order",
           "is_free_selection",
           "supersedes_pick_id",
-          "commitment_version"
+          "commitment_version",
+          "rarity",
+          "stake_units",
+          "stake_units_display",
+          "season",
+          "season_year",
+          "season_label"
         ],
         "properties": {
           "state": {
@@ -63577,6 +63725,28 @@
               2
             ],
             "description": "Explicit proof provenance: 1 retains historic eight-field canonical JSON; 2 binds stable pick_id and version without pick_rank."
+          },
+          "rarity": {
+            "type": "string",
+            "enum": ["epic", "legendary", "mythic"]
+          },
+          "season": {
+            "type": "integer"
+          },
+          "season_label": {
+            "type": "string"
+          },
+          "season_number": {
+            "type": "integer"
+          },
+          "season_year": {
+            "type": "integer"
+          },
+          "stake_units": {
+            "type": "number"
+          },
+          "stake_units_display": {
+            "type": "string"
           }
         }
       },
@@ -63604,7 +63774,13 @@
           "publication_order",
           "is_free_selection",
           "supersedes_pick_id",
-          "commitment_version"
+          "commitment_version",
+          "rarity",
+          "stake_units",
+          "stake_units_display",
+          "season",
+          "season_year",
+          "season_label"
         ],
         "properties": {
           "state": {
@@ -63726,6 +63902,28 @@
               2
             ],
             "description": "Explicit proof provenance: 1 retains historic eight-field canonical JSON; 2 binds stable pick_id and version without pick_rank."
+          },
+          "rarity": {
+            "type": "string",
+            "enum": ["epic", "legendary", "mythic"]
+          },
+          "season": {
+            "type": "integer"
+          },
+          "season_label": {
+            "type": "string"
+          },
+          "season_number": {
+            "type": "integer"
+          },
+          "season_year": {
+            "type": "integer"
+          },
+          "stake_units": {
+            "type": "number"
+          },
+          "stake_units_display": {
+            "type": "string"
           }
         }
       },
@@ -63744,7 +63942,13 @@
           "pick_id",
           "publication_order",
           "is_free_selection",
-          "supersedes_pick_id"
+          "supersedes_pick_id",
+          "rarity",
+          "stake_units",
+          "stake_units_display",
+          "season",
+          "season_year",
+          "season_label"
         ],
         "properties": {
           "state": {
@@ -63849,6 +64053,28 @@
             ],
             "pattern": "^[1-9][0-9]*$",
             "description": "Deprecated (#24157): always null. No replacement lineage was ever recorded in this field; the key stays so existing V1 clients keep parsing. Identify a pick by pick_id."
+          },
+          "rarity": {
+            "type": "string",
+            "enum": ["epic", "legendary", "mythic"]
+          },
+          "season": {
+            "type": "integer"
+          },
+          "season_label": {
+            "type": "string"
+          },
+          "season_number": {
+            "type": "integer"
+          },
+          "season_year": {
+            "type": "integer"
+          },
+          "stake_units": {
+            "type": "number"
+          },
+          "stake_units_display": {
+            "type": "string"
           }
         }
       },
