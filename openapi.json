@@ -13726,6 +13726,40 @@
                                       "s_a",
                                       "s_a_b"
                                     ]
+                                  },
+                                  "rarity": {
+                                    "type": "string",
+                                    "enum": ["epic", "legendary", "mythic"]
+                                  },
+                                  "season": {
+                                    "type": "integer"
+                                  },
+                                  "season_label": {
+                                    "type": "string"
+                                  },
+                                  "season_number": {
+                                    "type": "integer"
+                                  },
+                                  "season_year": {
+                                    "type": "integer"
+                                  },
+                                  "stake_units": {
+                                    "type": "number"
+                                  },
+                                  "stake_units_display": {
+                                    "type": "string"
+                                  },
+                                  "win_profit_units": {
+                                    "type": "number"
+                                  },
+                                  "win_profit_units_display": {
+                                    "type": "string"
+                                  },
+                                  "win_profit_usd": {
+                                    "type": "number"
+                                  },
+                                  "win_profit_usd_display": {
+                                    "type": "string"
                                   }
                                 }
                               }

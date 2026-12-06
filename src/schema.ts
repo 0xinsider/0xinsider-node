@@ -7444,6 +7444,17 @@ export interface OperationData {
       current_price?: number;
       entry_authorization?: PotdEntryAuthorization;
       share_grades?: "s_a" | "s_a_b";
+      rarity?: "epic" | "legendary" | "mythic";
+      season?: number;
+      season_label?: string;
+      season_number?: number;
+      season_year?: number;
+      stake_units?: number;
+      stake_units_display?: string;
+      win_profit_units?: number;
+      win_profit_units_display?: string;
+      win_profit_usd?: number;
+      win_profit_usd_display?: string;
     })[];
     proof_pending_picks?: ({
       is_free_selection: boolean;
