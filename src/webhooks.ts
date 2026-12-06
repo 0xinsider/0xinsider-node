@@ -246,6 +246,9 @@ export const WEBHOOK_EVENT_TYPES = [
   "pick_of_the_day_settled",
   // Pro and Max (all slots). A Pick of the Day recommendation withdrawn (#37497).
   "pick_of_the_day_withdrawn",
+  // Pro and Max (tier-gated: Max alone receives `required_tier = "max"` slots).
+  // A pending Pick of the Day's smart-money backing exited before kickoff (#37656).
+  "pick_of_the_day_backing_exited",
 ] as const satisfies readonly WebhookEvent["type"][];
 
 /**
@@ -302,6 +305,7 @@ export type {
   LiveSportsUpdatedData,
   MarketPriceMovedData,
   MarketSettledData,
+  PickOfTheDayBackingExitedData,
   PickOfTheDayPublishedData,
   PickOfTheDaySettledData,
   PickOfTheDayWithdrawnData,
@@ -363,6 +367,12 @@ export type PickOfTheDaySettledEvent = EventFor<"pick_of_the_day_settled">;
  * to active Pro and Max endpoints across all slots.
  */
 export type PickOfTheDayWithdrawnEvent = EventFor<"pick_of_the_day_withdrawn">;
+/**
+ * A pending Pick of the Day selection's smart-money backing exited before
+ * kickoff and automated entry closed (#37656). Pro and Max endpoints receive
+ * `free` and `pro` selections; Max alone receives `max` selections.
+ */
+export type PickOfTheDayBackingExitedEvent = EventFor<"pick_of_the_day_backing_exited">;
 
 /**
  * Discriminated union over every typed webhook delivery payload.
@@ -398,7 +408,8 @@ export type WebhookEvent =
   | MarketSettledEvent
   | PickOfTheDayPublishedEvent
   | PickOfTheDaySettledEvent
-  | PickOfTheDayWithdrawnEvent;
+  | PickOfTheDayWithdrawnEvent
+  | PickOfTheDayBackingExitedEvent;
 
 /**
  * Parse a verified raw body into the typed delivery envelope. Call only AFTER
