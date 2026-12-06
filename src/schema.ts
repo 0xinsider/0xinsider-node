@@ -4176,16 +4176,6 @@ export type PickOfTheDayAskComparison = {
     units_display: string | null;
   };
   valued_decided: number;
-  ask_after_fee: {
-    roi_display: string | null;
-    roi_pct: number | null;
-    units: number | null;
-    units_display: string | null;
-  };
-  fee_rate: number;
-  fee_rate_display: string;
-  fee_share_display: string | null;
-  fee_share_pct: number | null;
   through_date: string | null;
   through_date_display: string | null;
 };

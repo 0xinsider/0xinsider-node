@@ -14478,17 +14478,7 @@
                             "units_display": "-30.04u",
                             "roi_pct": -3.456758062052346,
                             "roi_display": "-3.5%"
-                          },
-                          "ask_after_fee": {
-                            "units": -48.78766561218846,
-                            "units_display": "-48.79u",
-                            "roi_pct": -5.614230795418695,
-                            "roi_display": "-5.6%"
-                          },
-                          "fee_rate": 0.05,
-                          "fee_rate_display": "0.05",
-                          "fee_share_pct": 2.238589313686968,
-                          "fee_share_display": "2.2%"
+                          }
                         },
                         "days": [
                           {
@@ -49405,12 +49395,7 @@
           "midpoint",
           "ask",
           "through_date",
-          "through_date_display",
-          "ask_after_fee",
-          "fee_rate",
-          "fee_rate_display",
-          "fee_share_pct",
-          "fee_share_display"
+          "through_date_display"
         ],
         "properties": {
           "ask": {
@@ -49458,36 +49443,6 @@
           },
           "valued_decided": {
             "type": "integer"
-          },
-          "ask_after_fee": {
-            "type": "object",
-            "required": ["units", "units_display", "roi_pct", "roi_display"],
-            "properties": {
-              "roi_display": {
-                "type": ["string", "null"]
-              },
-              "roi_pct": {
-                "type": ["number", "null"]
-              },
-              "units": {
-                "type": ["number", "null"]
-              },
-              "units_display": {
-                "type": ["string", "null"]
-              }
-            }
-          },
-          "fee_rate": {
-            "type": "number"
-          },
-          "fee_rate_display": {
-            "type": "string"
-          },
-          "fee_share_display": {
-            "type": ["string", "null"]
-          },
-          "fee_share_pct": {
-            "type": ["number", "null"]
           },
           "through_date": {
             "type": ["string", "null"],
