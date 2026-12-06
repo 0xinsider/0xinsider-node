@@ -31086,7 +31086,7 @@
                       "required": ["status", "chosen_at", "spread", "total"],
                       "properties": {
                         "chosen_at": {
-                          "description": "When the board build that chose them finished; null when status is unavailable. At most about an hour old while the game is on a board.",
+                          "description": "When the board build that chose them finished; null when status is unavailable. Once the game has kicked off they are chosen again about every 5 minutes, so this is at most about 330 s old while the game is in play; before kickoff, at most about an hour old while the game is on a board. An older value means the last choice could not be refreshed.",
                           "type": ["string", "null"],
                           "format": "date-time"
                         },
