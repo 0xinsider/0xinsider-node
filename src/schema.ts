@@ -9985,7 +9985,7 @@ export interface OperationResponse {
     object: string;
     /** The game's main full-game spread and main total: the one line of each ladder the 0xinsider sports board prints, as its build chose them. The rule: Polymarket's spreadsMainLine or totalsMainLine when it names a quoted line, else the quoted line priced nearest even (outcome 0 nearest 0.5; ties to the more traded line). The game's, like families: no filter or cursor changes it. No price: read the market's row with expand=quotes, or its snapshot. */
     main_lines: {
-      /** When the board build that chose them finished; null when status is unavailable. At most about an hour old while the game is on a board. */
+      /** When the board build that chose them finished; null when status is unavailable. Once the game has kicked off they are chosen again about every 5 minutes, so this is at most about 330 s old while the game is in play; before kickoff, at most about an hour old while the game is on a board. An older value means the last choice could not be refreshed. */
       chosen_at: string | null;
       /** The main full-game spread (sports_market_type spreads): id, condition_id and line as the build read them, then title, line_outcome_index and status from the market's row. null when Polymarket listed no quoted spread for the game at chosen_at, or when status is unavailable. */
       spread: GameMainLine | null;
