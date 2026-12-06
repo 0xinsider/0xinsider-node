@@ -3844,10 +3844,7 @@ export type PickOfTheDay = {
   /** Optional full-response entry authorization. The pick's release issues it once, only when a fresh check then finds the pick meets the selection standard in force at release and its current price still allows an entry. A pick released without one never gains one later, so read its absence as no automated entry for this pick, not as pending. Missing or expired authorization cannot authorize an automated entry. */
   entry_authorization?: PotdEntryAuthorization;
   /** Unauthorized unresolved published or scheduled ranks. Contains no game, provider identity, price, or identifying clock. Pro may upgrade to Max to open these ranks. */
-  locked_picks?: {
-    pick_rank: number;
-    required_tier: "max";
-  }[];
+  locked_picks?: PickOfTheDayLockedPick[];
   /** Actionable status, including Upgrade to Max when only locked ranks are published. */
   message?: string;
   /** Stable pick row identity as decimal text. Never use a quality rank as identity. */
@@ -3873,60 +3870,10 @@ export type PickOfTheDay = {
     league_logo?: string;
     /** League or competition name. */
     league_name?: string;
-    /** The side the market's No outcome names; when event_matchup is true, the parent game's second side in display order. */
-    no_team?: {
-      /** Full display name of the team or player. */
-      full_name?: string;
-      /** Tennis player photo as a path relative to https://0xinsider.com, for example /api/tennis/headshots/...; prefix that origin to fetch it. Absent when no photo is on file. */
-      headshot?: string;
-      /** Revision of the headshot image; it changes when the photo changes. Present only with headshot. */
-      headshot_revision?: number;
-      /** Display name of the team or player. */
-      label?: string;
-      /** Team crest: an absolute https URL, or a path relative to https://0xinsider.com for a crest 0xinsider serves. Absent when no specific crest is on file. */
-      logo?: string;
-      /** True when the logo artwork disappears on a dark background. Sent only when true. */
-      logo_mark_dark?: boolean;
-      /** True when the logo artwork disappears on a light background. Sent only when true. */
-      logo_mark_light?: boolean;
-      /** True when logo_mark_dark and logo_mark_light were measured from this logo. Sent only when true; when absent, their absence makes no claim about the artwork. */
-      logo_mark_measured?: boolean;
-      ranking?: TennisRanking;
-      /** Win-loss record as the provider reports it. */
-      record?: string;
-      /** Short display name, such as an abbreviation. */
-      short_label?: string;
-      /** Tennis tour of the player: atp, wta or itf. Sent for a tennis player whether or not a headshot is on file. */
-      tour?: string;
-    };
+    no_team?: PickOfTheDaySportsIdentityTeam;
     /** Which of yes_team and no_team the game lists first, the same value as sports_context.side_order: Polymarket's order for the event (the order of its title: the away team first in US leagues, the home team first in soccer). yes_first when yes_team is the first team, no_first when no_team is. A spread's Yes side is the favorite, so it is often the game's second team. Lay the teams out in this order to show every pick on one game the same way; yes_team and no_team keep their Yes and No meaning. Omitted when the order is unknown: lay out yes_team first. */
     side_order?: "yes_first" | "no_first";
-    /** The side the market's Yes outcome names; when event_matchup is true, the parent game's first side in display order. */
-    yes_team?: {
-      /** Full display name of the team or player. */
-      full_name?: string;
-      /** Tennis player photo as a path relative to https://0xinsider.com, for example /api/tennis/headshots/...; prefix that origin to fetch it. Absent when no photo is on file. */
-      headshot?: string;
-      /** Revision of the headshot image; it changes when the photo changes. Present only with headshot. */
-      headshot_revision?: number;
-      /** Display name of the team or player. */
-      label?: string;
-      /** Team crest: an absolute https URL, or a path relative to https://0xinsider.com for a crest 0xinsider serves. Absent when no specific crest is on file. */
-      logo?: string;
-      /** True when the logo artwork disappears on a dark background. Sent only when true. */
-      logo_mark_dark?: boolean;
-      /** True when the logo artwork disappears on a light background. Sent only when true. */
-      logo_mark_light?: boolean;
-      /** True when logo_mark_dark and logo_mark_light were measured from this logo. Sent only when true; when absent, their absence makes no claim about the artwork. */
-      logo_mark_measured?: boolean;
-      ranking?: TennisRanking;
-      /** Win-loss record as the provider reports it. */
-      record?: string;
-      /** Short display name, such as an abbreviation. */
-      short_label?: string;
-      /** Tennis tour of the player: atp, wta or itf. Sent for a tennis player whether or not a headshot is on file. */
-      tour?: string;
-    };
+    yes_team?: PickOfTheDaySportsIdentityTeam;
   };
   /** When the pick was published: the recorded instant, the same one the archive returns for it. release_at is the scheduled release. Sent on every pick; absent with the other pick fields on a state=none body. */
   published_at?: string;
@@ -3963,6 +3910,17 @@ export type PickOfTheDay = {
   current_odds_display?: string;
   current_price?: number;
   share_grades?: "s_a" | "s_a_b";
+  rarity?: "epic" | "legendary" | "mythic";
+  season?: number;
+  season_label?: string;
+  season_number?: number;
+  season_year?: number;
+  stake_units?: number;
+  stake_units_display?: string;
+  win_profit_units?: number;
+  win_profit_units_display?: string;
+  win_profit_usd?: number;
+  win_profit_usd_display?: string;
 };
 
 export type PickOfTheDayArchive = {
@@ -3971,13 +3929,11 @@ export type PickOfTheDayArchive = {
   /** One entry per product day that has a published pick included in the archive, newest first, in the same order as picks. Each carries that day's net units, accumulated in the same backend pass and behind the same visibility gate as hit_rate.unit_score, so both cover the same population of picks. Re-adding the day totals reproduces hit_rate.unit_score to display precision rather than bit-for-bit, since that re-associates the floating-point sum. */
   days: PickOfTheDayArchiveDay[];
   hit_rate: PickOfTheDayHitRate;
-  page?: {
-    has_more: boolean;
-    limit: number;
-    next_cursor: string | null;
-    returned: number;
-    total: number;
-  };
+  page?: PickOfTheDayArchivePage;
+  current_season: PickOfTheDaySeasonInfo;
+  drop_rates: PickOfTheDayTierDropRates;
+  season?: PickOfTheDaySeasonInfo;
+  seasons: PickOfTheDaySeasonRecord[];
 };
 
 export type PickOfTheDayArchiveDay = {
@@ -4090,6 +4046,25 @@ export type PickOfTheDayArchiveEntry = {
   side_graded_wallet_count?: number;
   /** The backed market's Polymarket sports market type as recorded with the pick: moneyline, spreads, totals, map_handicap, both_teams_to_score and others. Present when the row's backed side is open and the market states a type. Additive and optional. */
   sports_market_type?: string;
+  rarity: "epic" | "legendary" | "mythic";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
+  win_profit_units?: number;
+  win_profit_units_display?: string;
+  win_profit_usd?: number;
+  win_profit_usd_display?: string;
+};
+
+export type PickOfTheDayArchivePage = {
+  has_more: boolean;
+  limit: number;
+  next_cursor: string | null;
+  returned: number;
+  total: number;
 };
 
 /** The archive with `view=summary`: `hit_rate` without its daily `series`, one short row per pick, and `page`. Page with `limit` and `cursor`; `view=full` returns every field of a row. */
@@ -4133,14 +4108,8 @@ export type PickOfTheDayArchiveSummary = {
     priced_in_display?: string;
     priced_in_pct?: number;
   };
-  page: {
-    has_more: boolean;
-    limit: number;
-    next_cursor: string | null;
-    returned: number;
-    total: number;
-  };
-  picks: {
+  page: PickOfTheDayArchivePage;
+  picks: ({
     backed_price?: number;
     backed_side_locked?: boolean;
     clv_pct?: number;
@@ -4156,25 +4125,26 @@ export type PickOfTheDayArchiveSummary = {
     /** The best S or A grade the pick lists on the backed side. Absent when it lists no S or A grade wallet, and on a locked row. */
     top_grade?: string;
     unit_score?: number;
-  }[];
+    rarity: "epic" | "legendary" | "mythic";
+    season: number;
+    season_label: string;
+    season_number?: number;
+    season_year: number;
+    stake_units: number;
+    stake_units_display: string;
+  })[];
   view: string;
+  current_season: PickOfTheDaySeasonInfo;
+  drop_rates: PickOfTheDayTierDropRates;
+  season?: PickOfTheDaySeasonInfo;
+  seasons: PickOfTheDaySeasonRecord[];
 };
 
 export type PickOfTheDayAskComparison = {
-  ask: {
-    roi_display: string | null;
-    roi_pct: number | null;
-    units: number | null;
-    units_display: string | null;
-  };
+  ask: PickOfTheDayPriceBasisReturn;
   from_date: string | null;
   from_date_display: string | null;
-  midpoint: {
-    roi_display: string | null;
-    roi_pct: number | null;
-    units: number | null;
-    units_display: string | null;
-  };
+  midpoint: PickOfTheDayPriceBasisReturn;
   valued_decided: number;
   through_date: string | null;
   through_date_display: string | null;
@@ -4446,6 +4416,11 @@ export type PickOfTheDayLedgerUncommittedEntry = {
   supersedes_pick_id: string | null;
 };
 
+export type PickOfTheDayLockedPick = {
+  pick_rank: number;
+  required_tier: "max";
+};
+
 export type PickOfTheDayMarketExpectations = {
   as_of_date: string;
   price_basis: string;
@@ -4487,10 +4462,7 @@ export type PickOfTheDayNoEntitledPicks = {
   /** Zero entitled proof-readable picks. */
   pick_count: 0;
   /** Unauthorized unresolved published or scheduled ranks. Contains no game, provider identity, price, or identifying clock. Pro may upgrade to Max to open these ranks. */
-  locked_picks: {
-    pick_rank: number;
-    required_tier: "max";
-  }[];
+  locked_picks: PickOfTheDayLockedPick[];
   /** Actionable status, including Upgrade to Max when only locked ranks are published. */
   message: string;
   /** Rank-ordered entitled selections that have not released. Every row retains release_at and kickoff; unauthorized scheduled ranks appear only in identity-free locked_picks. */
@@ -4556,6 +4528,13 @@ export type PickOfTheDayOutcomeStats = {
   })[];
 };
 
+export type PickOfTheDayPriceBasisReturn = {
+  roi_display: string | null;
+  roi_pct: number | null;
+  units: number | null;
+  units_display: string | null;
+};
+
 /** `pick_of_the_day_published` webhook data, also the `pick_of_the_day_published` frame on GET /api/v1/stream: a Pick of the Day selection published and sealed before kickoff. Delivered only when the subscriber's plan covers required_tier (Pro and Max receive free and pro selections; Max alone receives max selections). */
 export type PickOfTheDayPublishedData = {
   backed_outcome_index: number;
@@ -4573,6 +4552,38 @@ export type PickOfTheDayPublishedData = {
   published_at: string;
   release_price: number | null;
   required_tier: "free" | "pro" | "max";
+};
+
+export type PickOfTheDaySeasonInfo = {
+  ends_on: string;
+  season: number;
+  season_label: string;
+  season_year: number;
+  starts_on: string;
+};
+
+export type PickOfTheDaySeasonRecord = {
+  decided: number;
+  drop_rates: PickOfTheDayTierDropRates;
+  ends_on: string;
+  losses: number;
+  net_profit_display: string;
+  net_profit_usd: number;
+  pending: number;
+  picks: number;
+  roi_display: string;
+  roi_pct: number;
+  season: number;
+  season_label: string;
+  season_year: number;
+  staked_usd: number;
+  starts_on: string;
+  unit_score?: number;
+  unit_score_display?: string;
+  void: number;
+  win_rate_display: string;
+  win_rate_pct: number;
+  wins: number;
 };
 
 /** `pick_of_the_day_settled` webhook data, also the `pick_of_the_day_settled` frame on GET /api/v1/stream: a published Pick of the Day selection transitioned from pending to win, loss or void. Delivered to active Pro and Max subscribers across all slots. */
@@ -4597,6 +4608,33 @@ export type PickOfTheDaySettledData = {
   unit_score: number | null;
 };
 
+/** The side the market's Yes outcome names; when event_matchup is true, the parent game's first side in display order. */
+export type PickOfTheDaySportsIdentityTeam = {
+  /** Full display name of the team or player. */
+  full_name?: string;
+  /** Tennis player photo as a path relative to https://0xinsider.com, for example /api/tennis/headshots/...; prefix that origin to fetch it. Absent when no photo is on file. */
+  headshot?: string;
+  /** Revision of the headshot image; it changes when the photo changes. Present only with headshot. */
+  headshot_revision?: number;
+  /** Display name of the team or player. */
+  label?: string;
+  /** Team crest: an absolute https URL, or a path relative to https://0xinsider.com for a crest 0xinsider serves. Absent when no specific crest is on file. */
+  logo?: string;
+  /** True when the logo artwork disappears on a dark background. Sent only when true. */
+  logo_mark_dark?: boolean;
+  /** True when the logo artwork disappears on a light background. Sent only when true. */
+  logo_mark_light?: boolean;
+  /** True when logo_mark_dark and logo_mark_light were measured from this logo. Sent only when true; when absent, their absence makes no claim about the artwork. */
+  logo_mark_measured?: boolean;
+  ranking?: TennisRanking;
+  /** Win-loss record as the provider reports it. */
+  record?: string;
+  /** Short display name, such as an abbreviation. */
+  short_label?: string;
+  /** Tennis tour of the player: atp, wta or itf. Sent for a tennis player whether or not a headshot is on file. */
+  tour?: string;
+};
+
 export type PickOfTheDayStats = {
   categories: PickOfTheDayStatsBucket[];
   days: PickOfTheDayStatsDay[];
@@ -4613,6 +4651,10 @@ export type PickOfTheDayStats = {
   total_sides: PickOfTheDayStatsBucket[];
   voids: PickOfTheDayStatsVoid[];
   ask_comparison: PickOfTheDayAskComparison;
+  current_season: PickOfTheDaySeasonInfo;
+  drop_rates: PickOfTheDayTierDropRates;
+  season?: PickOfTheDaySeasonInfo;
+  seasons: PickOfTheDaySeasonRecord[];
 };
 
 export type PickOfTheDayStatsBucket = {
@@ -4661,16 +4703,27 @@ export type PickOfTheDayStatsDay = {
   wins: number;
 };
 
+export type PickOfTheDayStatsDayRecord = {
+  date: string;
+  date_display: string;
+  losses: number;
+  net_profit_display: string;
+  net_profit_usd: number;
+  picks: number;
+  wins: number;
+};
+
+export type PickOfTheDayStatsDayStreak = {
+  days: number;
+  end_date: string;
+  net_profit_display: string;
+  net_profit_usd: number;
+  range_display: string;
+  start_date: string;
+};
+
 export type PickOfTheDayStatsRecords = {
-  best_day?: {
-    date: string;
-    date_display: string;
-    losses: number;
-    net_profit_display: string;
-    net_profit_usd: number;
-    picks: number;
-    wins: number;
-  };
+  best_day?: PickOfTheDayStatsDayRecord;
   biggest_win?: {
     category: string;
     date: string;
@@ -4679,36 +4732,12 @@ export type PickOfTheDayStatsRecords = {
     net_profit_display: string;
     net_profit_usd: number;
   };
-  longest_losing_day_streak?: {
-    days: number;
-    end_date: string;
-    net_profit_display: string;
-    net_profit_usd: number;
-    range_display: string;
-    start_date: string;
-  };
-  longest_winning_day_streak?: {
-    days: number;
-    end_date: string;
-    net_profit_display: string;
-    net_profit_usd: number;
-    range_display: string;
-    start_date: string;
-  };
+  longest_losing_day_streak?: PickOfTheDayStatsDayStreak;
+  longest_winning_day_streak?: PickOfTheDayStatsDayStreak;
   sweeps: {
     clean_sweeps: number;
-    latest_clean_sweep?: {
-      date: string;
-      date_display: string;
-      losses: number;
-      wins: number;
-    };
-    latest_wipeout?: {
-      date: string;
-      date_display: string;
-      losses: number;
-      wins: number;
-    };
+    latest_clean_sweep?: PickOfTheDayStatsSweepEntry;
+    latest_wipeout?: PickOfTheDayStatsSweepEntry;
     min_decided: number;
     wipeouts: number;
   };
@@ -4720,15 +4749,7 @@ export type PickOfTheDayStatsRecords = {
     winning_pct: number;
     winning_pct_display: string;
   };
-  worst_day?: {
-    date: string;
-    date_display: string;
-    losses: number;
-    net_profit_display: string;
-    net_profit_usd: number;
-    picks: number;
-    wins: number;
-  };
+  worst_day?: PickOfTheDayStatsDayRecord;
 };
 
 /** The stats with `view=summary` or `sections`: only the named sections, listed in `sections`. `view=summary` names every section except `series`, `days`, `categories`, `months` and `voids`. */
@@ -4793,6 +4814,10 @@ export type PickOfTheDayStatsSections = {
   view: string;
   voids?: PickOfTheDayStatsVoid[];
   ask_comparison?: PickOfTheDayAskComparison;
+  current_season: PickOfTheDaySeasonInfo;
+  drop_rates?: PickOfTheDayTierDropRates;
+  season?: PickOfTheDaySeasonInfo;
+  seasons?: PickOfTheDaySeasonRecord[];
 };
 
 export type PickOfTheDayStatsStreaks = {
@@ -4804,6 +4829,13 @@ export type PickOfTheDayStatsStreaks = {
   longest_win: number;
 };
 
+export type PickOfTheDayStatsSweepEntry = {
+  date: string;
+  date_display: string;
+  losses: number;
+  wins: number;
+};
+
 export type PickOfTheDayStatsVoid = {
   backed_price?: number;
   backed_side?: string;
@@ -4812,6 +4844,17 @@ export type PickOfTheDayStatsVoid = {
   pick_date: string;
   pick_id: string;
   pick_rank: number;
+};
+
+export type PickOfTheDayTierDropRates = {
+  as_of: string;
+  epic: number | null;
+  epic_count: number;
+  legendary: number | null;
+  legendary_count: number;
+  mythic: number | null;
+  mythic_count: number;
+  total_picks: number;
 };
 
 /** A settled uncommitted pick's market, side and price. The same eight fields as PickOfTheDayCommitmentPayload, in the same key order, so a settled pick's side and price sit under payload whatever the entry's state. It is NOT a commitment: no hash was taken over it before the game, and it proves nothing about when the pick was made. */
@@ -8193,16 +8236,20 @@ export interface OperationQuery {
     from?: string;
     /** Inclusive end product day (America/New_York) in YYYY-MM-DD form, filtering picks where pick_date <= to. Malformed dates return 400 bad_request with error.param=to. */
     to?: string;
+    /** Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes picks, days, hit_rate, and drop_rates while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season. */
+    season?: string;
   };
   getPickOfTheDayLedger: Record<string, never>;
   getPickOfTheDayLedgerEntry: Record<string, never>;
   getPickOfTheDayStats: {
     /** full (default) is every section. summary returns view, sections and every section except the five that grow with the record: series, days, categories, months and voids. In summary and sections bodies hit_rate carries no series; series is its own top-level section. Ignored when sections is sent. Any other value returns 400 bad_request with error.param=view. */
     view?: "full" | "summary";
-    /** Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, months, price_bands, market_types, total_sides, streaks, records, voids. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored. */
-    sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids")[];
+    /** Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored. */
+    sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
     /** Backward-compatible bracket alias for sections, for clients that emit array keys. Repeatable and comma-separated, with the same names. */
-    "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids")[];
+    "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
+    /** Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes every section to that season while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season. */
+    season?: string;
   };
   getPickOfTheDayWalletMarkets: {
     /** edge: the markets behind the row's edge (won X% of N markets, settled markets of every size where the side and price are known). record: the markets behind its any-size record (X of N markets in profit). Any other value, or none, returns 400 bad_request with error.param=sample. */
@@ -8926,10 +8973,10 @@ export const OPERATION_QUERY_PARAMETERS = {
   getMarketWalletsInOut: ["window"],
   getMonthlyReportSnapshot: ["month"],
   getPickOfTheDay: ["date", "view", "pick_id"],
-  getPickOfTheDayArchive: ["view", "limit", "cursor", "outcome", "category", "from", "to"],
+  getPickOfTheDayArchive: ["view", "limit", "cursor", "outcome", "category", "from", "to", "season"],
   getPickOfTheDayLedger: [],
   getPickOfTheDayLedgerEntry: [],
-  getPickOfTheDayStats: ["view", "sections"],
+  getPickOfTheDayStats: ["view", "sections", "season"],
   getPickOfTheDayWalletMarkets: ["sample", "within", "limit", "cursor"],
   getPlatforms: [],
   getPositionTimeline: ["condition_id", "limit", "cursor"],
