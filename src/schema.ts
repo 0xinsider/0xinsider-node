@@ -1769,16 +1769,7 @@ export type FeeQuote = {
       /** None under tier 1, else Tier 1 ... Tier 4; null for a tier number the table does not hold. */
       name: string | null;
       /** The next maker tier up and what reaching it takes; null above Tier 4, or when unavailable. */
-      next: {
-        /** The taker fees that weighted volume takes at this market's rate (each fee dollar is 1 / rate of weighted volume on the documented curve); null on a fee-free market or another curve. */
-        fees_needed_at_this_rate: number | null;
-        /** The next tier's name. */
-        name: string;
-        /** 30-day weighted volume the tier needs, USD. */
-        wv_30d_needed: number;
-        /** wv_30d_needed less the wallet's wv_30d, never below 0. */
-        wv_remaining: number;
-      } | null;
+      next: FeeQuoteNextTier | null;
       /** When the tier was read from Polymarket. */
       observed_at: string | null;
       /** The wallet's own share of wv_30d. */
@@ -1802,16 +1793,7 @@ export type FeeQuote = {
       /** Polymarket's tier_name, verbatim: Tier 0, Gold ... Onyx. */
       name: string | null;
       /** The next tier up and what reaching it takes; null above Onyx, for an unrecognized name, or when unavailable. */
-      next: {
-        /** The taker fees that weighted volume takes at this market's rate (each fee dollar is 1 / rate of weighted volume on the documented curve); null on a fee-free market or another curve. */
-        fees_needed_at_this_rate: number | null;
-        /** The next tier's name. */
-        name: string;
-        /** 30-day weighted volume the tier needs, USD. */
-        wv_30d_needed: number;
-        /** wv_30d_needed less the wallet's wv_30d, never below 0. */
-        wv_remaining: number;
-      } | null;
+      next: FeeQuoteNextTier | null;
       /** When the tier was read from Polymarket. */
       observed_at: string | null;
       /** The share of the taker fee returned: the tier's row, 0 for tier 0 or a retired name, null for an unrecognized one. */
@@ -1830,6 +1812,18 @@ export type FeeQuote = {
   } | null;
   /** The weighted volume the fill adds toward the role's tier, USD; 0 on a fee-free market, null for a taker sell. */
   weighted_volume: number | null;
+};
+
+/** The next tier up and what reaching it takes. */
+export type FeeQuoteNextTier = {
+  /** The taker fees that weighted volume takes at this market's rate (each fee dollar is 1 / rate of weighted volume on the documented curve); null on a fee-free market or another curve. */
+  fees_needed_at_this_rate: number | null;
+  /** The next tier's name. */
+  name: string;
+  /** 30-day weighted volume the tier needs, USD. */
+  wv_30d_needed: number;
+  /** wv_30d_needed less the wallet's wv_30d, never below 0. */
+  wv_remaining: number;
 };
 
 export type FreshnessFailure = {
@@ -1961,6 +1955,21 @@ export type GameHoldersItem = {
   stale: boolean;
   as_of?: HoldersAsOf;
   data_quality?: DataQuality;
+};
+
+/** One main line of a game, as the 0xinsider sports board's build chose it: the market the board prints in that column (#37701). The side a spread line belongs to is in title and line_outcome_index; the outcomes and their token ids are on the market's row in data, and id reads the market anywhere else. */
+export type GameMainLine = {
+  condition_id: string;
+  /** The mkt_-prefixed market id, as on its row in data. */
+  id: string;
+  /** The provider's line, verbatim, as the build read it (-7.5, 222.5). */
+  line: number;
+  /** The outcome index line belongs to, from the market's row; absent when the provider does not orient it or this read holds no row for the market. */
+  line_outcome_index?: number;
+  /** The row's status now: closed means the line closed after it was chosen, and the next board build chooses again. Absent when this read holds no row for the market. */
+  status?: string;
+  /** The market's title from its row (Spread: Lakers (-7.5)); absent when this read holds no row for the market. */
+  title?: string;
 };
 
 /** One map of an esports series. */
@@ -3491,6 +3500,22 @@ export type MarketTrade = {
   log_index: number;
 };
 
+/** One wallet's net in the window. */
+export type MarketWalletNet = {
+  /** Lowercase proxy wallet. */
+  address: string;
+  /** The name the site shows: the 0xinsider username, else the shortened address. */
+  display_name: string;
+  /** Today's grade; null for an ungraded or untracked wallet. */
+  grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
+  /** Buys minus sells in the window, both outcomes, in USD: the matched notional, fees excluded. */
+  net_usd: number;
+  /** Fills in the window. */
+  trades: number;
+  /** The wallet's newest trade on any market, at or before window_end; null when unknown. */
+  last_traded_at: string | null;
+};
+
 /** One market's net buyers and net sellers over a 24h or 7d window, as the market page's wallets in/out panel shows a Pro viewer. */
 export type MarketWalletsInOut = {
   /** The market's raw provider condition id. */
@@ -3511,35 +3536,9 @@ export type MarketWalletsInOut = {
     net_usd: number;
   };
   /** Wallets whose net is positive, largest first, at most 25. */
-  net_buyers: ({
-    /** Lowercase proxy wallet. */
-    address: string;
-    /** The name the site shows: the 0xinsider username, else the shortened address. */
-    display_name: string;
-    /** Today's grade; null for an ungraded or untracked wallet. */
-    grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
-    /** Buys minus sells in the window, both outcomes, in USD: the matched notional, fees excluded. */
-    net_usd: number;
-    /** Fills in the window. */
-    trades: number;
-    /** The wallet's newest trade on any market, at or before window_end; null when unknown. */
-    last_traded_at: string | null;
-  })[];
+  net_buyers: MarketWalletNet[];
   /** Wallets whose net is negative, most negative first, at most 25. */
-  net_sellers: ({
-    /** Lowercase proxy wallet. */
-    address: string;
-    /** The name the site shows: the 0xinsider username, else the shortened address. */
-    display_name: string;
-    /** Today's grade; null for an ungraded or untracked wallet. */
-    grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
-    /** Buys minus sells in the window, both outcomes, in USD: the matched notional, fees excluded. */
-    net_usd: number;
-    /** Fills in the window. */
-    trades: number;
-    /** The wallet's newest trade on any market, at or before window_end; null when unknown. */
-    last_traded_at: string | null;
-  })[];
+  net_sellers: MarketWalletNet[];
 };
 
 export type McpJsonRpcError = {
@@ -9984,6 +9983,17 @@ export interface OperationResponse {
     meta: ResponseMeta;
     next_cursor?: string;
     object: string;
+    /** The game's main full-game spread and main total: the one line of each ladder the 0xinsider sports board prints, as its build chose them. The rule: Polymarket's spreadsMainLine or totalsMainLine when it names a quoted line, else the quoted line priced nearest even (outcome 0 nearest 0.5; ties to the more traded line). The game's, like families: no filter or cursor changes it. No price: read the market's row with expand=quotes, or its snapshot. */
+    main_lines: {
+      /** When the board build that chose them finished; null when status is unavailable. At most about an hour old while the game is on a board. */
+      chosen_at: string | null;
+      /** The main full-game spread (sports_market_type spreads): id, condition_id and line as the build read them, then title, line_outcome_index and status from the market's row. null when Polymarket listed no quoted spread for the game at chosen_at, or when status is unavailable. */
+      spread: GameMainLine | null;
+      /** available: a board build chose them at chosen_at, and a null line means Polymarket listed no quoted line of that family then. unavailable: no board build in the last two hours held this game (settled, not yet on a board, or outside every board), or the stored choice could not be read; spread and total are null and say nothing about the game's lines. */
+      status: "available" | "unavailable";
+      /** The main full-game total (sports_market_type totals), by the same rule with totalsMainLine; the same fields as spread. null when Polymarket listed no quoted total for the game at chosen_at, or when status is unavailable. */
+      total: GameMainLine | null;
+    };
   };
   listGames: {
     object: "list";
