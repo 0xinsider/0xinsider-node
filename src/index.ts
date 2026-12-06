@@ -294,6 +294,8 @@ export type {
   MarketPriceMovedEvent,
   MarketSettledData,
   MarketSettledEvent,
+  PickOfTheDayBackingExitedData,
+  PickOfTheDayBackingExitedEvent,
   PickOfTheDayPublishedData,
   PickOfTheDayPublishedEvent,
   PickOfTheDaySettledData,

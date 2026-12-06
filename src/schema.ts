@@ -3921,6 +3921,7 @@ export type PickOfTheDay = {
   win_profit_units_display?: string;
   win_profit_usd?: number;
   win_profit_usd_display?: string;
+  backing_status?: "active" | "exited_pregame";
 };
 
 export type PickOfTheDayArchive = {
@@ -4148,6 +4149,36 @@ export type PickOfTheDayAskComparison = {
   valued_decided: number;
   through_date: string | null;
   through_date_display: string | null;
+};
+
+/** `pick_of_the_day_backing_exited` webhook data, also the `pick_of_the_day_backing_exited` frame on GET /api/v1/stream: a pending Pick of the Day selection's smart-money backing exited before kickoff and automated entry closed. Delivered only to active subscribers whose plan covers `required_tier`. */
+export type PickOfTheDayBackingExitedData = {
+  backed_outcome_index: number;
+  backed_side: string;
+  backing_status: "active" | "exited_pregame";
+  category: string;
+  condition_id: string;
+  display_category: string;
+  exited_at: string;
+  holders_exited: number;
+  holders_remaining: number;
+  kickoff: string | null;
+  market_slug: string | null;
+  matchup: string;
+  permalink: string;
+  pick_date: string;
+  pick_id: number;
+  pick_rank: number;
+  published_at: string;
+  rarity: "epic" | "legendary" | "mythic";
+  release_price: number | null;
+  required_tier: "free" | "pro" | "max";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
 };
 
 /** Select using the entry commitment_version, never implicit payload shape. All historic v1 hashes remain unchanged. */
@@ -7006,7 +7037,7 @@ export type WebhookEventDescriptor = {
   status: "active" | "dormant";
 };
 
-export type WebhookEventType = "large_trade_inserted_v2" | "large_trades_inserted" | "whale_trades_inserted" | "live_sports_updated" | "trader_synced" | "whale_trader_synced" | "large_positions_updated" | "wallet_grade_changed" | "suspicious_trade_flagged" | "insider_radar_flag_raised" | "sharp_money_flow_detected" | "smart_money_flow_detected" | "export_job_ready" | "export_job_failed" | "export_job_expired" | "export_job_cancelled" | "market_price_moved" | "market_settled" | "pick_of_the_day_published" | "pick_of_the_day_settled" | "pick_of_the_day_withdrawn";
+export type WebhookEventType = "large_trade_inserted_v2" | "large_trades_inserted" | "whale_trades_inserted" | "live_sports_updated" | "trader_synced" | "whale_trader_synced" | "large_positions_updated" | "wallet_grade_changed" | "suspicious_trade_flagged" | "insider_radar_flag_raised" | "sharp_money_flow_detected" | "smart_money_flow_detected" | "export_job_ready" | "export_job_failed" | "export_job_expired" | "export_job_cancelled" | "market_price_moved" | "market_settled" | "pick_of_the_day_published" | "pick_of_the_day_settled" | "pick_of_the_day_withdrawn" | "pick_of_the_day_backing_exited";
 
 export type WebhookRetryPolicy = {
   max_attempts: 8;
@@ -7229,6 +7260,7 @@ export interface WebhookEventData {
   live_sports_updated: LiveSportsUpdatedData;
   market_price_moved: MarketPriceMovedData;
   market_settled: MarketSettledData;
+  pick_of_the_day_backing_exited: PickOfTheDayBackingExitedData;
   pick_of_the_day_published: PickOfTheDayPublishedData;
   pick_of_the_day_settled: PickOfTheDaySettledData;
   pick_of_the_day_withdrawn: PickOfTheDayWithdrawnData;
@@ -7482,6 +7514,7 @@ export interface OperationData {
         holders_hedged: number;
         holders_reduced: number;
         holders_switched: number;
+        backing_status: "active" | "exited_pregame";
       };
       current_price?: number;
       entry_authorization?: PotdEntryAuthorization;
@@ -7497,6 +7530,7 @@ export interface OperationData {
       win_profit_units_display?: string;
       win_profit_usd?: number;
       win_profit_usd_display?: string;
+      backing_status?: "active" | "exited_pregame";
     })[];
     proof_pending_picks?: ({
       is_free_selection: boolean;
@@ -8269,7 +8303,7 @@ export interface OperationQuery {
   getPickOfTheDay: {
     /** A product day (America/New_York) in YYYY-MM-DD format, on or before today. Omit it, or send today, for the current read. A past day with no published pick returns 404 not_found with error.param=date; a date after today, or a value that is not a date, returns 400 bad_request with error.param=date. */
     date?: string;
-    /** full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, entry grant and pre-game holder-change counts (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, protocol_version, pick_outcome_label, sports_market_type, outcome, backed_price, current_price, stake_usd, return_usd, unit_score, top_grade, holder_count, share_grades, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended, entry_authorization, after_release_summary), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view. */
+    /** full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context, backing_status and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, backing_status, entry grant and pre-game holder-change counts (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, protocol_version, pick_outcome_label, sports_market_type, outcome, backed_price, current_price, stake_usd, return_usd, unit_score, top_grade, holder_count, share_grades, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended, backing_status, entry_authorization, after_release_summary), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view. */
     view?: "full" | "summary";
     /** One entitled published pick, by its stable decimal-string pick_id. Without date it reads the pick on its own product day, whatever day published it, under the same tier rule as date with pick_id. The body carries that pick once, as picks[0], beside state, pick_date and pick_count=1. It leaves out the top-level copy of the first pick that a set read without pick_id repeats, and scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. With date, the pick must be one of that day's. A pick_id that is not among the day's entitled published picks (its own day without date, or the date sent) returns 404 not_found with error.param=pick_id, as does one that no served pick has (unknown, skipped or withdrawn); one whose holder proof is not readable yet returns 503 read_model_warming with Retry-After; a value that is not a positive canonical decimal returns 400 bad_request with error.param=pick_id. */
     pick_id?: string;
