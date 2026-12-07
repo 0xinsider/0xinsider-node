@@ -274,7 +274,7 @@ export type Clv = {
   /** measured: clv carries the figures. in_play: placed_at is at or after kickoff, so the pre-game close does not grade it. pending: no close is stored yet. unavailable: no close will grade it; see unavailable_reason. */
   status: "measured" | "in_play" | "pending" | "unavailable";
   /** Set exactly when status is unavailable: the close's own unavailable_reason (GET /api/v1/market/{condition_id}/close), or anchor_stale when kickoff moved more than six hours after the close was captured. */
-  unavailable_reason: "no_observation_in_lookback" | "provider_empty_window" | "provider_invalid_contract" | "capture_window_closed" | "no_game_start_time" | "not_one_sided_resolution" | "not_captured" | "close_token_mismatch" | "anchor_stale" | "outcome_unknown" | null;
+  unavailable_reason: ClvUnavailableReason | null;
   outcome: ClvOutcome;
   /** Both outcomes of the market, the first (YES) then the second (NO). */
   outcomes: ClvOutcome[];
@@ -298,7 +298,7 @@ export type Clv = {
     /** The close endpoint's status for the market. */
     status: "measured" | "pending" | "unavailable";
     /** Set exactly when close.status is unavailable. */
-    unavailable_reason: "no_observation_in_lookback" | "provider_empty_window" | "provider_invalid_contract" | "capture_window_closed" | "no_game_start_time" | "not_one_sided_resolution" | "not_captured" | "close_token_mismatch" | "anchor_stale" | "outcome_unknown" | null;
+    unavailable_reason: ClvUnavailableReason | null;
     /** The outcome's closing price, 0 to 1, whenever a close is stored: the stored YES price, or 1 minus it for the NO leg. null otherwise, never 0. */
     price: number | null;
     /** The market's kickoff as stored now. */
@@ -334,6 +334,8 @@ export type ClvOutcome = {
   /** The outcome's label. */
   label: string | null;
 };
+
+export type ClvUnavailableReason = "no_observation_in_lookback" | "provider_empty_window" | "provider_invalid_contract" | "capture_window_closed" | "no_game_start_time" | "not_one_sided_resolution" | "not_captured" | "close_token_mismatch" | "anchor_stale" | "outcome_unknown";
 
 export type Combo = {
   /** Combo identifier: 0x followed by 62 lowercase hex characters. This differs from a binary market condition ID. */
@@ -781,7 +783,7 @@ export type EdgeHunterObservation = {
   /** Provider-backed Polymarket CLOB token id for the piled outcome. Rows without a verified token terminate before emission. */
   token_id: string;
   /** Canonical sport bucket. */
-  category: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
+  category: EdgeHunterSport;
   /** Raw provider category as stored. */
   raw_category: string | null;
   /** Provider-backed market title. */
@@ -890,7 +892,7 @@ export type EdgeHunterObservationDeparture = {
   condition_id: string;
   event_slug: string | null;
   /** Canonical sport bucket the departed card carried. */
-  category: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
+  category: EdgeHunterSport;
   /** The departed card's admitted_by: the response's admission on an admission response. */
   admitted_by: "most_held" | "soonest_kickoff" | "most_held_48h" | "most_held_48h_by_type" | "most_held_48h_min_25_usd";
   /** Kickoff the departed card carried, in UTC. The entry leaves the list once it passes. */
@@ -1218,9 +1220,11 @@ export type EdgeHunterSignalsResponseMeta = {
   category_skill_enriched_base_payload_hash?: string;
 };
 
+export type EdgeHunterSport = "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
+
 /** Independent sports-board supply plus stored-universe terminal accounting for one canonical sport. */
 export type EdgeHunterSportFunnelReport = {
-  sport: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
+  sport: EdgeHunterSport;
   /** Unique condition ids independently visible on the provider-first sports board. */
   board_input: number;
   /** Whether the always-applicable live-board source completed as available. False can mean a completed source failure (board_source_unavailable) or live-board work missing an internal configured-scope deadline or the outer fair-wave deadline (board_deadline_unavailable); inspect terminals to distinguish them. */
@@ -5566,41 +5570,29 @@ export type SmartMoneyFlowMarket = {
     protocol_version: "v1" | "v2";
   };
   /** Sharp-money flow aggregate for the market (canonical; smart_money is a deprecated byte-identical alias). */
-  sharp_money: {
-    net_flow_usd: number;
-    direction: "YES" | "NO";
-    /** The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets). */
-    token_id: string | null;
-    /** Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
-    large_trade_count: number;
-    /**
-     * Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.
-     * @deprecated
-     */
-    whale_trade_count: number;
-    buy_volume_usd: number;
-    sell_volume_usd: number;
-  };
+  sharp_money: SmartMoneyFlowSharpMoney;
   /**
    * Deprecated alias of sharp_money; byte-identical. Sunset 2027-02-01 (#29352): removed from V1 on that date; read sharp_money.
    * @deprecated
    */
-  smart_money: {
-    net_flow_usd: number;
-    direction: "YES" | "NO";
-    /** The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets). */
-    token_id: string | null;
-    /** Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
-    large_trade_count: number;
-    /**
-     * Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.
-     * @deprecated
-     */
-    whale_trade_count: number;
-    buy_volume_usd: number;
-    sell_volume_usd: number;
-  };
+  smart_money: SmartMoneyFlowSharpMoney;
   timeframe: string;
+};
+
+export type SmartMoneyFlowSharpMoney = {
+  net_flow_usd: number;
+  direction: "YES" | "NO";
+  /** The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets). */
+  token_id: string | null;
+  /** Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
+  large_trade_count: number;
+  /**
+   * Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.
+   * @deprecated
+   */
+  whale_trade_count: number;
+  buy_volume_usd: number;
+  sell_volume_usd: number;
 };
 
 export type SnapshotCompleteness = {
@@ -5744,6 +5736,12 @@ export type SuspiciousTrade = {
     id: string;
     address: string;
     username: string | null;
+    /** The wallet's first trade 0xinsider recorded, the same trader.first_trade_at a large trade carries. Equal to traded_at when the flagged fill was the wallet's first trade. Null until the wallet has one. */
+    first_trade_at: string | null;
+    /** Distinct other markets the wallet had traded before this fill, counted when the trade was scored. It does not change when the wallet trades again. Null unless prior_markets_status is counted. */
+    prior_markets: number | null;
+    /** Why prior_markets holds a count or is null. counted: the exact count. not_counted: the wallet had traded more markets before the fill than the flag records a count for. unknown: the wallet's earlier trading was not loaded when the fill was scored. not_recorded: the flag was scored before the count was recorded. */
+    prior_markets_status: "counted" | "not_counted" | "unknown" | "not_recorded";
   };
   market: {
     id: string;

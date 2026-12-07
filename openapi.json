@@ -28866,7 +28866,10 @@
                         "trader": {
                           "id": "trd_0xabc1230000000000000000000000000000000abc",
                           "address": "0xabc1230000000000000000000000000000000abc",
-                          "username": null
+                          "username": null,
+                          "first_trade_at": "2026-09-21T18:04:11Z",
+                          "prior_markets": 1,
+                          "prior_markets_status": "counted"
                         },
                         "market": {
                           "id": "mkt_0xdef4560000000000000000000000000000000def2e8ec47636c7803c1033cfab",
@@ -33146,7 +33149,10 @@
                         "trader": {
                           "id": "trd_0xabc1230000000000000000000000000000000abc",
                           "address": "0xabc1230000000000000000000000000000000abc",
-                          "username": null
+                          "username": null,
+                          "first_trade_at": "2026-09-21T18:04:11Z",
+                          "prior_markets": 1,
+                          "prior_markets_status": "counted"
                         },
                         "market": {
                           "id": "mkt_0xdef4560000000000000000000000000000000def2e8ec47636c7803c1033cfab",
@@ -53510,6 +53516,21 @@
         ],
         "description": "A market's stored closing line (#32517): Polymarket's price-history value for the last minute bucket ending at or before kickoff, read once after settlement and never recomputed."
       },
+      "ClvUnavailableReason": {
+        "type": "string",
+        "enum": [
+          "no_observation_in_lookback",
+          "provider_empty_window",
+          "provider_invalid_contract",
+          "capture_window_closed",
+          "no_game_start_time",
+          "not_one_sided_resolution",
+          "not_captured",
+          "close_token_mismatch",
+          "anchor_stale",
+          "outcome_unknown"
+        ]
+      },
       "Clv": {
         "type": "object",
         "required": [
@@ -53542,19 +53563,7 @@
           "unavailable_reason": {
             "anyOf": [
               {
-                "type": "string",
-                "enum": [
-                  "no_observation_in_lookback",
-                  "provider_empty_window",
-                  "provider_invalid_contract",
-                  "capture_window_closed",
-                  "no_game_start_time",
-                  "not_one_sided_resolution",
-                  "not_captured",
-                  "close_token_mismatch",
-                  "anchor_stale",
-                  "outcome_unknown"
-                ]
+                "$ref": "#/components/schemas/ClvUnavailableReason"
               },
               {
                 "type": "null"
@@ -53656,19 +53665,7 @@
               "unavailable_reason": {
                 "anyOf": [
                   {
-                    "type": "string",
-                    "enum": [
-                      "no_observation_in_lookback",
-                      "provider_empty_window",
-                      "provider_invalid_contract",
-                      "capture_window_closed",
-                      "no_game_start_time",
-                      "not_one_sided_resolution",
-                      "not_captured",
-                      "close_token_mismatch",
-                      "anchor_stale",
-                      "outcome_unknown"
-                    ]
+                    "$ref": "#/components/schemas/ClvUnavailableReason"
                   },
                   {
                     "type": "null"
@@ -66478,102 +66475,62 @@
             }
           },
           "sharp_money": {
-            "type": "object",
-            "description": "Sharp-money flow aggregate for the market (canonical; smart_money is a deprecated byte-identical alias).",
-            "required": [
-              "net_flow_usd",
-              "direction",
-              "token_id",
-              "large_trade_count",
-              "whale_trade_count",
-              "buy_volume_usd",
-              "sell_volume_usd"
-            ],
-            "properties": {
-              "net_flow_usd": {
-                "type": "number"
-              },
-              "direction": {
-                "type": "string",
-                "enum": [
-                  "YES",
-                  "NO"
-                ]
-              },
-              "token_id": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets)."
-              },
-              "large_trade_count": {
-                "description": "Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352).",
-                "type": "integer"
-              },
-              "whale_trade_count": {
-                "deprecated": true,
-                "description": "Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.",
-                "type": "integer"
-              },
-              "buy_volume_usd": {
-                "type": "number"
-              },
-              "sell_volume_usd": {
-                "type": "number"
-              }
-            }
+            "$ref": "#/components/schemas/SmartMoneyFlowSharpMoney",
+            "description": "Sharp-money flow aggregate for the market (canonical; smart_money is a deprecated byte-identical alias)."
           },
           "smart_money": {
-            "type": "object",
+            "$ref": "#/components/schemas/SmartMoneyFlowSharpMoney",
             "deprecated": true,
-            "description": "Deprecated alias of sharp_money; byte-identical. Sunset 2027-02-01 (#29352): removed from V1 on that date; read sharp_money.",
-            "required": [
-              "net_flow_usd",
-              "direction",
-              "token_id",
-              "large_trade_count",
-              "whale_trade_count",
-              "buy_volume_usd",
-              "sell_volume_usd"
-            ],
-            "properties": {
-              "net_flow_usd": {
-                "type": "number"
-              },
-              "direction": {
-                "type": "string",
-                "enum": [
-                  "YES",
-                  "NO"
-                ]
-              },
-              "token_id": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets)."
-              },
-              "large_trade_count": {
-                "description": "Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352).",
-                "type": "integer"
-              },
-              "whale_trade_count": {
-                "deprecated": true,
-                "description": "Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.",
-                "type": "integer"
-              },
-              "buy_volume_usd": {
-                "type": "number"
-              },
-              "sell_volume_usd": {
-                "type": "number"
-              }
-            }
+            "description": "Deprecated alias of sharp_money; byte-identical. Sunset 2027-02-01 (#29352): removed from V1 on that date; read sharp_money."
           },
           "timeframe": {
             "type": "string"
+          }
+        }
+      },
+      "SmartMoneyFlowSharpMoney": {
+        "type": "object",
+        "required": [
+          "net_flow_usd",
+          "direction",
+          "token_id",
+          "large_trade_count",
+          "whale_trade_count",
+          "buy_volume_usd",
+          "sell_volume_usd"
+        ],
+        "properties": {
+          "net_flow_usd": {
+            "type": "number"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ]
+          },
+          "token_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets)."
+          },
+          "large_trade_count": {
+            "description": "Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352).",
+            "type": "integer"
+          },
+          "whale_trade_count": {
+            "deprecated": true,
+            "description": "Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.",
+            "type": "integer"
+          },
+          "buy_volume_usd": {
+            "type": "number"
+          },
+          "sell_volume_usd": {
+            "type": "number"
           }
         }
       },
@@ -67192,7 +67149,10 @@
             "required": [
               "id",
               "address",
-              "username"
+              "username",
+              "first_trade_at",
+              "prior_markets",
+              "prior_markets_status"
             ],
             "properties": {
               "id": {
@@ -67206,6 +67166,33 @@
                   "string",
                   "null"
                 ]
+              },
+              "first_trade_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The wallet's first trade 0xinsider recorded, the same trader.first_trade_at a large trade carries. Equal to traded_at when the flagged fill was the wallet's first trade. Null until the wallet has one.",
+                "example": "2026-11-22T23:55:26Z"
+              },
+              "prior_markets": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Distinct other markets the wallet had traded before this fill, counted when the trade was scored. It does not change when the wallet trades again. Null unless prior_markets_status is counted.",
+                "example": 1
+              },
+              "prior_markets_status": {
+                "type": "string",
+                "enum": [
+                  "counted",
+                  "not_counted",
+                  "unknown",
+                  "not_recorded"
+                ],
+                "description": "Why prior_markets holds a count or is null. counted: the exact count. not_counted: the wallet had traded more markets before the fill than the flag records a count for. unknown: the wallet's earlier trading was not loaded when the fill was scored. not_recorded: the flag was scored before the count was recorded."
               }
             }
           },
@@ -74897,23 +74884,7 @@
             "description": "Provider-backed Polymarket CLOB token id for the piled outcome. Rows without a verified token terminate before emission."
           },
           "category": {
-            "type": "string",
-            "enum": [
-              "Basketball",
-              "Football",
-              "Baseball",
-              "Hockey",
-              "MMA",
-              "Boxing",
-              "Soccer",
-              "Cricket",
-              "Golf",
-              "Tennis",
-              "Esports",
-              "Racing",
-              "Table Tennis",
-              "Pickleball"
-            ],
+            "$ref": "#/components/schemas/EdgeHunterSport",
             "description": "Canonical sport bucket."
           },
           "raw_category": {
@@ -75184,6 +75155,25 @@
           }
         }
       },
+      "EdgeHunterSport": {
+        "type": "string",
+        "enum": [
+          "Basketball",
+          "Football",
+          "Baseball",
+          "Hockey",
+          "MMA",
+          "Boxing",
+          "Soccer",
+          "Cricket",
+          "Golf",
+          "Tennis",
+          "Esports",
+          "Racing",
+          "Table Tennis",
+          "Pickleball"
+        ]
+      },
       "EdgeHunterSportFunnelReport": {
         "type": "object",
         "description": "Independent sports-board supply plus stored-universe terminal accounting for one canonical sport.",
@@ -75202,23 +75192,7 @@
         ],
         "properties": {
           "sport": {
-            "type": "string",
-            "enum": [
-              "Basketball",
-              "Football",
-              "Baseball",
-              "Hockey",
-              "MMA",
-              "Boxing",
-              "Soccer",
-              "Cricket",
-              "Golf",
-              "Tennis",
-              "Esports",
-              "Racing",
-              "Table Tennis",
-              "Pickleball"
-            ]
+            "$ref": "#/components/schemas/EdgeHunterSport"
           },
           "board_input": {
             "type": "integer",
@@ -75771,23 +75745,7 @@
             ]
           },
           "category": {
-            "type": "string",
-            "enum": [
-              "Basketball",
-              "Football",
-              "Baseball",
-              "Hockey",
-              "MMA",
-              "Boxing",
-              "Soccer",
-              "Cricket",
-              "Golf",
-              "Tennis",
-              "Esports",
-              "Racing",
-              "Table Tennis",
-              "Pickleball"
-            ],
+            "$ref": "#/components/schemas/EdgeHunterSport",
             "description": "Canonical sport bucket the departed card carried."
           },
           "admitted_by": {
