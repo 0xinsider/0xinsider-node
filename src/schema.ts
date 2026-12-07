@@ -3913,7 +3913,7 @@ export type PickOfTheDay = {
   current_odds_display?: string;
   current_price?: number;
   share_grades?: "s_a" | "s_a_b";
-  rarity?: "epic" | "legendary" | "mythic";
+  rarity?: "epic" | "legendary" | "mythic" | "sharp";
   season?: number;
   season_label?: string;
   season_number?: number;
@@ -4050,7 +4050,7 @@ export type PickOfTheDayArchiveEntry = {
   side_graded_wallet_count?: number;
   /** The backed market's Polymarket sports market type as recorded with the pick: moneyline, spreads, totals, map_handicap, both_teams_to_score and others. Present when the row's backed side is open and the market states a type. Additive and optional. */
   sports_market_type?: string;
-  rarity: "epic" | "legendary" | "mythic";
+  rarity: "epic" | "legendary" | "mythic" | "sharp";
   season: number;
   season_label: string;
   season_number?: number;
@@ -4129,7 +4129,7 @@ export type PickOfTheDayArchiveSummary = {
     /** The best S or A grade the pick lists on the backed side. Absent when it lists no S or A grade wallet, and on a locked row. */
     top_grade?: string;
     unit_score?: number;
-    rarity: "epic" | "legendary" | "mythic";
+    rarity: "epic" | "legendary" | "mythic" | "sharp";
     season: number;
     season_label: string;
     season_number?: number;
@@ -4173,7 +4173,7 @@ export type PickOfTheDayBackingExitedData = {
   pick_id: number;
   pick_rank: number;
   published_at: string;
-  rarity: "epic" | "legendary" | "mythic";
+  rarity: "epic" | "legendary" | "mythic" | "sharp";
   release_price: number | null;
   required_tier: "free" | "pro" | "max";
   season: number;
@@ -4374,7 +4374,7 @@ export type PickOfTheDayLedgerOpenedEntry = {
   supersedes_pick_id: string | null;
   /** Explicit proof provenance: 1 retains historic eight-field canonical JSON; 2 binds stable pick_id and version without pick_rank. */
   commitment_version: 1 | 2;
-  rarity: "epic" | "legendary" | "mythic";
+  rarity: "epic" | "legendary" | "mythic" | "sharp";
   season: number;
   season_label: string;
   season_number?: number;
@@ -4414,7 +4414,7 @@ export type PickOfTheDayLedgerSealedEntry = {
   supersedes_pick_id: string | null;
   /** Explicit proof provenance: 1 retains historic eight-field canonical JSON; 2 binds stable pick_id and version without pick_rank. */
   commitment_version: 1 | 2;
-  rarity: "epic" | "legendary" | "mythic";
+  rarity: "epic" | "legendary" | "mythic" | "sharp";
   season: number;
   season_label: string;
   season_number?: number;
@@ -4462,7 +4462,7 @@ export type PickOfTheDayLedgerUncommittedEntry = {
    * @deprecated
    */
   supersedes_pick_id: string | null;
-  rarity: "epic" | "legendary" | "mythic";
+  rarity: "epic" | "legendary" | "mythic" | "sharp";
   season: number;
   season_label: string;
   season_number?: number;
@@ -4607,7 +4607,7 @@ export type PickOfTheDayPublishedData = {
   published_at: string;
   release_price: number | null;
   required_tier: "free" | "pro" | "max";
-  rarity: "epic" | "legendary" | "mythic";
+  rarity: "epic" | "legendary" | "mythic" | "sharp";
   season: number;
   season_label: string;
   season_number?: number;
@@ -4668,7 +4668,7 @@ export type PickOfTheDaySettledData = {
   required_tier: "free" | "pro" | "max";
   settled_at: string;
   unit_score: number | null;
-  rarity: "epic" | "legendary" | "mythic";
+  rarity: "epic" | "legendary" | "mythic" | "sharp";
   season: number;
   season_label: string;
   season_number?: number;
@@ -4927,6 +4927,8 @@ export type PickOfTheDayTierDropRates = {
   mythic_count: number;
   total_picks: number;
   tier_stakes_active: boolean;
+  sharp: number | null;
+  sharp_count: number;
 };
 
 /** A settled uncommitted pick's market, side and price. The same eight fields as PickOfTheDayCommitmentPayload, in the same key order, so a settled pick's side and price sit under payload whatever the entry's state. It is NOT a commitment: no hash was taken over it before the game, and it proves nothing about when the pick was made. */
@@ -4968,7 +4970,7 @@ export type PickOfTheDayWithdrawnData = {
   required_tier: "free" | "pro" | "max";
   withdrawal_reason: "provider_game_cancelled" | "published_after_kickoff";
   withdrawn_at: string;
-  rarity: "epic" | "legendary" | "mythic";
+  rarity: "epic" | "legendary" | "mythic" | "sharp";
   season: number;
   season_label: string;
   season_number?: number;
@@ -7519,7 +7521,7 @@ export interface OperationData {
       current_price?: number;
       entry_authorization?: PotdEntryAuthorization;
       share_grades?: "s_a" | "s_a_b";
-      rarity?: "epic" | "legendary" | "mythic";
+      rarity?: "sharp" | "epic" | "legendary" | "mythic";
       season?: number;
       season_label?: string;
       season_number?: number;
@@ -8317,8 +8319,8 @@ export interface OperationQuery {
     cursor?: string;
     /** Filter picks by settlement status (case-insensitive): win, loss, void, or pending. Filters picks before pagination, while days and hit_rate still describe the whole record. Any other value returns 400 bad_request with error.param=outcome. */
     outcome?: "win" | "loss" | "void" | "pending";
-    /** Filter picks by card tier (case-insensitive): epic, legendary, or mythic. Filters picks before pagination, while days, hit_rate, and drop_rates still describe the whole record. Any other value returns 400 bad_request with error.param=rarity. */
-    rarity?: "epic" | "legendary" | "mythic";
+    /** Filter picks by card tier (case-insensitive): sharp, epic, legendary, or mythic. Filters picks before pagination, while days, hit_rate, and drop_rates still describe the whole record. Any other value returns 400 bad_request with error.param=rarity. */
+    rarity?: "sharp" | "epic" | "legendary" | "mythic";
     /** Case-insensitive sport or league filter matched against each visible row's category (for example Basketball or Soccer) or display_category (for example NBA, EPL, or ATP). Locked pending rows omit category and never match. A blank value returns 400 bad_request with error.param=category. */
     category?: string;
     /** Inclusive start product day (America/New_York) in YYYY-MM-DD form, filtering picks where pick_date >= from. Malformed dates or from > to return 400 bad_request with error.param=from. */
@@ -8331,8 +8333,8 @@ export interface OperationQuery {
   getPickOfTheDayLedger: {
     /** Season scope: all (default, every published pick across all seasons), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count for that season without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=season. */
     season?: string;
-    /** Card-tier filter (case-insensitive): epic, legendary, or mythic. Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=rarity. */
-    rarity?: "epic" | "legendary" | "mythic";
+    /** Card-tier filter (case-insensitive): sharp, epic, legendary, or mythic. Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=rarity. */
+    rarity?: "sharp" | "epic" | "legendary" | "mythic";
   };
   getPickOfTheDayLedgerEntry: Record<string, never>;
   getPickOfTheDayStats: {

@@ -13734,7 +13734,7 @@
                                   },
                                   "rarity": {
                                     "type": "string",
-                                    "enum": ["epic", "legendary", "mythic"]
+                                    "enum": ["sharp", "epic", "legendary", "mythic"]
                                   },
                                   "season": {
                                     "type": "integer"
@@ -14398,10 +14398,11 @@
             "name": "rarity",
             "in": "query",
             "required": false,
-            "description": "Filter picks by card tier (case-insensitive): epic, legendary, or mythic. Filters picks before pagination, while days, hit_rate, and drop_rates still describe the whole record. Any other value returns 400 bad_request with error.param=rarity.",
+            "description": "Filter picks by card tier (case-insensitive): sharp, epic, legendary, or mythic. Filters picks before pagination, while days, hit_rate, and drop_rates still describe the whole record. Any other value returns 400 bad_request with error.param=rarity.",
             "schema": {
               "type": "string",
               "enum": [
+                "sharp",
                 "epic",
                 "legendary",
                 "mythic"
@@ -14686,10 +14687,12 @@
                             "unit_score_display": "+1.00u",
                             "drop_rates": {
                               "total_picks": 2,
-                              "epic_count": 2,
+                              "sharp_count": 1,
+                              "epic_count": 1,
                               "legendary_count": 0,
                               "mythic_count": 0,
-                              "epic": 100,
+                              "sharp": 50,
+                              "epic": 50,
                               "legendary": 0,
                               "mythic": 0,
                               "as_of": "2026-06-23",
@@ -14699,10 +14702,12 @@
                         ],
                         "drop_rates": {
                           "total_picks": 2,
-                          "epic_count": 2,
+                          "sharp_count": 1,
+                          "epic_count": 1,
                           "legendary_count": 0,
                           "mythic_count": 0,
-                          "epic": 100,
+                          "sharp": 50,
+                          "epic": 50,
                           "legendary": 0,
                           "mythic": 0,
                           "as_of": "2026-06-23",
@@ -15144,10 +15149,12 @@
                             "unit_score_display": "+21.73u",
                             "drop_rates": {
                               "total_picks": 867,
-                              "epic_count": 763,
+                              "sharp_count": 563,
+                              "epic_count": 200,
                               "legendary_count": 87,
                               "mythic_count": 17,
-                              "epic": 88.00461361014995,
+                              "sharp": 64.9365628604383,
+                              "epic": 23.06805074971165,
                               "legendary": 10.034602076124568,
                               "mythic": 1.9607843137254901,
                               "as_of": "2026-11-01",
@@ -15157,10 +15164,12 @@
                         ],
                         "drop_rates": {
                           "total_picks": 867,
-                          "epic_count": 763,
+                          "sharp_count": 563,
+                          "epic_count": 200,
                           "legendary_count": 87,
                           "mythic_count": 17,
-                          "epic": 88.00461361014995,
+                          "sharp": 64.9365628604383,
+                          "epic": 23.06805074971165,
                           "legendary": 10.034602076124568,
                           "mythic": 1.9607843137254901,
                           "as_of": "2026-11-01",
@@ -15440,34 +15449,64 @@
                         ],
                         "rarities": [
                           {
+                            "key": "sharp",
+                            "label": "Sharp",
+                            "picks": 563,
+                            "wins": 324,
+                            "losses": 235,
+                            "void": 2,
+                            "pending": 2,
+                            "settled": 559,
+                            "win_rate_pct": 58.0,
+                            "win_rate_display": "58.0%",
+                            "priced_decided": 559,
+                            "priced_in_pct": 57.5,
+                            "priced_in_display": "57.5%",
+                            "edge_pp": 0.461,
+                            "edge_display": "+0.5 pp",
+                            "small_sample": false,
+                            "staked_usd": 559000,
+                            "net_profit_usd": 6120.12,
+                            "net_profit_display": "+$6,120",
+                            "roi_pct": 1.1,
+                            "roi_display": "+1.1%",
+                            "unit_score": 6.12012,
+                            "unit_score_display": "+6.12u",
+                            "clv_measured": 554,
+                            "clv_avg_pct": -0.3,
+                            "clv_avg_display": "-0.3%",
+                            "clv_avg_pp": -0.2,
+                            "clv_avg_pp_display": "-0.2 pp"
+                          },
+                          {
                             "key": "epic",
                             "label": "Epic",
-                            "picks": 763,
-                            "wins": 442,
-                            "losses": 315,
-                            "void": 3,
-                            "pending": 3,
-                            "settled": 757,
-                            "win_rate_pct": 58.4,
-                            "win_rate_display": "58.4%",
-                            "priced_decided": 757,
-                            "priced_in_pct": 57.6,
-                            "priced_in_display": "57.6%",
-                            "edge_pp": 0.788,
-                            "edge_display": "+0.8 pp",
+                            "picks": 200,
+                            "wins": 118,
+                            "losses": 80,
+                            "void": 1,
+                            "pending": 1,
+                            "settled": 198,
+                            "win_rate_pct": 59.6,
+                            "win_rate_display": "59.6%",
+                            "priced_decided": 198,
+                            "priced_in_pct": 57.9,
+                            "priced_in_display": "57.9%",
+                            "edge_pp": 1.696,
+                            "edge_display": "+1.7 pp",
                             "small_sample": false,
-                            "staked_usd": 757000,
-                            "net_profit_usd": 12410.12,
-                            "net_profit_display": "+$12,410",
-                            "roi_pct": 1.6,
-                            "roi_display": "+1.6%",
-                            "unit_score": 12.41012,
-                            "unit_score_display": "+12.41u",
-                            "clv_measured": 750,
-                            "clv_avg_pct": -0.2,
-                            "clv_avg_display": "-0.2%",
-                            "clv_avg_pp": -0.1,
-                            "clv_avg_pp_display": "-0.1 pp"
+                            "staked_usd": 198000,
+                            "net_profit_usd": 6290.0,
+                            "net_profit_display": "+$6,290",
+                            "roi_pct": 3.2,
+                            "roi_display": "+3.2%",
+                            "unit_score": 6.29,
+                            "unit_score_display": "+6.29u",
+                            "clv_measured": 196,
+                            "clv_avg_pct": 0.1,
+                            "clv_avg_display": "+0.1%",
+                            "clv_avg_pp": 0.1,
+                            "clv_avg_pp_display": "+0.1 pp"
                           },
                           {
                             "key": "legendary",
@@ -15966,10 +16005,11 @@
             "name": "rarity",
             "in": "query",
             "required": false,
-            "description": "Card-tier filter (case-insensitive): epic, legendary, or mythic. Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=rarity.",
+            "description": "Card-tier filter (case-insensitive): sharp, epic, legendary, or mythic. Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=rarity.",
             "schema": {
               "type": "string",
               "enum": [
+                "sharp",
                 "epic",
                 "legendary",
                 "mythic"
@@ -55276,6 +55316,7 @@
               "wta",
               "itf"
             ],
+            "x-narrowed": true,
             "description": "The edition's tour."
           },
           "draw": {
@@ -58296,7 +58337,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": ["epic", "legendary", "mythic"]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "season": {
             "type": "integer"
@@ -58427,7 +58468,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": ["epic", "legendary", "mythic"]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "season": {
             "type": "integer"
@@ -58554,7 +58595,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": ["epic", "legendary", "mythic"]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "season": {
             "type": "integer"
@@ -58663,7 +58704,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": ["epic", "legendary", "mythic"]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "release_price": {
             "type": ["number", "null"]
@@ -62838,11 +62879,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": [
-              "epic",
-              "legendary",
-              "mythic"
-            ]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "season": {
             "type": "integer"
@@ -63376,11 +63413,7 @@
                 },
                 "rarity": {
                   "type": "string",
-                  "enum": [
-                    "epic",
-                    "legendary",
-                    "mythic"
-                  ]
+                  "enum": ["epic", "legendary", "mythic", "sharp"]
                 },
                 "season": {
                   "type": "integer"
@@ -63704,11 +63737,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": [
-              "epic",
-              "legendary",
-              "mythic"
-            ]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "season": {
             "type": "integer"
@@ -64098,7 +64127,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": ["epic", "legendary", "mythic"]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "season": {
             "type": "integer"
@@ -64275,7 +64304,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": ["epic", "legendary", "mythic"]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "season": {
             "type": "integer"
@@ -64426,7 +64455,7 @@
           },
           "rarity": {
             "type": "string",
-            "enum": ["epic", "legendary", "mythic"]
+            "enum": ["epic", "legendary", "mythic", "sharp"]
           },
           "season": {
             "type": "integer"
@@ -76097,7 +76126,9 @@
           "legendary",
           "mythic",
           "as_of",
-          "tier_stakes_active"
+          "tier_stakes_active",
+          "sharp_count",
+          "sharp"
         ],
         "properties": {
           "as_of": {
@@ -76136,6 +76167,12 @@
           },
           "tier_stakes_active": {
             "type": "boolean"
+          },
+          "sharp": {
+            "type": ["number", "null"]
+          },
+          "sharp_count": {
+            "type": "integer"
           }
         }
       },
