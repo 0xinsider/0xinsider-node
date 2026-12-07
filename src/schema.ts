@@ -274,7 +274,7 @@ export type Clv = {
   /** measured: clv carries the figures. in_play: placed_at is at or after kickoff, so the pre-game close does not grade it. pending: no close is stored yet. unavailable: no close will grade it; see unavailable_reason. */
   status: "measured" | "in_play" | "pending" | "unavailable";
   /** Set exactly when status is unavailable: the close's own unavailable_reason (GET /api/v1/market/{condition_id}/close), or anchor_stale when kickoff moved more than six hours after the close was captured. */
-  unavailable_reason: ClvUnavailableReason | null;
+  unavailable_reason: "no_observation_in_lookback" | "provider_empty_window" | "provider_invalid_contract" | "capture_window_closed" | "no_game_start_time" | "not_one_sided_resolution" | "not_captured" | "close_token_mismatch" | "anchor_stale" | "outcome_unknown" | null;
   outcome: ClvOutcome;
   /** Both outcomes of the market, the first (YES) then the second (NO). */
   outcomes: ClvOutcome[];
@@ -298,7 +298,7 @@ export type Clv = {
     /** The close endpoint's status for the market. */
     status: "measured" | "pending" | "unavailable";
     /** Set exactly when close.status is unavailable. */
-    unavailable_reason: ClvUnavailableReason | null;
+    unavailable_reason: "no_observation_in_lookback" | "provider_empty_window" | "provider_invalid_contract" | "capture_window_closed" | "no_game_start_time" | "not_one_sided_resolution" | "not_captured" | "close_token_mismatch" | "anchor_stale" | "outcome_unknown" | null;
     /** The outcome's closing price, 0 to 1, whenever a close is stored: the stored YES price, or 1 minus it for the NO leg. null otherwise, never 0. */
     price: number | null;
     /** The market's kickoff as stored now. */
@@ -334,8 +334,6 @@ export type ClvOutcome = {
   /** The outcome's label. */
   label: string | null;
 };
-
-export type ClvUnavailableReason = "no_observation_in_lookback" | "provider_empty_window" | "provider_invalid_contract" | "capture_window_closed" | "no_game_start_time" | "not_one_sided_resolution" | "not_captured" | "close_token_mismatch" | "anchor_stale" | "outcome_unknown";
 
 export type Combo = {
   /** Combo identifier: 0x followed by 62 lowercase hex characters. This differs from a binary market condition ID. */
@@ -783,7 +781,7 @@ export type EdgeHunterObservation = {
   /** Provider-backed Polymarket CLOB token id for the piled outcome. Rows without a verified token terminate before emission. */
   token_id: string;
   /** Canonical sport bucket. */
-  category: EdgeHunterSport;
+  category: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
   /** Raw provider category as stored. */
   raw_category: string | null;
   /** Provider-backed market title. */
@@ -892,7 +890,7 @@ export type EdgeHunterObservationDeparture = {
   condition_id: string;
   event_slug: string | null;
   /** Canonical sport bucket the departed card carried. */
-  category: EdgeHunterSport;
+  category: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
   /** The departed card's admitted_by: the response's admission on an admission response. */
   admitted_by: "most_held" | "soonest_kickoff" | "most_held_48h" | "most_held_48h_by_type" | "most_held_48h_min_25_usd";
   /** Kickoff the departed card carried, in UTC. The entry leaves the list once it passes. */
@@ -1220,11 +1218,9 @@ export type EdgeHunterSignalsResponseMeta = {
   category_skill_enriched_base_payload_hash?: string;
 };
 
-export type EdgeHunterSport = "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
-
 /** Independent sports-board supply plus stored-universe terminal accounting for one canonical sport. */
 export type EdgeHunterSportFunnelReport = {
-  sport: EdgeHunterSport;
+  sport: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
   /** Unique condition ids independently visible on the provider-first sports board. */
   board_input: number;
   /** Whether the always-applicable live-board source completed as available. False can mean a completed source failure (board_source_unavailable) or live-board work missing an internal configured-scope deadline or the outer fair-wave deadline (board_deadline_unavailable); inspect terminals to distinguish them. */
@@ -1773,7 +1769,16 @@ export type FeeQuote = {
       /** None under tier 1, else Tier 1 ... Tier 4; null for a tier number the table does not hold. */
       name: string | null;
       /** The next maker tier up and what reaching it takes; null above Tier 4, or when unavailable. */
-      next: FeeQuoteNextTier | null;
+      next: {
+        /** The taker fees that weighted volume takes at this market's rate (each fee dollar is 1 / rate of weighted volume on the documented curve); null on a fee-free market or another curve. */
+        fees_needed_at_this_rate: number | null;
+        /** The next tier's name. */
+        name: string;
+        /** 30-day weighted volume the tier needs, USD. */
+        wv_30d_needed: number;
+        /** wv_30d_needed less the wallet's wv_30d, never below 0. */
+        wv_remaining: number;
+      } | null;
       /** When the tier was read from Polymarket. */
       observed_at: string | null;
       /** The wallet's own share of wv_30d. */
@@ -1797,7 +1802,16 @@ export type FeeQuote = {
       /** Polymarket's tier_name, verbatim: Tier 0, Gold ... Onyx. */
       name: string | null;
       /** The next tier up and what reaching it takes; null above Onyx, for an unrecognized name, or when unavailable. */
-      next: FeeQuoteNextTier | null;
+      next: {
+        /** The taker fees that weighted volume takes at this market's rate (each fee dollar is 1 / rate of weighted volume on the documented curve); null on a fee-free market or another curve. */
+        fees_needed_at_this_rate: number | null;
+        /** The next tier's name. */
+        name: string;
+        /** 30-day weighted volume the tier needs, USD. */
+        wv_30d_needed: number;
+        /** wv_30d_needed less the wallet's wv_30d, never below 0. */
+        wv_remaining: number;
+      } | null;
       /** When the tier was read from Polymarket. */
       observed_at: string | null;
       /** The share of the taker fee returned: the tier's row, 0 for tier 0 or a retired name, null for an unrecognized one. */
@@ -1816,18 +1830,6 @@ export type FeeQuote = {
   } | null;
   /** The weighted volume the fill adds toward the role's tier, USD; 0 on a fee-free market, null for a taker sell. */
   weighted_volume: number | null;
-};
-
-/** The next tier up and what reaching it takes. */
-export type FeeQuoteNextTier = {
-  /** The taker fees that weighted volume takes at this market's rate (each fee dollar is 1 / rate of weighted volume on the documented curve); null on a fee-free market or another curve. */
-  fees_needed_at_this_rate: number | null;
-  /** The next tier's name. */
-  name: string;
-  /** 30-day weighted volume the tier needs, USD. */
-  wv_30d_needed: number;
-  /** wv_30d_needed less the wallet's wv_30d, never below 0. */
-  wv_remaining: number;
 };
 
 export type FreshnessFailure = {
@@ -1872,7 +1874,7 @@ export type Game = {
   sharp_money?: GameSharpMoney;
   /** The game's traded volume, with its source, basis, unit and observation clock. A client can rank or filter games by volume.value. A live or upcoming game carries the figure the sports board holds for it. A game read from its stored record (freshness.source stored) carries the game volume summed from the stored volumes of its markets, the same game-lines rule, with no observed_at; it can trail the provider's final figure slightly. Omitted when neither holds a volume for the game, as for a match nobody traded; never 0 in place of a missing figure. */
   volume?: GameVolume;
-  /** A tennis game's tournament edition: its tier, city and country, venue time zone and official dates, from 0xinsider's reviewed registry, the same facts the game's page states. Omitted outside tennis, on a game read from its stored record (freshness.source stored), and when the registry holds no single edition for the game's competition label, players' tour and kickoff; never a guessed value. */
+  /** A tennis game's tournament edition: its tier, city and country, venue time zone and official dates, from 0xinsider's reviewed registry, the same facts the game's page states. Omitted outside tennis, on a finished game read from its stored record (freshness.source stored), and when the registry holds no single edition for the game's competition label, players' tour and kickoff; never a guessed value. */
   tournament?: GameTournament;
   /** An esports series' maps, each with its score per competitor and its result, the map in play, and when the reading behind them was taken. The same per-map state the game's page shows. Present on every esports game, omitted for every other sport. */
   map_state?: GameMapState;
@@ -1880,22 +1882,12 @@ export type Game = {
 
 /** One side of the game. */
 export type GameCompetitor = {
-  /** The team as its moneyline outcome names it, the same before, during and after the game (Jaguars, Penn). Where no outcome names the team, for example a soccer game's Yes/No win markets, the provider's full name (FC Bayern München). To identify a team, prefer provider_id. To label the team on screen, prefer full_name. */
+  /** The team as its moneyline outcome names it, the same before, during and after the game (Jaguars, Penn). Where no outcome names the team, for example a soccer game's Yes/No win markets, the provider's full name (FC Bayern München). To identify a team, prefer provider_id. */
   name: string;
-  /** The name the team goes by on screen, for example Kansas City Chiefs where name is Chiefs, or Texas Tech Red Raiders. The same name a Pick of the Day's sports_context gives the team. Omitted when 0xinsider holds no team record for this side; name is then the only name there is. */
-  full_name?: string;
-  /** The team's short code in upper case, for example KC. Omitted when 0xinsider holds no team record for this side, or the record has no code. */
-  short_label?: string;
   /** The provider's league-scoped competitor id, as a string. Omitted when the provider has not identified this side; coverage.competitors then reads labels. */
   provider_id?: string;
-  /** Provider crest or logo URL. Omitted when there is none. A path that starts with /api/sports/team-logos/ is served from https://0xinsider.com and https://api.0xinsider.com. */
+  /** Provider crest or logo URL. Omitted when there is none. */
   logo?: string;
-  /** true when the logo's artwork disappears on a dark background, so draw it on a light plate. Omitted means false. */
-  logo_mark_dark?: boolean;
-  /** true when the logo's artwork disappears on a white background, so draw it on a dark plate. Omitted means false. */
-  logo_mark_light?: boolean;
-  /** true when logo_mark_dark and logo_mark_light are both measurements of this exact logo. Omitted means the logo has not been measured yet, so the two flags say nothing about it. */
-  logo_mark_measured?: boolean;
   /** The provider's score for this side, verbatim. A string because the provider sends one: a set score, a map score and a run total are not all integers. On ITF singles the provider can be API-Tennis, written as Polymarket writes a set score: for a match Polymarket does not score, and when Polymarket's copy of one it scores trails the API-Tennis match bound to the game. Omitted when no live-score frame carries a score. */
   score?: string;
   /** The provider's season record for this side, for example 12-4. Omitted when the provider sent none. */
@@ -1914,7 +1906,7 @@ export type GameCoverage = {
 
 /** How current this game's facts are. Independent per source: the board half that produced the game, and the live-score frame that produced its scores. */
 export type GameFreshness = {
-  /** What produced this game: live or upcoming, the board half that carried it, or stored, its stored record. A stored game is a started game that has left the board (GET /api/v1/games/{event_slug}, and GET /api/v1/games with a finished status, or unknown, suspended or delayed), or a scheduled game that kicks off past the board's window, about 7 days ahead (GET /api/v1/games/{event_slug}, and GET /api/v1/games without status or with scheduled). */
+  /** What produced this game: live or upcoming, the board half that carried it, or stored, the stored record of a started game that has left the board (GET /api/v1/games/{event_slug}, and GET /api/v1/games with a finished status, or unknown, suspended or delayed). */
   source: "live" | "upcoming" | "stored";
   /** Whether that half returned a truthful source body for this read. */
   source_status: "ok" | "unavailable";
@@ -1959,21 +1951,6 @@ export type GameHoldersItem = {
   stale: boolean;
   as_of?: HoldersAsOf;
   data_quality?: DataQuality;
-};
-
-/** One main line of a game, as the 0xinsider sports board's build chose it: the market the board prints in that column (#37701). The side a spread line belongs to is in title and line_outcome_index; the outcomes and their token ids are on the market's row in data, and id reads the market anywhere else. */
-export type GameMainLine = {
-  condition_id: string;
-  /** The mkt_-prefixed market id, as on its row in data. */
-  id: string;
-  /** The provider's line, verbatim, as the build read it (-7.5, 222.5). */
-  line: number;
-  /** The outcome index line belongs to, from the market's row; absent when the provider does not orient it or this read holds no row for the market. */
-  line_outcome_index?: number;
-  /** The row's status now: closed means the line closed after it was chosen, and the next board build chooses again. Absent when this read holds no row for the market. */
-  status?: string;
-  /** The market's title from its row (Spread: Lakers (-7.5)); absent when this read holds no row for the market. */
-  title?: string;
 };
 
 /** One map of an esports series. */
@@ -3504,22 +3481,6 @@ export type MarketTrade = {
   log_index: number;
 };
 
-/** One wallet's net in the window. */
-export type MarketWalletNet = {
-  /** Lowercase proxy wallet. */
-  address: string;
-  /** The name the site shows: the 0xinsider username, else the shortened address. */
-  display_name: string;
-  /** Today's grade; null for an ungraded or untracked wallet. */
-  grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
-  /** Buys minus sells in the window, both outcomes, in USD: the matched notional, fees excluded. */
-  net_usd: number;
-  /** Fills in the window. */
-  trades: number;
-  /** The wallet's newest trade on any market, at or before window_end; null when unknown. */
-  last_traded_at: string | null;
-};
-
 /** One market's net buyers and net sellers over a 24h or 7d window, as the market page's wallets in/out panel shows a Pro viewer. */
 export type MarketWalletsInOut = {
   /** The market's raw provider condition id. */
@@ -3540,9 +3501,35 @@ export type MarketWalletsInOut = {
     net_usd: number;
   };
   /** Wallets whose net is positive, largest first, at most 25. */
-  net_buyers: MarketWalletNet[];
+  net_buyers: ({
+    /** Lowercase proxy wallet. */
+    address: string;
+    /** The name the site shows: the 0xinsider username, else the shortened address. */
+    display_name: string;
+    /** Today's grade; null for an ungraded or untracked wallet. */
+    grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
+    /** Buys minus sells in the window, both outcomes, in USD: the matched notional, fees excluded. */
+    net_usd: number;
+    /** Fills in the window. */
+    trades: number;
+    /** The wallet's newest trade on any market, at or before window_end; null when unknown. */
+    last_traded_at: string | null;
+  })[];
   /** Wallets whose net is negative, most negative first, at most 25. */
-  net_sellers: MarketWalletNet[];
+  net_sellers: ({
+    /** Lowercase proxy wallet. */
+    address: string;
+    /** The name the site shows: the 0xinsider username, else the shortened address. */
+    display_name: string;
+    /** Today's grade; null for an ungraded or untracked wallet. */
+    grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
+    /** Buys minus sells in the window, both outcomes, in USD: the matched notional, fees excluded. */
+    net_usd: number;
+    /** Fills in the window. */
+    trades: number;
+    /** The wallet's newest trade on any market, at or before window_end; null when unknown. */
+    last_traded_at: string | null;
+  })[];
 };
 
 export type McpJsonRpcError = {
@@ -3847,7 +3834,10 @@ export type PickOfTheDay = {
   /** Optional full-response entry authorization. The pick's release issues it once, only when a fresh check then finds the pick meets the selection standard in force at release and its current price still allows an entry. A pick released without one never gains one later, so read its absence as no automated entry for this pick, not as pending. Missing or expired authorization cannot authorize an automated entry. */
   entry_authorization?: PotdEntryAuthorization;
   /** Unauthorized unresolved published or scheduled ranks. Contains no game, provider identity, price, or identifying clock. Pro may upgrade to Max to open these ranks. */
-  locked_picks?: PickOfTheDayLockedPick[];
+  locked_picks?: {
+    pick_rank: number;
+    required_tier: "max";
+  }[];
   /** Actionable status, including Upgrade to Max when only locked ranks are published. */
   message?: string;
   /** Stable pick row identity as decimal text. Never use a quality rank as identity. */
@@ -3873,10 +3863,60 @@ export type PickOfTheDay = {
     league_logo?: string;
     /** League or competition name. */
     league_name?: string;
-    no_team?: PickOfTheDaySportsIdentityTeam;
+    /** The side the market's No outcome names; when event_matchup is true, the parent game's second side in display order. */
+    no_team?: {
+      /** Full display name of the team or player. */
+      full_name?: string;
+      /** Tennis player photo as a path relative to https://0xinsider.com, for example /api/tennis/headshots/...; prefix that origin to fetch it. Absent when no photo is on file. */
+      headshot?: string;
+      /** Revision of the headshot image; it changes when the photo changes. Present only with headshot. */
+      headshot_revision?: number;
+      /** Display name of the team or player. */
+      label?: string;
+      /** Team crest: an absolute https URL, or a path relative to https://0xinsider.com for a crest 0xinsider serves. Absent when no specific crest is on file. */
+      logo?: string;
+      /** True when the logo artwork disappears on a dark background. Sent only when true. */
+      logo_mark_dark?: boolean;
+      /** True when the logo artwork disappears on a light background. Sent only when true. */
+      logo_mark_light?: boolean;
+      /** True when logo_mark_dark and logo_mark_light were measured from this logo. Sent only when true; when absent, their absence makes no claim about the artwork. */
+      logo_mark_measured?: boolean;
+      ranking?: TennisRanking;
+      /** Win-loss record as the provider reports it. */
+      record?: string;
+      /** Short display name, such as an abbreviation. */
+      short_label?: string;
+      /** Tennis tour of the player: atp, wta or itf. Sent for a tennis player whether or not a headshot is on file. */
+      tour?: string;
+    };
     /** Which of yes_team and no_team the game lists first, the same value as sports_context.side_order: Polymarket's order for the event (the order of its title: the away team first in US leagues, the home team first in soccer). yes_first when yes_team is the first team, no_first when no_team is. A spread's Yes side is the favorite, so it is often the game's second team. Lay the teams out in this order to show every pick on one game the same way; yes_team and no_team keep their Yes and No meaning. Omitted when the order is unknown: lay out yes_team first. */
     side_order?: "yes_first" | "no_first";
-    yes_team?: PickOfTheDaySportsIdentityTeam;
+    /** The side the market's Yes outcome names; when event_matchup is true, the parent game's first side in display order. */
+    yes_team?: {
+      /** Full display name of the team or player. */
+      full_name?: string;
+      /** Tennis player photo as a path relative to https://0xinsider.com, for example /api/tennis/headshots/...; prefix that origin to fetch it. Absent when no photo is on file. */
+      headshot?: string;
+      /** Revision of the headshot image; it changes when the photo changes. Present only with headshot. */
+      headshot_revision?: number;
+      /** Display name of the team or player. */
+      label?: string;
+      /** Team crest: an absolute https URL, or a path relative to https://0xinsider.com for a crest 0xinsider serves. Absent when no specific crest is on file. */
+      logo?: string;
+      /** True when the logo artwork disappears on a dark background. Sent only when true. */
+      logo_mark_dark?: boolean;
+      /** True when the logo artwork disappears on a light background. Sent only when true. */
+      logo_mark_light?: boolean;
+      /** True when logo_mark_dark and logo_mark_light were measured from this logo. Sent only when true; when absent, their absence makes no claim about the artwork. */
+      logo_mark_measured?: boolean;
+      ranking?: TennisRanking;
+      /** Win-loss record as the provider reports it. */
+      record?: string;
+      /** Short display name, such as an abbreviation. */
+      short_label?: string;
+      /** Tennis tour of the player: atp, wta or itf. Sent for a tennis player whether or not a headshot is on file. */
+      tour?: string;
+    };
   };
   /** When the pick was published: the recorded instant, the same one the archive returns for it. release_at is the scheduled release. Sent on every pick; absent with the other pick fields on a state=none body. */
   published_at?: string;
@@ -3913,18 +3953,6 @@ export type PickOfTheDay = {
   current_odds_display?: string;
   current_price?: number;
   share_grades?: "s_a" | "s_a_b";
-  rarity?: "epic" | "legendary" | "mythic" | "sharp";
-  season?: number;
-  season_label?: string;
-  season_number?: number;
-  season_year?: number;
-  stake_units?: number;
-  stake_units_display?: string;
-  win_profit_units?: number;
-  win_profit_units_display?: string;
-  win_profit_usd?: number;
-  win_profit_usd_display?: string;
-  backing_status?: "active" | "exited_pregame";
 };
 
 export type PickOfTheDayArchive = {
@@ -3933,11 +3961,13 @@ export type PickOfTheDayArchive = {
   /** One entry per product day that has a published pick included in the archive, newest first, in the same order as picks. Each carries that day's net units, accumulated in the same backend pass and behind the same visibility gate as hit_rate.unit_score, so both cover the same population of picks. Re-adding the day totals reproduces hit_rate.unit_score to display precision rather than bit-for-bit, since that re-associates the floating-point sum. */
   days: PickOfTheDayArchiveDay[];
   hit_rate: PickOfTheDayHitRate;
-  page?: PickOfTheDayArchivePage;
-  current_season: PickOfTheDaySeasonInfo;
-  drop_rates: PickOfTheDayTierDropRates;
-  season?: PickOfTheDaySeasonInfo;
-  seasons: PickOfTheDaySeasonRecord[];
+  page?: {
+    has_more: boolean;
+    limit: number;
+    next_cursor: string | null;
+    returned: number;
+    total: number;
+  };
 };
 
 export type PickOfTheDayArchiveDay = {
@@ -4050,25 +4080,6 @@ export type PickOfTheDayArchiveEntry = {
   side_graded_wallet_count?: number;
   /** The backed market's Polymarket sports market type as recorded with the pick: moneyline, spreads, totals, map_handicap, both_teams_to_score and others. Present when the row's backed side is open and the market states a type. Additive and optional. */
   sports_market_type?: string;
-  rarity: "epic" | "legendary" | "mythic" | "sharp";
-  season: number;
-  season_label: string;
-  season_number?: number;
-  season_year: number;
-  stake_units: number;
-  stake_units_display: string;
-  win_profit_units?: number;
-  win_profit_units_display?: string;
-  win_profit_usd?: number;
-  win_profit_usd_display?: string;
-};
-
-export type PickOfTheDayArchivePage = {
-  has_more: boolean;
-  limit: number;
-  next_cursor: string | null;
-  returned: number;
-  total: number;
 };
 
 /** The archive with `view=summary`: `hit_rate` without its daily `series`, one short row per pick, and `page`. Page with `limit` and `cursor`; `view=full` returns every field of a row. */
@@ -4112,8 +4123,14 @@ export type PickOfTheDayArchiveSummary = {
     priced_in_display?: string;
     priced_in_pct?: number;
   };
-  page: PickOfTheDayArchivePage;
-  picks: ({
+  page: {
+    has_more: boolean;
+    limit: number;
+    next_cursor: string | null;
+    returned: number;
+    total: number;
+  };
+  picks: {
     backed_price?: number;
     backed_side_locked?: boolean;
     clv_pct?: number;
@@ -4129,59 +4146,26 @@ export type PickOfTheDayArchiveSummary = {
     /** The best S or A grade the pick lists on the backed side. Absent when it lists no S or A grade wallet, and on a locked row. */
     top_grade?: string;
     unit_score?: number;
-    rarity: "epic" | "legendary" | "mythic" | "sharp";
-    season: number;
-    season_label: string;
-    season_number?: number;
-    season_year: number;
-    stake_units: number;
-    stake_units_display: string;
-  })[];
+  }[];
   view: string;
-  current_season: PickOfTheDaySeasonInfo;
-  drop_rates: PickOfTheDayTierDropRates;
-  season?: PickOfTheDaySeasonInfo;
-  seasons: PickOfTheDaySeasonRecord[];
 };
 
 export type PickOfTheDayAskComparison = {
-  ask: PickOfTheDayPriceBasisReturn;
+  ask: {
+    roi_display: string | null;
+    roi_pct: number | null;
+    units: number | null;
+    units_display: string | null;
+  };
   from_date: string | null;
   from_date_display: string | null;
-  midpoint: PickOfTheDayPriceBasisReturn;
+  midpoint: {
+    roi_display: string | null;
+    roi_pct: number | null;
+    units: number | null;
+    units_display: string | null;
+  };
   valued_decided: number;
-  through_date: string | null;
-  through_date_display: string | null;
-};
-
-/** `pick_of_the_day_backing_exited` webhook data, also the `pick_of_the_day_backing_exited` frame on GET /api/v1/stream: a pending Pick of the Day selection's smart-money backing exited before kickoff and automated entry closed. Delivered only to active subscribers whose plan covers `required_tier`. */
-export type PickOfTheDayBackingExitedData = {
-  backed_outcome_index: number;
-  backed_side: string;
-  backing_status: "active" | "exited_pregame";
-  category: string;
-  condition_id: string;
-  display_category: string;
-  exited_at: string;
-  holders_exited: number;
-  holders_remaining: number;
-  kickoff: string | null;
-  market_slug: string | null;
-  matchup: string;
-  permalink: string;
-  pick_date: string;
-  pick_id: number;
-  pick_rank: number;
-  published_at: string;
-  rarity: "epic" | "legendary" | "mythic" | "sharp";
-  release_price: number | null;
-  required_tier: "free" | "pro" | "max";
-  season: number;
-  season_label: string;
-  season_number?: number;
-  season_year: number;
-  stake_units: number;
-  stake_units_display: string;
 };
 
 /** Select using the entry commitment_version, never implicit payload shape. All historic v1 hashes remain unchanged. */
@@ -4374,13 +4358,6 @@ export type PickOfTheDayLedgerOpenedEntry = {
   supersedes_pick_id: string | null;
   /** Explicit proof provenance: 1 retains historic eight-field canonical JSON; 2 binds stable pick_id and version without pick_rank. */
   commitment_version: 1 | 2;
-  rarity: "epic" | "legendary" | "mythic" | "sharp";
-  season: number;
-  season_label: string;
-  season_number?: number;
-  season_year: number;
-  stake_units: number;
-  stake_units_display: string;
 };
 
 /** An unresolved published pick. Carries only date, rank, hash, algorithm, seal instant and permalink. Kickoff and game identity are withheld; seal time remains public commitment provenance. */
@@ -4414,13 +4391,6 @@ export type PickOfTheDayLedgerSealedEntry = {
   supersedes_pick_id: string | null;
   /** Explicit proof provenance: 1 retains historic eight-field canonical JSON; 2 binds stable pick_id and version without pick_rank. */
   commitment_version: 1 | 2;
-  rarity: "epic" | "legendary" | "mythic" | "sharp";
-  season: number;
-  season_label: string;
-  season_number?: number;
-  season_year: number;
-  stake_units: number;
-  stake_units_display: string;
 };
 
 /** A pick without a commitment, retained so the record cannot omit unprovable entries. Unresolved entries omit game identity; once resolved, matchup, category and payload become public. Existing opened canonical payload bytes and hashes are unchanged. */
@@ -4462,18 +4432,6 @@ export type PickOfTheDayLedgerUncommittedEntry = {
    * @deprecated
    */
   supersedes_pick_id: string | null;
-  rarity: "epic" | "legendary" | "mythic" | "sharp";
-  season: number;
-  season_label: string;
-  season_number?: number;
-  season_year: number;
-  stake_units: number;
-  stake_units_display: string;
-};
-
-export type PickOfTheDayLockedPick = {
-  pick_rank: number;
-  required_tier: "max";
 };
 
 export type PickOfTheDayMarketExpectations = {
@@ -4517,7 +4475,10 @@ export type PickOfTheDayNoEntitledPicks = {
   /** Zero entitled proof-readable picks. */
   pick_count: 0;
   /** Unauthorized unresolved published or scheduled ranks. Contains no game, provider identity, price, or identifying clock. Pro may upgrade to Max to open these ranks. */
-  locked_picks: PickOfTheDayLockedPick[];
+  locked_picks: {
+    pick_rank: number;
+    required_tier: "max";
+  }[];
   /** Actionable status, including Upgrade to Max when only locked ranks are published. */
   message: string;
   /** Rank-ordered entitled selections that have not released. Every row retains release_at and kickoff; unauthorized scheduled ranks appear only in identity-free locked_picks. */
@@ -4583,13 +4544,6 @@ export type PickOfTheDayOutcomeStats = {
   })[];
 };
 
-export type PickOfTheDayPriceBasisReturn = {
-  roi_display: string | null;
-  roi_pct: number | null;
-  units: number | null;
-  units_display: string | null;
-};
-
 /** `pick_of_the_day_published` webhook data, also the `pick_of_the_day_published` frame on GET /api/v1/stream: a Pick of the Day selection published and sealed before kickoff. Delivered only when the subscriber's plan covers required_tier (Pro and Max receive free and pro selections; Max alone receives max selections). */
 export type PickOfTheDayPublishedData = {
   backed_outcome_index: number;
@@ -4607,45 +4561,6 @@ export type PickOfTheDayPublishedData = {
   published_at: string;
   release_price: number | null;
   required_tier: "free" | "pro" | "max";
-  rarity: "epic" | "legendary" | "mythic" | "sharp";
-  season: number;
-  season_label: string;
-  season_number?: number;
-  season_year: number;
-  stake_units: number;
-  stake_units_display: string;
-};
-
-export type PickOfTheDaySeasonInfo = {
-  ends_on: string;
-  season: number;
-  season_label: string;
-  season_year: number;
-  starts_on: string;
-};
-
-export type PickOfTheDaySeasonRecord = {
-  decided: number;
-  drop_rates: PickOfTheDayTierDropRates;
-  ends_on: string;
-  losses: number;
-  net_profit_display: string;
-  net_profit_usd: number;
-  pending: number;
-  picks: number;
-  roi_display: string;
-  roi_pct: number;
-  season: number;
-  season_label: string;
-  season_year: number;
-  staked_usd: number;
-  starts_on: string;
-  unit_score?: number;
-  unit_score_display?: string;
-  void: number;
-  win_rate_display: string;
-  win_rate_pct: number;
-  wins: number;
 };
 
 /** `pick_of_the_day_settled` webhook data, also the `pick_of_the_day_settled` frame on GET /api/v1/stream: a published Pick of the Day selection transitioned from pending to win, loss or void. Delivered to active Pro and Max subscribers across all slots. */
@@ -4668,40 +4583,6 @@ export type PickOfTheDaySettledData = {
   required_tier: "free" | "pro" | "max";
   settled_at: string;
   unit_score: number | null;
-  rarity: "epic" | "legendary" | "mythic" | "sharp";
-  season: number;
-  season_label: string;
-  season_number?: number;
-  season_year: number;
-  stake_units: number;
-  stake_units_display: string;
-};
-
-/** The side the market's Yes outcome names; when event_matchup is true, the parent game's first side in display order. */
-export type PickOfTheDaySportsIdentityTeam = {
-  /** Full display name of the team or player. */
-  full_name?: string;
-  /** Tennis player photo as a path relative to https://0xinsider.com, for example /api/tennis/headshots/...; prefix that origin to fetch it. Absent when no photo is on file. */
-  headshot?: string;
-  /** Revision of the headshot image; it changes when the photo changes. Present only with headshot. */
-  headshot_revision?: number;
-  /** Display name of the team or player. */
-  label?: string;
-  /** Team crest: an absolute https URL, or a path relative to https://0xinsider.com for a crest 0xinsider serves. Absent when no specific crest is on file. */
-  logo?: string;
-  /** True when the logo artwork disappears on a dark background. Sent only when true. */
-  logo_mark_dark?: boolean;
-  /** True when the logo artwork disappears on a light background. Sent only when true. */
-  logo_mark_light?: boolean;
-  /** True when logo_mark_dark and logo_mark_light were measured from this logo. Sent only when true; when absent, their absence makes no claim about the artwork. */
-  logo_mark_measured?: boolean;
-  ranking?: TennisRanking;
-  /** Win-loss record as the provider reports it. */
-  record?: string;
-  /** Short display name, such as an abbreviation. */
-  short_label?: string;
-  /** Tennis tour of the player: atp, wta or itf. Sent for a tennis player whether or not a headshot is on file. */
-  tour?: string;
 };
 
 export type PickOfTheDayStats = {
@@ -4720,11 +4601,6 @@ export type PickOfTheDayStats = {
   total_sides: PickOfTheDayStatsBucket[];
   voids: PickOfTheDayStatsVoid[];
   ask_comparison: PickOfTheDayAskComparison;
-  current_season: PickOfTheDaySeasonInfo;
-  drop_rates: PickOfTheDayTierDropRates;
-  season?: PickOfTheDaySeasonInfo;
-  seasons: PickOfTheDaySeasonRecord[];
-  rarities: PickOfTheDayStatsBucket[];
 };
 
 export type PickOfTheDayStatsBucket = {
@@ -4773,27 +4649,16 @@ export type PickOfTheDayStatsDay = {
   wins: number;
 };
 
-export type PickOfTheDayStatsDayRecord = {
-  date: string;
-  date_display: string;
-  losses: number;
-  net_profit_display: string;
-  net_profit_usd: number;
-  picks: number;
-  wins: number;
-};
-
-export type PickOfTheDayStatsDayStreak = {
-  days: number;
-  end_date: string;
-  net_profit_display: string;
-  net_profit_usd: number;
-  range_display: string;
-  start_date: string;
-};
-
 export type PickOfTheDayStatsRecords = {
-  best_day?: PickOfTheDayStatsDayRecord;
+  best_day?: {
+    date: string;
+    date_display: string;
+    losses: number;
+    net_profit_display: string;
+    net_profit_usd: number;
+    picks: number;
+    wins: number;
+  };
   biggest_win?: {
     category: string;
     date: string;
@@ -4802,12 +4667,36 @@ export type PickOfTheDayStatsRecords = {
     net_profit_display: string;
     net_profit_usd: number;
   };
-  longest_losing_day_streak?: PickOfTheDayStatsDayStreak;
-  longest_winning_day_streak?: PickOfTheDayStatsDayStreak;
+  longest_losing_day_streak?: {
+    days: number;
+    end_date: string;
+    net_profit_display: string;
+    net_profit_usd: number;
+    range_display: string;
+    start_date: string;
+  };
+  longest_winning_day_streak?: {
+    days: number;
+    end_date: string;
+    net_profit_display: string;
+    net_profit_usd: number;
+    range_display: string;
+    start_date: string;
+  };
   sweeps: {
     clean_sweeps: number;
-    latest_clean_sweep?: PickOfTheDayStatsSweepEntry;
-    latest_wipeout?: PickOfTheDayStatsSweepEntry;
+    latest_clean_sweep?: {
+      date: string;
+      date_display: string;
+      losses: number;
+      wins: number;
+    };
+    latest_wipeout?: {
+      date: string;
+      date_display: string;
+      losses: number;
+      wins: number;
+    };
     min_decided: number;
     wipeouts: number;
   };
@@ -4819,7 +4708,15 @@ export type PickOfTheDayStatsRecords = {
     winning_pct: number;
     winning_pct_display: string;
   };
-  worst_day?: PickOfTheDayStatsDayRecord;
+  worst_day?: {
+    date: string;
+    date_display: string;
+    losses: number;
+    net_profit_display: string;
+    net_profit_usd: number;
+    picks: number;
+    wins: number;
+  };
 };
 
 /** The stats with `view=summary` or `sections`: only the named sections, listed in `sections`. `view=summary` names every section except `series`, `days`, `categories`, `months` and `voids`. */
@@ -4884,11 +4781,6 @@ export type PickOfTheDayStatsSections = {
   view: string;
   voids?: PickOfTheDayStatsVoid[];
   ask_comparison?: PickOfTheDayAskComparison;
-  current_season: PickOfTheDaySeasonInfo;
-  drop_rates?: PickOfTheDayTierDropRates;
-  season?: PickOfTheDaySeasonInfo;
-  seasons?: PickOfTheDaySeasonRecord[];
-  rarities?: PickOfTheDayStatsBucket[];
 };
 
 export type PickOfTheDayStatsStreaks = {
@@ -4900,13 +4792,6 @@ export type PickOfTheDayStatsStreaks = {
   longest_win: number;
 };
 
-export type PickOfTheDayStatsSweepEntry = {
-  date: string;
-  date_display: string;
-  losses: number;
-  wins: number;
-};
-
 export type PickOfTheDayStatsVoid = {
   backed_price?: number;
   backed_side?: string;
@@ -4915,20 +4800,6 @@ export type PickOfTheDayStatsVoid = {
   pick_date: string;
   pick_id: string;
   pick_rank: number;
-};
-
-export type PickOfTheDayTierDropRates = {
-  as_of: string;
-  epic: number | null;
-  epic_count: number;
-  legendary: number | null;
-  legendary_count: number;
-  mythic: number | null;
-  mythic_count: number;
-  total_picks: number;
-  tier_stakes_active: boolean;
-  sharp: number | null;
-  sharp_count: number;
 };
 
 /** A settled uncommitted pick's market, side and price. The same eight fields as PickOfTheDayCommitmentPayload, in the same key order, so a settled pick's side and price sit under payload whatever the entry's state. It is NOT a commitment: no hash was taken over it before the game, and it proves nothing about when the pick was made. */
@@ -4970,13 +4841,6 @@ export type PickOfTheDayWithdrawnData = {
   required_tier: "free" | "pro" | "max";
   withdrawal_reason: "provider_game_cancelled" | "published_after_kickoff";
   withdrawn_at: string;
-  rarity: "epic" | "legendary" | "mythic" | "sharp";
-  season: number;
-  season_label: string;
-  season_number?: number;
-  season_year: number;
-  stake_units: number;
-  stake_units_display: string;
 };
 
 /** Provider-first sports context for a Pick of the Day market: team crests, league branding, and live score. Each team `logo` is a registered club crest or national flag as a same-origin path where one exists, and provider artwork otherwise. */
@@ -5553,7 +5417,7 @@ export type SingleGame = {
   url: string;
   /** The game's traded volume, with its source, basis, unit and observation clock. A client can rank or filter games by volume.value. A live or upcoming game carries the figure the sports board holds for it. A game read from its stored record (freshness.source stored) carries the game volume summed from the stored volumes of its markets, the same game-lines rule, with no observed_at; it can trail the provider's final figure slightly. Omitted when neither holds a volume for the game, as for a match nobody traded; never 0 in place of a missing figure. */
   volume?: GameVolume;
-  /** A tennis game's tournament edition: its tier, city and country, venue time zone and official dates, from 0xinsider's reviewed registry, the same facts the game's page states. Omitted outside tennis, on a game read from its stored record (freshness.source stored), and when the registry holds no single edition for the game's competition label, players' tour and kickoff; never a guessed value. */
+  /** A tennis game's tournament edition: its tier, city and country, venue time zone and official dates, from 0xinsider's reviewed registry, the same facts the game's page states. Omitted outside tennis, on a finished game read from its stored record (freshness.source stored), and when the registry holds no single edition for the game's competition label, players' tour and kickoff; never a guessed value. */
   tournament?: GameTournament;
   /** An esports series' maps, each with its score per competitor and its result, the map in play, and when the reading behind them was taken. The same per-map state the game's page shows. Present on every esports game, omitted for every other sport. */
   map_state?: GameMapState;
@@ -5572,29 +5436,41 @@ export type SmartMoneyFlowMarket = {
     protocol_version: "v1" | "v2";
   };
   /** Sharp-money flow aggregate for the market (canonical; smart_money is a deprecated byte-identical alias). */
-  sharp_money: SmartMoneyFlowSharpMoney;
+  sharp_money: {
+    net_flow_usd: number;
+    direction: "YES" | "NO";
+    /** The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets). */
+    token_id: string | null;
+    /** Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
+    large_trade_count: number;
+    /**
+     * Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.
+     * @deprecated
+     */
+    whale_trade_count: number;
+    buy_volume_usd: number;
+    sell_volume_usd: number;
+  };
   /**
    * Deprecated alias of sharp_money; byte-identical. Sunset 2027-02-01 (#29352): removed from V1 on that date; read sharp_money.
    * @deprecated
    */
-  smart_money: SmartMoneyFlowSharpMoney;
+  smart_money: {
+    net_flow_usd: number;
+    direction: "YES" | "NO";
+    /** The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets). */
+    token_id: string | null;
+    /** Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
+    large_trade_count: number;
+    /**
+     * Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.
+     * @deprecated
+     */
+    whale_trade_count: number;
+    buy_volume_usd: number;
+    sell_volume_usd: number;
+  };
   timeframe: string;
-};
-
-export type SmartMoneyFlowSharpMoney = {
-  net_flow_usd: number;
-  direction: "YES" | "NO";
-  /** The Polymarket CLOB token id (ERC1155 asset id, decimal string) for the net-flow direction outcome; null when unavailable (e.g. unsynced markets). */
-  token_id: string | null;
-  /** Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
-  large_trade_count: number;
-  /**
-   * Deprecated spelling of large_trade_count, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read large_trade_count.
-   * @deprecated
-   */
-  whale_trade_count: number;
-  buy_volume_usd: number;
-  sell_volume_usd: number;
 };
 
 export type SnapshotCompleteness = {
@@ -5738,12 +5614,6 @@ export type SuspiciousTrade = {
     id: string;
     address: string;
     username: string | null;
-    /** The wallet's first trade 0xinsider recorded, the same trader.first_trade_at a large trade carries. Equal to traded_at when the flagged fill was the wallet's first trade. Null until the wallet has one. */
-    first_trade_at: string | null;
-    /** Distinct other markets the wallet had traded before this fill, counted when the trade was scored. It does not change when the wallet trades again. Null unless prior_markets_status is counted. */
-    prior_markets: number | null;
-    /** Why prior_markets holds a count or is null. counted: the exact count. not_counted: the wallet had traded more markets before the fill than the flag records a count for. unknown: the wallet's earlier trading was not loaded when the fill was scored. not_recorded: the flag was scored before the count was recorded. */
-    prior_markets_status: "counted" | "not_counted" | "unknown" | "not_recorded";
   };
   market: {
     id: string;
@@ -7039,7 +6909,7 @@ export type WebhookEventDescriptor = {
   status: "active" | "dormant";
 };
 
-export type WebhookEventType = "large_trade_inserted_v2" | "large_trades_inserted" | "whale_trades_inserted" | "live_sports_updated" | "trader_synced" | "whale_trader_synced" | "large_positions_updated" | "wallet_grade_changed" | "suspicious_trade_flagged" | "insider_radar_flag_raised" | "sharp_money_flow_detected" | "smart_money_flow_detected" | "export_job_ready" | "export_job_failed" | "export_job_expired" | "export_job_cancelled" | "market_price_moved" | "market_settled" | "pick_of_the_day_published" | "pick_of_the_day_settled" | "pick_of_the_day_withdrawn" | "pick_of_the_day_backing_exited";
+export type WebhookEventType = "large_trade_inserted_v2" | "large_trades_inserted" | "whale_trades_inserted" | "live_sports_updated" | "trader_synced" | "whale_trader_synced" | "large_positions_updated" | "wallet_grade_changed" | "suspicious_trade_flagged" | "insider_radar_flag_raised" | "sharp_money_flow_detected" | "smart_money_flow_detected" | "export_job_ready" | "export_job_failed" | "export_job_expired" | "export_job_cancelled" | "market_price_moved" | "market_settled" | "pick_of_the_day_published" | "pick_of_the_day_settled" | "pick_of_the_day_withdrawn";
 
 export type WebhookRetryPolicy = {
   max_attempts: 8;
@@ -7262,7 +7132,6 @@ export interface WebhookEventData {
   live_sports_updated: LiveSportsUpdatedData;
   market_price_moved: MarketPriceMovedData;
   market_settled: MarketSettledData;
-  pick_of_the_day_backing_exited: PickOfTheDayBackingExitedData;
   pick_of_the_day_published: PickOfTheDayPublishedData;
   pick_of_the_day_settled: PickOfTheDaySettledData;
   pick_of_the_day_withdrawn: PickOfTheDayWithdrawnData;
@@ -7516,23 +7385,10 @@ export interface OperationData {
         holders_hedged: number;
         holders_reduced: number;
         holders_switched: number;
-        backing_status: "active" | "exited_pregame";
       };
       current_price?: number;
       entry_authorization?: PotdEntryAuthorization;
       share_grades?: "s_a" | "s_a_b";
-      rarity?: "sharp" | "epic" | "legendary" | "mythic";
-      season?: number;
-      season_label?: string;
-      season_number?: number;
-      season_year?: number;
-      stake_units?: number;
-      stake_units_display?: string;
-      win_profit_units?: number;
-      win_profit_units_display?: string;
-      win_profit_usd?: number;
-      win_profit_usd_display?: string;
-      backing_status?: "active" | "exited_pregame";
     })[];
     proof_pending_picks?: ({
       is_free_selection: boolean;
@@ -8305,7 +8161,7 @@ export interface OperationQuery {
   getPickOfTheDay: {
     /** A product day (America/New_York) in YYYY-MM-DD format, on or before today. Omit it, or send today, for the current read. A past day with no published pick returns 404 not_found with error.param=date; a date after today, or a value that is not a date, returns 400 bad_request with error.param=date. */
     date?: string;
-    /** full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context, backing_status and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, backing_status, entry grant and pre-game holder-change counts (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, protocol_version, pick_outcome_label, sports_market_type, outcome, backed_price, current_price, stake_usd, return_usd, unit_score, top_grade, holder_count, share_grades, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended, backing_status, entry_authorization, after_release_summary), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view. */
+    /** full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, entry grant and pre-game holder-change counts (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, protocol_version, pick_outcome_label, sports_market_type, outcome, backed_price, current_price, stake_usd, return_usd, unit_score, top_grade, holder_count, share_grades, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended, entry_authorization, after_release_summary), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view. */
     view?: "full" | "summary";
     /** One entitled published pick, by its stable decimal-string pick_id. Without date it reads the pick on its own product day, whatever day published it, under the same tier rule as date with pick_id. The body carries that pick once, as picks[0], beside state, pick_date and pick_count=1. It leaves out the top-level copy of the first pick that a set read without pick_id repeats, and scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. With date, the pick must be one of that day's. A pick_id that is not among the day's entitled published picks (its own day without date, or the date sent) returns 404 not_found with error.param=pick_id, as does one that no served pick has (unknown, skipped or withdrawn); one whose holder proof is not readable yet returns 503 read_model_warming with Retry-After; a value that is not a positive canonical decimal returns 400 bad_request with error.param=pick_id. */
     pick_id?: string;
@@ -8319,33 +8175,22 @@ export interface OperationQuery {
     cursor?: string;
     /** Filter picks by settlement status (case-insensitive): win, loss, void, or pending. Filters picks before pagination, while days and hit_rate still describe the whole record. Any other value returns 400 bad_request with error.param=outcome. */
     outcome?: "win" | "loss" | "void" | "pending";
-    /** Filter picks by card tier (case-insensitive): sharp, epic, legendary, or mythic. Filters picks before pagination, while days, hit_rate, and drop_rates still describe the whole record. Any other value returns 400 bad_request with error.param=rarity. */
-    rarity?: "sharp" | "epic" | "legendary" | "mythic";
     /** Case-insensitive sport or league filter matched against each visible row's category (for example Basketball or Soccer) or display_category (for example NBA, EPL, or ATP). Locked pending rows omit category and never match. A blank value returns 400 bad_request with error.param=category. */
     category?: string;
     /** Inclusive start product day (America/New_York) in YYYY-MM-DD form, filtering picks where pick_date >= from. Malformed dates or from > to return 400 bad_request with error.param=from. */
     from?: string;
     /** Inclusive end product day (America/New_York) in YYYY-MM-DD form, filtering picks where pick_date <= to. Malformed dates return 400 bad_request with error.param=to. */
     to?: string;
-    /** Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes picks, days, hit_rate, and drop_rates while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season. */
-    season?: string;
   };
-  getPickOfTheDayLedger: {
-    /** Season scope: all (default, every published pick across all seasons), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count for that season without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=season. */
-    season?: string;
-    /** Card-tier filter (case-insensitive): sharp, epic, legendary, or mythic. Filters entries[] and recomputes entry_count, sealed_count, opened_count, and uncommitted_count without modifying any entry's canonical payload or commitment_hash. Invalid values return 400 bad_request with error.param=rarity. */
-    rarity?: "sharp" | "epic" | "legendary" | "mythic";
-  };
+  getPickOfTheDayLedger: Record<string, never>;
   getPickOfTheDayLedgerEntry: Record<string, never>;
   getPickOfTheDayStats: {
     /** full (default) is every section. summary returns view, sections and every section except the five that grow with the record: series, days, categories, months and voids. In summary and sections bodies hit_rate carries no series; series is its own top-level section. Ignored when sections is sent. Any other value returns 400 bad_request with error.param=view. */
     view?: "full" | "summary";
-    /** Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, rarities, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored. */
-    sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
+    /** Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, months, price_bands, market_types, total_sides, streaks, records, voids. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored. */
+    sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids")[];
     /** Backward-compatible bracket alias for sections, for clients that emit array keys. Repeatable and comma-separated, with the same names. */
-    "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
-    /** Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes every section to that season while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season. */
-    season?: string;
+    "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids")[];
   };
   getPickOfTheDayWalletMarkets: {
     /** edge: the markets behind the row's edge (won X% of N markets, settled markets of every size where the side and price are known). record: the markets behind its any-size record (X of N markets in profit). Any other value, or none, returns 400 bad_request with error.param=sample. */
@@ -8545,7 +8390,7 @@ export interface OperationQuery {
     sport?: string;
     /** League tag, case-insensitive, as this list's coverage.leagues spells it (GET /api/v1/coverage lists no leagues): nfl, epl, cs2, euroleague, cbb, cwbb, bkbsl. EuroLeague games use sport=Basketball and league=euroleague; NCAA men's and women's college basketball games use sport=Basketball with league=cbb and league=cwbb; Turkey's Basketbol Super Ligi uses sport=Basketball and league=bkbsl. Any other basketball or hockey league uses the provider's league code, such as ahl, khl or bkligend, listed in coverage.leagues while it has a game. Omit for every league inside the selected sports. It needs no sport: league alone lists that league's games in every sport. A tag outside coverage.leagues that leaves the first page empty returns that empty page, not an error, and the response names league in X-Query-Unmatched. */
     league?: string;
-    /** Keep only games in this state. ended, cancelled and postponed also list finished games that have left the live board, read from their stored records, for kickoffs within starts_after..starts_before (default: the 7 days before now). unknown, suspended and delayed also list started games that have left the live board without a final result, such as a game whose result Polymarket has proposed but not yet settled, from the same stored records and window, while every board source answers (else coverage.sources_unavailable names the one that did not). Such a game is on the unknown list until its result is final, then on the ended list, never both: each list holds the games that read its state at GET /api/v1/games/{event_slug}. Without status, or with scheduled, live or paused, the list is the live and upcoming board, and without status or with scheduled also the scheduled games that kick off past the board's window (about 7 days ahead), from their stored records. A value outside the enum answers 400 invalid_query with error.param=status, and its message lists the accepted values: upcoming games are scheduled. */
+    /** Keep only games in this state. ended, cancelled and postponed also list finished games that have left the live board, read from their stored records, for kickoffs within starts_after..starts_before (default: the 7 days before now). unknown, suspended and delayed also list started games that have left the live board without a final result, such as a game whose result Polymarket has proposed but not yet settled, from the same stored records and window, while every board source answers (else coverage.sources_unavailable names the one that did not). Such a game is on the unknown list until its result is final, then on the ended list, never both: each list holds the games that read its state at GET /api/v1/games/{event_slug}. Without status, or with scheduled, live or paused, the list is the live and upcoming board. A value outside the enum answers 400 invalid_query with error.param=status, and its message lists the accepted values: upcoming games are scheduled. */
     status?: "scheduled" | "live" | "paused" | "ended" | "postponed" | "cancelled" | "suspended" | "delayed" | "unknown";
     /** RFC 3339 instant. Keep only games whose kickoff is at or after it. Games with no published kickoff are excluded whenever either bound is set. With a finished status, or unknown, suspended or delayed, the stored games' look-back starts here; omitted, it starts 7 days before starts_before, and nothing caps an earlier value. */
     starts_after?: string;
@@ -8553,11 +8398,11 @@ export interface OperationQuery {
     starts_before?: string;
     /** Which games to read. all, the default, lists the whole covered catalog, which can start with games the provider still holds open weeks after kickoff. now lists what is on now: every game the provider reports in play (live or paused), plus any other game whose kickoff was at most 3 hours ago or is still to come; ended, postponed and cancelled games are left out, and a game with no published kickoff stays and sorts last. Combines with every other filter. A value other than all or now returns 400 invalid_query with error.param=window. */
     window?: "all" | "now";
-    /** v1 lists the games with a winner market on Polymarket's CTF exchanges, v2 the ones with a winner market on Protocol V2 (ExchangeV3), and each listed game's markets[] keeps only the markets on that protocol, each market's protocol_version. Polymarket sets the protocol per event, so a game whose own event is on v1 is a v1 game here even when some of its props are on separate v2 events; GET /api/v1/games/{event_slug}/markets?protocol_version=v2 lists every v2 market of a game. v2 also counts the moneyline of the game's Protocol V2 copy, the polyv2 event Polymarket lists a CTF game's V2 markets on, while Polymarket's Gamma API still serves that event (a copy it answers not found for is not counted): the game keeps its own event_slug, and that market names the copy in copy_event_slug and carries no prices, liquidity or yes_quote. Omitted keeps both. Combines with every other filter. Any other value returns 400 invalid_query with error.param=protocol_version. */
+    /** v1 lists the games with a market on Polymarket's CTF exchanges, v2 the ones with a market on Protocol V2 (ExchangeV3), and each listed game's markets[] keeps only the markets on that protocol, each market's protocol_version. v2 also counts the moneyline of the game's Protocol V2 copy, the polyv2 event Polymarket lists a CTF game's V2 markets on, while Polymarket's Gamma API still serves that event (a copy it answers not found for is not counted): the game keeps its own event_slug, and that market names the copy in copy_event_slug and carries no prices, liquidity or yes_quote. Omitted keeps both. Combines with every other filter. Any other value returns 400 invalid_query with error.param=protocol_version. */
     protocol_version?: "v1" | "v2";
     /** Page size. Out-of-range values are clamped to 1..100. */
     limit?: number;
-    /** Opaque gms_v1_ cursor from next_cursor. It pins the page position (kickoff and event_slug), not a snapshot: the catalog is live, so a game added or removed between pages moves with it. It also carries the walk's filters (sport, league, status, starts_after, starts_before, window, protocol_version) and its limit, so cursor alone requests the next page of the same walk. A filter sent beside it must be the value it was issued for, and a different one returns 400 with error.reason cursor_expired; an omitted filter is the cursor's. limit sent beside it sets that page's size; expand is not carried, so send it on every page. With a finished status, or unknown, suspended or delayed, a page that spent its read budget carries a cursor past everything it read, which may be past the last game it returned. A cursor this endpoint did not issue returns 400 with error.param=cursor. */
+    /** Opaque gms_v1_ cursor from next_cursor. It pins the page position (kickoff and event_slug), not a snapshot: the catalog is live, so a game added or removed between pages moves with it. With a finished status, or unknown, suspended or delayed, a page that spent its read budget carries a cursor past everything it read, which may be past the last game it returned. A cursor this endpoint did not issue returns 400 with error.param=cursor. */
     cursor?: string;
     /** Backward-compatible alias for expand. Repeatable: sharp_money, settlement. */
     "expand[]"?: ("sharp_money" | "settlement")[];
@@ -9069,10 +8914,10 @@ export const OPERATION_QUERY_PARAMETERS = {
   getMarketWalletsInOut: ["window"],
   getMonthlyReportSnapshot: ["month"],
   getPickOfTheDay: ["date", "view", "pick_id"],
-  getPickOfTheDayArchive: ["view", "limit", "cursor", "outcome", "rarity", "category", "from", "to", "season"],
-  getPickOfTheDayLedger: ["season", "rarity"],
+  getPickOfTheDayArchive: ["view", "limit", "cursor", "outcome", "category", "from", "to"],
+  getPickOfTheDayLedger: [],
   getPickOfTheDayLedgerEntry: [],
-  getPickOfTheDayStats: ["view", "sections", "season"],
+  getPickOfTheDayStats: ["view", "sections"],
   getPickOfTheDayWalletMarkets: ["sample", "within", "limit", "cursor"],
   getPlatforms: [],
   getPositionTimeline: ["condition_id", "limit", "cursor"],
@@ -9983,17 +9828,6 @@ export interface OperationResponse {
     meta: ResponseMeta;
     next_cursor?: string;
     object: string;
-    /** The game's main full-game spread and main total: the one line of each ladder the 0xinsider sports board prints, as the board chose them: its build before kickoff, and the same rule on each line's live order book while the game is in play. The rule: Polymarket's spreadsMainLine or totalsMainLine when it names a quoted line, else the quoted line priced nearest even (outcome 0 nearest 0.5; ties to the more traded line). The game's, like families: no filter or cursor changes it. No price: read the market's row with expand=quotes, or its snapshot. */
-    main_lines: {
-      /** When the books the choice was made from were last known current; null when status is unavailable. Once the game has kicked off they are chosen again from live order books about every 20 seconds and dated by the oldest book ranked, so this is at most about 65 s old while the game is in play; before kickoff, it is when the board build that chose them finished, at most about an hour old while the game is on a board. An older value means the last choice could not be refreshed: a family whose books could not be read keeps its previous line, and this keeps that choice's age. */
-      chosen_at: string | null;
-      /** The main full-game spread (sports_market_type spreads): id, condition_id and line as read when chosen, then title, line_outcome_index and status from the market's row. null when Polymarket listed no quoted spread for the game at chosen_at, or when status is unavailable. */
-      spread: GameMainLine | null;
-      /** available: the board chose them as of chosen_at, and a null line means Polymarket listed no quoted line of that family then. unavailable: no board build in the last two hours held this game (settled, not yet on a board, or outside every board), or the stored choice could not be read; spread and total are null and say nothing about the game's lines. */
-      status: "available" | "unavailable";
-      /** The main full-game total (sports_market_type totals), by the same rule with totalsMainLine; the same fields as spread. null when Polymarket listed no quoted total for the game at chosen_at, or when status is unavailable. */
-      total: GameMainLine | null;
-    };
   };
   listGames: {
     object: "list";

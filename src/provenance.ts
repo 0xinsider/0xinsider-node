@@ -6,10 +6,10 @@
 // when it could be resolved, else null. Compare OPENAPI_SHA256 with the live
 // document to see whether a release is behind the API.
 
-export const OPENAPI_SOURCE = "0xinsider/0xinsider:web/public/api/v1/openapi.json";
-export const OPENAPI_SHA256 = "36af6b23ca59a7859e649cb8df8c6e81238eedceeda8f4dc65784dcff3da48a2";
+export const OPENAPI_SOURCE = "https://0xinsider.com/api/v1/openapi.json";
+export const OPENAPI_SHA256 = "9a3c065110a6357d7c8ce46319d7a271947eb762d2071e67f0e37d42d63a0ff3";
 export const OPENAPI_VERSION = "1.0.0";
 export const OPERATION_COUNT = 121;
 export const APP_REPOSITORY = "0xinsider/0xinsider";
 export const APP_SPEC_PATH = "web/public/api/v1/openapi.json";
-export const APP_COMMIT: string | null = "da0f2204319d02cee4aa0e26e7024aecbbb99b4e";
+export const APP_COMMIT: string | null = null;
