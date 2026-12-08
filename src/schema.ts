@@ -4559,14 +4559,7 @@ export type PickOfTheDayOutcomeStats = {
     peak_net_profit_usd: number | null;
     through_date: string | null;
   };
-  profit_factor: {
-    display: string | null;
-    gross_loss_usd: number | null;
-    gross_profit_usd: number | null;
-    state: "empty" | "measured" | "no_losses" | "numeric_unavailable";
-    value: number | null;
-    valued_decided: number;
-  };
+  profit_factor: PickOfTheDayProfitFactor;
   rolling: ({
     from_date: string | null;
     losses: number;
@@ -4588,6 +4581,15 @@ export type PickOfTheDayPriceBasisReturn = {
   roi_pct: number | null;
   units: number | null;
   units_display: string | null;
+};
+
+export type PickOfTheDayProfitFactor = {
+  display: string | null;
+  gross_loss_usd: number | null;
+  gross_profit_usd: number | null;
+  state: "empty" | "measured" | "no_losses" | "numeric_unavailable";
+  value: number | null;
+  valued_decided: number;
 };
 
 /** `pick_of_the_day_published` webhook data, also the `pick_of_the_day_published` frame on GET /api/v1/stream: a Pick of the Day selection published and sealed before kickoff. Delivered only when the subscriber's plan covers required_tier (Pro and Max receive free and pro selections; Max alone receives max selections). */
@@ -4646,6 +4648,18 @@ export type PickOfTheDaySeasonRecord = {
   win_rate_display: string;
   win_rate_pct: number;
   wins: number;
+  clv_avg_display?: string;
+  clv_avg_pct?: number;
+  clv_avg_pp?: number;
+  clv_avg_pp_display?: string;
+  clv_measured: number;
+  edge_display?: string;
+  edge_pp?: number;
+  priced_decided: number;
+  priced_in_display?: string;
+  priced_in_pct?: number;
+  small_sample: boolean;
+  staked_display: string;
 };
 
 /** `pick_of_the_day_settled` webhook data, also the `pick_of_the_day_settled` frame on GET /api/v1/stream: a published Pick of the Day selection transitioned from pending to win, loss or void. Delivered to active Pro and Max subscribers across all slots. */
@@ -4725,6 +4739,7 @@ export type PickOfTheDayStats = {
   season?: PickOfTheDaySeasonInfo;
   seasons: PickOfTheDaySeasonRecord[];
   rarities: PickOfTheDayStatsBucket[];
+  rarity_performance: PickOfTheDayStatsRarityPerformance[];
 };
 
 export type PickOfTheDayStatsBucket = {
@@ -4792,16 +4807,47 @@ export type PickOfTheDayStatsDayStreak = {
   start_date: string;
 };
 
+export type PickOfTheDayStatsPickPeak = {
+  category: string;
+  date: string;
+  date_display: string;
+  matchup: string;
+  net_profit_display: string;
+  net_profit_usd: number;
+};
+
+export type PickOfTheDayStatsRarityPerformance = {
+  avg_win_profit_display?: string;
+  avg_win_profit_usd?: number;
+  avg_win_units?: number;
+  avg_win_units_display?: string;
+  biggest_win?: PickOfTheDayStatsPickPeak;
+  clv_beats_close: number;
+  clv_ties: number;
+  drop_count: number;
+  drop_share_display?: string;
+  drop_share_pct?: number;
+  key: string;
+  label: string;
+  profit_factor: PickOfTheDayProfitFactor;
+  staked_display: string;
+  staked_usd: number;
+  streaks: {
+    current?: number;
+    current_display?: string;
+    longest_loss: number;
+    longest_win: number;
+  };
+  tier_stake_display: string;
+  tier_stake_units: number;
+  tier_stake_usd: number;
+  tier_stake_usd_display: string;
+  valued_wins: number;
+};
+
 export type PickOfTheDayStatsRecords = {
   best_day?: PickOfTheDayStatsDayRecord;
-  biggest_win?: {
-    category: string;
-    date: string;
-    date_display: string;
-    matchup: string;
-    net_profit_display: string;
-    net_profit_usd: number;
-  };
+  biggest_win?: PickOfTheDayStatsPickPeak;
   longest_losing_day_streak?: PickOfTheDayStatsDayStreak;
   longest_winning_day_streak?: PickOfTheDayStatsDayStreak;
   sweeps: {
@@ -4889,6 +4935,7 @@ export type PickOfTheDayStatsSections = {
   season?: PickOfTheDaySeasonInfo;
   seasons?: PickOfTheDaySeasonRecord[];
   rarities?: PickOfTheDayStatsBucket[];
+  rarity_performance?: PickOfTheDayStatsRarityPerformance[];
 };
 
 export type PickOfTheDayStatsStreaks = {
