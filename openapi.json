@@ -28315,7 +28315,16 @@
             "name": "sport",
             "in": "query",
             "required": false,
-            "description": "Canonical sport bucket, case-insensitive, with - and _ read as a space: table-tennis and Table Tennis are the same bucket. Omit for every covered sport. A bucket this deployment does not serve returns an empty page, not an error, and the response names sport in X-Query-Unmatched; coverage.sports lists the served buckets. Darts games use sport=Darts; their league is the provider's competition name, as for tennis and cricket, such as modus super series or grand slam of darts. Rugby games use sport=Rugby; their league is the provider's league code, such as rutopft for the Top 14, and a match lists home, Draw and away moneyline legs, as a soccer 1X2 game does.",
+            "description": "Canonical sport bucket (or known league code such as nba, nfl, ucl, nhl or mlb when league is omitted, plus american-football and gridiron aliases for Football), case-insensitive, with - and _ read as a space: table-tennis and Table Tennis are the same bucket. Omit for every covered sport. A bucket this deployment does not serve returns an empty page, not an error, and the response names sport in X-Query-Unmatched; coverage.sports lists the served buckets. Darts games use sport=Darts; their league is the provider's competition name, as for tennis and cricket, such as modus super series or grand slam of darts. Rugby games use sport=Rugby; their league is the provider's league code, such as rutopft for the Top 14, and a match lists home, Draw and away moneyline legs, as a soccer 1X2 game does.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Alias for sport, matching sibling /api/v1 category filters: accepts canonical sport buckets, american-football / gridiron aliases for Football, and known league codes (nba, nfl, ucl, nhl, mlb, ...) when league is omitted. Sending conflicting sport and category values returns 400 invalid_query with error.param=category.",
             "schema": {
               "type": "string"
             }
@@ -28406,7 +28415,7 @@
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "Opaque gms_v1_ cursor from next_cursor. It pins the page position (kickoff and event_slug), not a snapshot: the catalog is live, so a game added or removed between pages moves with it. It also carries the walk's filters (sport, league, status, starts_after, starts_before, window, protocol_version) and its limit, so cursor alone requests the next page of the same walk. A filter sent beside it must be the value it was issued for, and a different one returns 400 with error.reason cursor_expired; an omitted filter is the cursor's. limit sent beside it sets that page's size; expand is not carried, so send it on every page. With a finished status, or unknown, suspended or delayed, a page that spent its read budget carries a cursor past everything it read, which may be past the last game it returned. A cursor this endpoint did not issue returns 400 with error.param=cursor.",
+            "description": "Opaque gms_v2_ cursor from next_cursor. It pins the page position (kickoff and event_slug), not a snapshot: the catalog is live, so a game added or removed between pages moves with it. It also carries the walk's filters (sport, league, status, starts_after, starts_before, window, protocol_version) and its limit, so cursor alone requests the next page of the same walk. A filter sent beside it must be the value it was issued for, and a different one returns 400 with error.reason cursor_expired; an omitted filter is the cursor's. limit sent beside it sets that page's size; expand is not carried, so send it on every page. With a finished status, or unknown, suspended or delayed, a page that spent its read budget carries a cursor past everything it read, which may be past the last game it returned. A cursor this endpoint did not issue returns 400 with error.param=cursor.",
             "schema": {
               "type": "string"
             }
@@ -28640,7 +28649,7 @@
                     }
                   ],
                   "has_more": true,
-                  "next_cursor": "gms_v1_eyJ2IjoxLCJyYW5rIjowLCJhdF9tcyI6MTc4OTA5NDkwMDAwMCwic2x1ZyI6Im5mbC1idWYtbnlqLTIwMjYtMDktMjIifQ",
+                  "next_cursor": "gms_v2_eyJ2IjoxLCJyYW5rIjowLCJhdF9tcyI6MTc4OTA5NDkwMDAwMCwic2x1ZyI6Im5mbC1idWYtbnlqLTIwMjYtMDktMjIifQ",
                   "as_of": "2026-09-23T01:12:07Z",
                   "coverage": {
                     "sports": [
