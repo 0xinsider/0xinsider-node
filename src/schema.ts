@@ -5910,6 +5910,8 @@ export type SuspiciousTradeFlaggedData = {
   size: number;
   /** Fill price of the flagged trade. */
   price: number;
+  /** Fill direction on the outcome leg in `side` (`BUY` or `SELL`). Present on every new event; omitted on redeliveries of stored webhook payloads recorded before this field shipped. */
+  trade_side?: "BUY" | "SELL";
 };
 
 /** Optional current-game tennis facts from API-Tennis, aligned with live_score.scores display order. These facts have their own revision and expiry; Polymarket remains the source of sets, match status, period, and the outer live-score revision, except on ITF singles. Where Polymarket does not score the match, API-Tennis supplies the whole live_score, bound on both players' names, the tournament and the date. Where it does, its copy is read through a cache up to 300 seconds old; when the API-Tennis match bound to the game is further along the same sets, the sets and period are API-Tennis's, observed_at is that read, and live_score.scores_advanced says so. New observations require corroborated identity, current set/games, and live state. Where Polymarket publishes no score (tennis doubles, whose live_score reads one 0-0 set throughout), the group binds on both pairs' names, the tour, the date and API-Tennis's live flag, and carries set_games, the provider's set score for the match. Cached responses and replayed frames may still carry expired facts, so clients must enforce expires_at. */
