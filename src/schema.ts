@@ -223,6 +223,8 @@ export type CategoryLeader = {
   category_numbers: CategoryNumbers;
   /** Empirical-Bayes shrunk pre-kickoff calibration edge pulled toward 0.0 across independent events; primary ranking key when computed (null on rows awaiting recompute). */
   edge_shrunk: number | null;
+  /** Polymarket avatar URL (profileImage); null when none. */
+  profile_image_url: string | null;
 };
 
 /** Whether a wallet's category figures take its latest settlements (#36089). The figures are updated from a queue as the wallet's markets settle. state is behind when an update for this wallet has waited over an hour, because the whole queue is behind or because the wallet's own updates wait until its settled record is complete; the figures then stay served, and as_of says when the oldest waiting update was queued. Read from a check the server runs about every three minutes, never on the request. */
@@ -2378,6 +2380,8 @@ export type GameTrade = {
     display_name: string;
     /** The trader's grade today; null for an ungraded or untracked wallet. */
     grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
+    /** Polymarket avatar URL (profileImage); null when none. */
+    profile_image_url: string | null;
   };
   market: {
     /** The market's v1 id, mkt_ plus the condition_id. */
@@ -2536,6 +2540,8 @@ export type LargePosition = {
     in_scope_realized_pnl?: number;
     /** Sports and esports markets on the wallet's record, pnl.in_scope.markets on GET /api/v1/trader/{address}. Since 2026-10-27 it no longer counts other markets (#29953). Absent when the wallet has no record. */
     markets_traded?: number;
+    /** Polymarket avatar URL (profileImage); null when none. */
+    profile_image_url: string | null;
   };
   market: {
     /** Prefixed ID (`mkt_...`). */
@@ -2601,6 +2607,8 @@ export type LargeTrade = {
     first_trade_at: string | null;
     /** True when first_trade_at is under 30 days old, the wallets the site's New wallets view shows. Null when first_trade_at is null. */
     is_new_wallet: boolean | null;
+    /** Polymarket avatar URL (profileImage); null when none. */
+    profile_image_url: string | null;
   };
   market: {
     id: string;
@@ -2757,6 +2765,8 @@ export type LeaderboardEntry = {
   window_volume?: LeaderboardWindowVolume;
   /** Additive (since 2026-12-01, #37269): deterministic execution-mode classification over the wallet's settled sports and esports $20+ sample markets (pregame_directional, in_play, two_sided, endgame_harvester, or mixed). Present from 5 resolved sample markets; omitted below 5. */
   execution_mode?: LeaderboardExecutionMode;
+  /** Polymarket avatar URL (profileImage); null when none. */
+  profile_image_url: string | null;
 };
 
 /** Compact execution-mode classification on leaderboard rows (#37269, #38061), computed from the same settled $20+ sample rules as TraderExecutionMode (#37253). Covers all sports and esports on /api/v1/leaderboard and /api/v1/leaderboard/trending, and the requested sport (or league when league is set) on /api/v1/leaderboard/sports/{sport}. Present from 5 resolved sample markets in scope; omitted below 5. */
@@ -3008,6 +3018,8 @@ export type MarketFlowSharpMoney = {
     token_id: string | null;
     /** The wallet's net position on side (YES shares minus NO shares, or the reverse) valued at the stored mark: the YES price for YES, one minus it for NO. At least 25. Read at the wallet's last sync, so oldest_snapshot_as_of dates the roster (#36883). */
     size_usd: number;
+    /** Polymarket avatar URL (profileImage); null when none. */
+    profile_image_url: string | null;
   })[];
   /** Age of the oldest stored position snapshot behind top_positions: the minimum wallet sync clock over the positions this body publishes. The roster is a stored read rather than a live one, and graded wallets sit on different sync tiers, so this names how current the whole roster is; the response is no fresher than this timestamp. Null when the roster is empty or no published position carries a sync clock. It does not date net_flow_usd, the volumes or the trade counts, which come from large-trade event times. */
   oldest_snapshot_as_of: string | null;
@@ -3530,6 +3542,8 @@ export type MarketWalletNet = {
   trades: number;
   /** The wallet's newest trade on any market, at or before window_end; null when unknown. */
   last_traded_at: string | null;
+  /** Polymarket avatar URL (profileImage); null when none. */
+  profile_image_url: string | null;
 };
 
 /** One market's net buyers and net sellers over a 24h or 7d window, as the market page's wallets in/out panel shows a Pro viewer. */
@@ -5204,6 +5218,8 @@ export type Position = {
     markets_decided?: number;
     /** Additive (since 2026-11-11, #34333): measured from 5 decided markets (markets_decided), not_enough_data below, the floor the 0xinsider profile and leaderboards apply before they show a win rate. Below it win_rate is still sent; quote markets_decided instead of win_rate as a rate. Sent with markets_decided. */
     win_rate_status?: "measured" | "not_enough_data";
+    /** Polymarket avatar URL (profileImage); null when none. */
+    profile_image_url: string | null;
   };
   market: {
     /** Prefixed ID (`mkt_...`). */
@@ -5766,6 +5782,8 @@ export type SportLeaderboard = {
     category_numbers: CategoryNumbers;
     /** Additive (#37269; scoped per-sport or per-league since 2026-12-13, #38061): deterministic execution-mode classification over the wallet's settled $20+ sample markets in this sport (or in the requested league when league is set), present from 5 resolved sample markets in that scope and omitted below 5. */
     execution_mode?: LeaderboardExecutionMode;
+    /** Polymarket avatar URL (profileImage); null when none. */
+    profile_image_url: string | null;
   })[];
   /** The order rows are in. edge: by edge_skill, with every wallet whose edge is not ranked, or is held, after the ranked ones. pnl: by realized P&L in the sport or league. win_rate: by the Wilson lower bound of the win rate. */
   sort: "edge" | "pnl" | "win_rate";
@@ -5803,6 +5821,8 @@ export type SuspiciousTrade = {
     prior_markets: number | null;
     /** Why prior_markets holds a count or is null. counted: the exact count. not_counted: the wallet had traded more markets before the fill than the flag records a count for. unknown: the wallet's earlier trading was not loaded when the fill was scored. not_recorded: the flag was scored before the count was recorded. */
     prior_markets_status: "counted" | "not_counted" | "unknown" | "not_recorded";
+    /** Polymarket avatar URL (profileImage); null when none. */
+    profile_image_url: string | null;
   };
   market: {
     id: string;
@@ -6090,6 +6110,8 @@ export type Trader = {
   breakdowns?: TraderBreakdowns;
   /** Whether category_strengths and category_records take the wallet's latest settlements (#36089). Present exactly when expand=categories or expand[]=categories is requested. */
   category_numbers?: CategoryNumbers;
+  /** Polymarket avatar URL (profileImage); null when none. */
+  profile_image_url: string | null;
 };
 
 /** The profile's strategy measures (expand=breakdowns, #32622), the same figures as the wallet profile's Insights and Performance breakdown cards. Every figure counts the wallet's sports and esports markets only, from the same read the profile makes. */
@@ -6296,6 +6318,8 @@ export type TraderCopyTest = {
     preset: "7d" | "30d" | "90d";
     to: string;
   };
+  /** Polymarket avatar URL (profileImage); null when none. */
+  profile_image_url: string | null;
 };
 
 /** Results by the entry price the wallet paid for the side it held, over its settled sports and esports positions with a held entry price. coverage counts the settled positions the buckets leave out, and why. */

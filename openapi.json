@@ -675,6 +675,7 @@
                         "id": "trd_0xabc1230000000000000000000000000000000abc",
                         "address": "0xabc1230000000000000000000000000000000abc",
                         "username": "example_trader",
+                        "profile_image_url": null,
                         "grade": "D",
                         "score": 40.17,
                         "forecast_score": 46.2,
@@ -2610,6 +2611,7 @@
                     "id": "trd_0x2c335066fe58fe9237c3d3dc7b275c2a034a0563",
                     "address": "0x2c335066fe58fe9237c3d3dc7b275c2a034a0563",
                     "username": "Substantial-Service",
+                    "profile_image_url": null,
                     "grade": "S",
                     "execution_mode": {
                       "mode": "mixed",
@@ -3502,7 +3504,8 @@
                           },
                           "sync_status": "synced",
                           "synced_at": "2026-09-10T02:04:30.398422Z",
-                          "username": "example_trader"
+                          "username": "example_trader",
+                          "profile_image_url": null
                         }
                       },
                       "meta": {
@@ -3922,6 +3925,7 @@
                             "id": "trd_0xabc1230000000000000000000000000000000abc",
                             "address": "0xabc1230000000000000000000000000000000abc",
                             "username": "example_trader",
+                            "profile_image_url": null,
                             "grade": "D",
                             "score": 40.17,
                             "forecast_score": 46.2,
@@ -4001,6 +4005,7 @@
                           "data": {
                             "id": "trd_0xdef4560000000000000000000000000000000def",
                             "address": "0xdef4560000000000000000000000000000000def",
+                            "profile_image_url": null,
                             "pnl": {},
                             "stats": {},
                             "sync_status": "unknown",
@@ -9397,6 +9402,7 @@
                             "id": "trd_0xabc1230000000000000000000000000000000abc",
                             "address": "0xabc1230000000000000000000000000000000abc",
                             "username": "example_trader",
+                            "profile_image_url": null,
                             "grade": "F",
                             "grade_at_trade": "F",
                             "grade_at_trade_status": "graded",
@@ -9441,6 +9447,7 @@
                           "trader": {
                             "id": "trd_0xdef4560000000000000000000000000000000def",
                             "address": "0xdef4560000000000000000000000000000000def",
+                            "profile_image_url": null,
                             "grade_at_trade": null,
                             "grade_at_trade_status": "unknown",
                             "first_trade_at": null,
@@ -10042,6 +10049,7 @@
                             "id": "trd_0xabc1230000000000000000000000000000000abc",
                             "address": "0xabc1230000000000000000000000000000000abc",
                             "username": "example_trader",
+                            "profile_image_url": null,
                             "grade": "F",
                             "grade_at_trade": "F",
                             "grade_at_trade_status": "graded",
@@ -10086,6 +10094,7 @@
                           "trader": {
                             "id": "trd_0xdef4560000000000000000000000000000000def",
                             "address": "0xdef4560000000000000000000000000000000def",
+                            "profile_image_url": null,
                             "grade_at_trade": null,
                             "grade_at_trade_status": "unknown",
                             "first_trade_at": null,
@@ -10509,6 +10518,7 @@
                           "id": "trd_0xabc1230000000000000000000000000000000abc",
                           "address": "0xabc1230000000000000000000000000000000abc",
                           "username": "example_trader",
+                          "profile_image_url": null,
                           "grade": "F",
                           "grade_at_trade": "F",
                           "grade_at_trade_status": "graded",
@@ -10881,6 +10891,7 @@
                           "id": "trd_0xabc1230000000000000000000000000000000abc",
                           "address": "0xabc1230000000000000000000000000000000abc",
                           "username": "example_trader",
+                          "profile_image_url": null,
                           "grade": "F",
                           "grade_at_trade": "F",
                           "grade_at_trade_status": "graded",
@@ -16722,6 +16733,7 @@
                             "id": "trd_0x1234567890abcdef1234567890abcdef12345678",
                             "address": "0x1234567890abcdef1234567890abcdef12345678",
                             "username": "example",
+                            "profile_image_url": null,
                             "platform": "polymarket",
                             "grade": "A",
                             "n_resolved": 84,
@@ -17085,6 +17097,7 @@
                           "id": "trd_0x1234567890abcdef1234567890abcdef12345678",
                           "address": "0x1234567890abcdef1234567890abcdef12345678",
                           "username": "example",
+                          "profile_image_url": null,
                           "platform": "polymarket",
                           "grade": "A",
                           "edge_lower_bound": 0.0184,
@@ -17106,6 +17119,7 @@
                           "id": "trd_0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
                           "address": "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
                           "username": null,
+                          "profile_image_url": null,
                           "platform": "polymarket",
                           "grade": "S",
                           "edge_lower_bound": 0.0212,
@@ -17496,6 +17510,7 @@
                           "id": "trd_0x1234567890abcdef1234567890abcdef12345678",
                           "address": "0x1234567890abcdef1234567890abcdef12345678",
                           "username": "example",
+                          "profile_image_url": null,
                           "platform": "polymarket",
                           "grade": "A",
                           "edge_lower_bound": 0.0184,
@@ -17517,6 +17532,7 @@
                           "id": "trd_0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
                           "address": "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
                           "username": null,
+                          "profile_image_url": null,
                           "platform": "polymarket",
                           "grade": "S",
                           "edge_lower_bound": 0.0123,
@@ -27221,6 +27237,7 @@
                           {
                             "address": "0x1111111111111111111111111111111111111111",
                             "display_name": "sharpwallet",
+                            "profile_image_url": null,
                             "grade": "A",
                             "net_usd": 52310.4,
                             "trades": 14,
@@ -27231,6 +27248,7 @@
                           {
                             "address": "0x2222222222222222222222222222222222222222",
                             "display_name": "0x2222...2222",
+                            "profile_image_url": null,
                             "grade": null,
                             "net_usd": -30115.02,
                             "trades": 6,
@@ -27966,6 +27984,7 @@
                           "id": "trd_0xabc1230000000000000000000000000000000abc",
                           "address": "0xabc1230000000000000000000000000000000abc",
                           "username": null,
+                          "profile_image_url": null,
                           "first_trade_at": "2026-09-21T18:04:11Z",
                           "prior_markets": 1,
                           "prior_markets_status": "counted"
@@ -30856,6 +30875,7 @@
                       "trader": {
                         "address": "0x3c5d8e1f2a4b6c7d9e0f1a2b3c4d5e6f7a8b9c0d",
                         "display_name": "northshore",
+                        "profile_image_url": null,
                         "grade": "A"
                       },
                       "market": {
@@ -31977,6 +31997,7 @@
                           "id": "trd_0xabc1230000000000000000000000000000000abc",
                           "address": "0xabc1230000000000000000000000000000000abc",
                           "username": null,
+                          "profile_image_url": null,
                           "first_trade_at": "2026-09-21T18:04:11Z",
                           "prior_markets": 1,
                           "prior_markets_status": "counted"
@@ -48692,6 +48713,10 @@
           "edge_shrunk": {
             "type": ["number", "null"],
             "description": "Empirical-Bayes shrunk pre-kickoff calibration edge pulled toward 0.0 across independent events; primary ranking key when computed (null on rows awaiting recompute)."
+          },
+          "profile_image_url": {
+            "type": ["string", "null"],
+            "description": "Polymarket avatar URL (profileImage); null when none."
           }
         },
         "required": [
@@ -48710,7 +48735,8 @@
           "pnl",
           "as_of",
           "category_numbers",
-          "edge_shrunk"
+          "edge_shrunk",
+          "profile_image_url"
         ]
       },
       "LeaderboardLeagues": {
@@ -48843,7 +48869,8 @@
                 "cost",
                 "roi",
                 "last_category_trade_at",
-                "category_numbers"
+                "category_numbers",
+                "profile_image_url"
               ],
               "properties": {
                 "address": {
@@ -48989,6 +49016,10 @@
                 "execution_mode": {
                   "$ref": "#/components/schemas/LeaderboardExecutionMode",
                   "description": "Additive (#37269; scoped per-sport or per-league since 2026-12-13, #38061): deterministic execution-mode classification over the wallet's settled $20+ sample markets in this sport (or in the requested league when league is set), present from 5 resolved sample markets in that scope and omitted below 5."
+                },
+                "profile_image_url": {
+                  "type": ["string", "null"],
+                  "description": "Polymarket avatar URL (profileImage); null when none."
                 }
               }
             }
@@ -51293,7 +51324,15 @@
       "MarketWalletNet": {
         "type": "object",
         "description": "One wallet's net in the window.",
-        "required": ["address", "display_name", "grade", "net_usd", "trades", "last_traded_at"],
+        "required": [
+          "address",
+          "display_name",
+          "grade",
+          "net_usd",
+          "trades",
+          "last_traded_at",
+          "profile_image_url"
+        ],
         "properties": {
           "address": {
             "type": "string",
@@ -51327,6 +51366,10 @@
             "type": ["string", "null"],
             "format": "date-time",
             "description": "The wallet's newest trade on any market, at or before window_end; null when unknown."
+          },
+          "profile_image_url": {
+            "type": ["string", "null"],
+            "description": "Polymarket avatar URL (profileImage); null when none."
           }
         }
       },
@@ -53279,7 +53322,7 @@
           },
           "trader": {
             "type": "object",
-            "required": ["address", "display_name", "grade"],
+            "required": ["address", "display_name", "grade", "profile_image_url"],
             "properties": {
               "address": {
                 "type": "string",
@@ -53293,6 +53336,10 @@
                 "type": ["string", "null"],
                 "enum": ["S", "A", "B", "C", "D", "F", null],
                 "description": "The trader's grade today; null for an ungraded or untracked wallet."
+              },
+              "profile_image_url": {
+                "type": ["string", "null"],
+                "description": "Polymarket avatar URL (profileImage); null when none."
               }
             }
           },
@@ -56318,7 +56365,7 @@
       },
       "Trader": {
         "type": "object",
-        "required": ["id", "address", "pnl", "stats", "data_quality"],
+        "required": ["id", "address", "pnl", "stats", "data_quality", "profile_image_url"],
         "properties": {
           "id": {
             "type": "string",
@@ -56569,6 +56616,10 @@
           "category_numbers": {
             "$ref": "#/components/schemas/CategoryNumbers",
             "description": "Whether category_strengths and category_records take the wallet's latest settlements (#36089). Present exactly when expand=categories or expand[]=categories is requested."
+          },
+          "profile_image_url": {
+            "type": ["string", "null"],
+            "description": "Polymarket avatar URL (profileImage); null when none."
           }
         }
       },
@@ -57389,7 +57440,7 @@
           },
           "trader": {
             "type": "object",
-            "required": ["id", "address", "first_trade_at", "is_new_wallet"],
+            "required": ["id", "address", "first_trade_at", "is_new_wallet", "profile_image_url"],
             "properties": {
               "id": {
                 "type": "string",
@@ -57444,6 +57495,10 @@
                 "type": "string",
                 "enum": ["measured", "not_enough_data"],
                 "description": "Additive (since 2026-11-11, #34333): measured from 5 decided markets (markets_decided), not_enough_data below, the floor the 0xinsider profile and leaderboards apply before they show a win rate. Below it win_rate is still sent; quote markets_decided instead of win_rate as a rate. Sent with markets_decided."
+              },
+              "profile_image_url": {
+                "type": ["string", "null"],
+                "description": "Polymarket avatar URL (profileImage); null when none."
               }
             }
           },
@@ -57578,7 +57633,8 @@
               "grade_at_trade",
               "grade_at_trade_status",
               "first_trade_at",
-              "is_new_wallet"
+              "is_new_wallet",
+              "profile_image_url"
             ],
             "properties": {
               "id": {
@@ -57613,6 +57669,10 @@
               "is_new_wallet": {
                 "type": ["boolean", "null"],
                 "description": "True when first_trade_at is under 30 days old, the wallets the site's New wallets view shows. Null when first_trade_at is null."
+              },
+              "profile_image_url": {
+                "type": ["string", "null"],
+                "description": "Polymarket avatar URL (profileImage); null when none."
               }
             }
           },
@@ -60165,7 +60225,7 @@
       },
       "LeaderboardEntry": {
         "type": "object",
-        "required": ["id", "address", "platform"],
+        "required": ["id", "address", "platform", "profile_image_url"],
         "properties": {
           "id": {
             "type": "string"
@@ -60254,6 +60314,10 @@
           "execution_mode": {
             "$ref": "#/components/schemas/LeaderboardExecutionMode",
             "description": "Additive (since 2026-12-01, #37269): deterministic execution-mode classification over the wallet's settled sports and esports $20+ sample markets (pregame_directional, in_play, two_sided, endgame_harvester, or mixed). Present from 5 resolved sample markets; omitted below 5."
+          },
+          "profile_image_url": {
+            "type": ["string", "null"],
+            "description": "Polymarket avatar URL (profileImage); null when none."
           }
         }
       },
@@ -61533,7 +61597,16 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["id", "address", "username", "grade", "side", "token_id", "size_usd"],
+              "required": [
+                "id",
+                "address",
+                "username",
+                "grade",
+                "side",
+                "token_id",
+                "size_usd",
+                "profile_image_url"
+              ],
               "properties": {
                 "id": {
                   "type": "string"
@@ -61559,6 +61632,10 @@
                 "size_usd": {
                   "type": "number",
                   "description": "The wallet's net position on side (YES shares minus NO shares, or the reverse) valued at the stored mark: the YES price for YES, one minus it for NO. At least 25. Read at the wallet's last sync, so oldest_snapshot_as_of dates the roster (#36883)."
+                },
+                "profile_image_url": {
+                  "type": ["string", "null"],
+                  "description": "Polymarket avatar URL (profileImage); null when none."
                 }
               }
             }
@@ -62125,7 +62202,8 @@
               "username",
               "first_trade_at",
               "prior_markets",
-              "prior_markets_status"
+              "prior_markets_status",
+              "profile_image_url"
             ],
             "properties": {
               "id": {
@@ -62152,6 +62230,10 @@
                 "type": "string",
                 "enum": ["counted", "not_counted", "unknown", "not_recorded"],
                 "description": "Why prior_markets holds a count or is null. counted: the exact count. not_counted: the wallet had traded more markets before the fill than the flag records a count for. unknown: the wallet's earlier trading was not loaded when the fill was scored. not_recorded: the flag was scored before the count was recorded."
+              },
+              "profile_image_url": {
+                "type": ["string", "null"],
+                "description": "Polymarket avatar URL (profileImage); null when none."
               }
             }
           },
@@ -64159,7 +64241,7 @@
           },
           "trader": {
             "type": "object",
-            "required": ["id", "address"],
+            "required": ["id", "address", "profile_image_url"],
             "properties": {
               "id": {
                 "type": "string",
@@ -64193,6 +64275,10 @@
               "markets_traded": {
                 "type": "integer",
                 "description": "Sports and esports markets on the wallet's record, pnl.in_scope.markets on GET /api/v1/trader/{address}. Since 2026-10-27 it no longer counts other markets (#29953). Absent when the wallet has no record."
+              },
+              "profile_image_url": {
+                "type": ["string", "null"],
+                "description": "Polymarket avatar URL (profileImage); null when none."
               }
             }
           },
@@ -64704,6 +64790,10 @@
                 "type": "string"
               }
             }
+          },
+          "profile_image_url": {
+            "type": ["string", "null"],
+            "description": "Polymarket avatar URL (profileImage); null when none."
           }
         },
         "required": [
@@ -64717,7 +64807,8 @@
           "interval_95",
           "status",
           "min_buys",
-          "examples"
+          "examples",
+          "profile_image_url"
         ],
         "description": "Prospective follower copy test over one wallet's large buys (#37269)."
       },
