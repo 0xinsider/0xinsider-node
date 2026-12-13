@@ -2268,6 +2268,10 @@ export type GameSharpMoneyVerdict = {
   label: string;
   pct: number;
 } | {
+  kind: "fades";
+  label: string;
+  pct: number;
+} | {
   kind: "unavailable";
 } | {
   divergence_pts: number;
@@ -3068,8 +3072,10 @@ export type MarketHolder = {
   is_bot?: boolean;
   /** The wallet's X handle without the @, when linked. */
   x_username?: string | null;
-  /** True when the wallet is subject to the $5,000 automated-wallet and market-maker directional floor (markets_traded >= 10,000, primary_type in market_maker, arbitrage_bot, or two_sided, or sub_traits contains two_sided). null on historical rosters stored before this field existed. */
+  /** True when the wallet faces the $5,000 automated/MM directional floor (markets_traded >= 10,000 or two_sided/market_maker/arbitrage_bot). null on rosters stored before this field. */
   is_bot_or_mm: boolean | null;
+  /** True when the wallet is excluded from directional S/A totals (two_sided/MM/arb bot or negative-pregame in_play wallet). null on historical rosters stored before this field. */
+  excluded_from_directional_money: boolean | null;
 };
 
 export type MarketHoldersMarket = {
