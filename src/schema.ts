@@ -930,6 +930,10 @@ export type EdgeHunterObservationPlaceExit = {
   left_position: number | null;
   /** Why the stay ended, in the funnel's names: capacity_limited when more-held markets took the places, provider_excluded when the provider stopped its game or its price is decided, primary_slate_candidate when view=signals lists the market, resolved, provider_closed or missing_stored_market when it left the market universe, and any other funnel terminal, such as no_current_graded_holder. null only for a stay that stopped being a wider_holder candidate before this reason was recorded. */
   reason: EdgeHunterObservationTerminalReason | null;
+  /** The backed outcome midpoint price the wider_holder card last showed during this stay before it ended. null when the stay emitted no card, when the previous card ledger was unavailable, or for exits recorded before this field existed. */
+  price: number | null;
+  /** The backed outcome label the wider_holder card last showed during this stay before it ended. null when the stay emitted no card, when the previous card ledger was unavailable, or for exits recorded before this field existed. */
+  side: string | null;
 };
 
 /** Full Edge Hunter observations list envelope. Required degradation_reasons explains the source-generation verdict; required coverage distinguishes source input, intentional capacity exclusions, source emissions, incomplete holder scans, selection and the returned page. The view literal distinguishes advanced collections, including empty pages. */
@@ -964,7 +968,7 @@ export type EdgeHunterObservationsResponse = {
 };
 
 /** Closed 26-value terminal-reason vocabulary for the accountable Edge Hunter observation funnel. capacity_limited is intentional bounded provider-work admission and does not itself set the snapshot degraded. board_source_unavailable is a completed board-source failure; board_deadline_unavailable means live-board work missed either an internal configured-scope deadline or the outer fair-wave deadline; both classify only already-started rows, so for the upcoming source read funnel.sports[].board_upcoming_status instead; provider_unavailable is reserved for a holder read sent to the provider that failed, with no reusable holder page; holder_deadline_unavailable is holder cache/provider absolute-deadline exhaustion or a holder read local capacity never sent, with no reusable holder page. */
-export type EdgeHunterObservationTerminalReason = "outside_horizon" | "resolved" | "provider_closed" | "provider_excluded" | "invalid_market" | "missing_token" | "missing_stored_market" | "not_provider_live" | "board_source_unavailable" | "board_deadline_unavailable" | "primary_slate_candidate" | "zero_indexed_holder_research" | "capacity_limited" | "provider_unavailable" | "holder_deadline_unavailable" | "holder_computation_unavailable" | "holder_scan_incomplete" | "no_current_graded_holder" | "split_holder_pile" | "game_conflict" | "price_unavailable" | "wider_holder_emitted" | "in_play_emitted" | "in_play_stale_observed" | "in_play_directional_unavailable" | "internal_unclassified";
+export type EdgeHunterObservationTerminalReason = "outside_horizon" | "resolved" | "provider_closed" | "provider_excluded" | "invalid_market" | "missing_token" | "missing_stored_market" | "not_provider_live" | "board_source_unavailable" | "board_deadline_unavailable" | "primary_slate_candidate" | "zero_indexed_holder_research" | "capacity_limited" | "provider_unavailable" | "holder_deadline_unavailable" | "holder_computation_unavailable" | "holder_scan_incomplete" | "no_current_graded_holder" | "split_holder_pile" | "game_conflict" | "price_unavailable" | "wider_holder_emitted" | "in_play_emitted" | "in_play_stale_observed" | "in_play_directional_unavailable" | "internal_unclassified" | "price_at_ceiling";
 
 /** One provider outcome in fixed YES/NO order, including its frozen token identity and independently observed quote. Null current_price means no verified current quote is available. */
 export type EdgeHunterOutcome = {
@@ -3064,6 +3068,8 @@ export type MarketHolder = {
   is_bot?: boolean;
   /** The wallet's X handle without the @, when linked. */
   x_username?: string | null;
+  /** True when the wallet is subject to the $5,000 automated-wallet and market-maker directional floor (markets_traded >= 10,000, primary_type in market_maker, arbitrage_bot, or two_sided, or sub_traits contains two_sided). null on historical rosters stored before this field existed. */
+  is_bot_or_mm: boolean | null;
 };
 
 export type MarketHoldersMarket = {
