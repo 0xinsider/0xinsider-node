@@ -3983,7 +3983,7 @@ export type PickOfTheDayArchiveDay = {
   unit_score?: number;
   /** unit_score pre-formatted as signed units to two decimals (for example +1.24u or -2.00u), by the same formatter the per-pick unit_score_display and hit_rate.unit_score_display use. Present exactly when unit_score is; unit_score is the source value. */
   unit_score_display?: string;
-  /** win when every decided pick on the day won, loss when every one lost, over at least three decided (win or loss) picks with nothing pending. Omitted for every other day. A void is not a result: it neither lifts a day over the floor nor spoils a sweep. */
+  /** Crown day (win) or Wipeout (loss) marker on a settled day (pending == 0) with at least 3 decided picks: win when losses == 0 or valued net profit reaches +5.0u or more; loss when wins == 0 or valued net profit falls to -5.0u or worse. Omitted for every other day. Void picks do not count toward the 3-pick floor or spoil a sweep. */
   sweep?: "win" | "loss";
 };
 
@@ -4807,6 +4807,7 @@ export type PickOfTheDayStatsDay = {
   net_profit_usd?: number;
   pending: number;
   picks: number;
+  /** Crown day (win) or Wipeout (loss) marker on a settled day (pending == 0) with at least 3 decided picks: win when losses == 0 or valued net profit reaches +5.0u or more; loss when wins == 0 or valued net profit falls to -5.0u or worse. Omitted for every other day. Void picks do not count toward the 3-pick floor or spoil a sweep. */
   sweep?: "win" | "loss";
   unit_score?: number;
   unit_score_display?: string;
@@ -4877,11 +4878,16 @@ export type PickOfTheDayStatsRecords = {
   longest_losing_day_streak?: PickOfTheDayStatsDayStreak;
   longest_winning_day_streak?: PickOfTheDayStatsDayStreak;
   sweeps: {
+    /** Count of Crown days: settled days with at least min_decided decided picks where losses == 0 or valued net profit reached +unit_threshold or more. */
     clean_sweeps: number;
     latest_clean_sweep?: PickOfTheDayStatsSweepEntry;
     latest_wipeout?: PickOfTheDayStatsSweepEntry;
+    /** Minimum decided (win or loss) picks required on a settled day before it can qualify as a Crown day or Wipeout (3). */
     min_decided: number;
+    /** Count of Wipeouts: settled days with at least min_decided decided picks where wins == 0 or valued net profit fell to -unit_threshold or worse. */
     wipeouts: number;
+    /** Absolute net-unit threshold (5.0) required for a non-sweep Crown day (>= +5.0u) or non-winless Wipeout (<= -5.0u). */
+    unit_threshold: number;
   };
   winning_days?: {
     flat: number;
@@ -4978,6 +4984,10 @@ export type PickOfTheDayStatsSweepEntry = {
   date_display: string;
   losses: number;
   wins: number;
+  /** Net units for the day across valued decided picks. Omitted when the day has no valued picks. */
+  unit_score?: number;
+  /** Signed two-decimal net-unit string matching unit_score (for example +6.43u or -8.99u). Present exactly when unit_score is. */
+  unit_score_display?: string;
 };
 
 export type PickOfTheDayStatsVoid = {
