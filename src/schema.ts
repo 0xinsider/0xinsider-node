@@ -3781,7 +3781,7 @@ export type PickOfTheDay = {
   entry_price_note?: string;
   /** Pre-formatted backed_price as cents-on-the-dollar odds, to ONE decimal: "62.0c" / "99.9c". Never rounded to a whole cent -- a 99.9c favorite is not a 100c certainty. Convenience only; backed_price is the source value. Omitted when backed_price is. */
   odds_display?: string;
-  /** The flat stake the published record puts on every pick, in USD: 1000 since 2026-09-22 (it was 100 before). Present exactly when return_usd is, so a reader never has to know the stake from anywhere else. */
+  /** The stake this pick was valued at, in USD: stake_units * 1000 since 2026-09-22 (1000 for 1u Sharp and earlier flat-stake picks, 1500 for 1.5u Epic, 3500 for 3.5u Legendary, 10000 for 10u Mythic; flat 100 before 2026-09-22). Present exactly when return_usd is (valued settled picks; omitted or null while pending or on a void). */
   stake_usd?: number;
   /** Gross return of stake_usd at the frozen midpoint price (stake_usd / backed_price). A real fill pays the ask, so an executed stake usually returns a little less. Omitted with backed_price. */
   return_usd?: number;
@@ -3801,7 +3801,7 @@ export type PickOfTheDay = {
   clv_display?: string;
   /** Backend-owned CLV formula text with the entry probability, close probability, and rounded result. Provider timestamps remain private. */
   clv_explanation?: string;
-  /** Net return for the pick in stake units (return_usd / stake_usd - 1); one unit is one stake_usd stake, and the figure is the same under any stake size. Omitted when the outcome is not valued. */
+  /** Net return for the pick in base units: (return_usd - stake_usd) / 1000, where 1u is $1,000 and each pick stakes stake_units (1u Sharp and earlier flat-stake picks, 1.5u Epic, 3.5u Legendary, 10u Mythic). Omitted when the outcome is not valued. */
   unit_score?: number;
   /** Backend-formatted signed unit score, present exactly when unit_score is present. */
   unit_score_display?: string;
@@ -4001,7 +4001,7 @@ export type PickOfTheDayArchiveEntry = {
   outcome_display?: string;
   /** When outcome was LAST written to a settled value (RFC3339 UTC), the same instant the commitment ledger publishes. It moves with a corrected market re-mapping an already-settled pick. Omitted (not null) for a pending pick and for a pick that settled before the instant was recorded, so absence means the instant is unknown, never that the pick is unsettled -- outcome answers that. Additive and optional for mixed-version client compatibility. */
   resolved_at?: string;
-  /** The flat stake this row was valued at, in USD: 1000 since 2026-09-22 (100 before). Every row of the record is valued at the current stake, including picks published before the change. Present exactly when return_usd is. */
+  /** The stake this row was valued at, in USD: stake_units * 1000 since 2026-09-22 (1000 for 1u Sharp and earlier flat-stake rows, 1500 for 1.5u Epic, 3500 for 3.5u Legendary, 10000 for 10u Mythic; flat 100 before 2026-09-22). Present exactly when return_usd is (valued settled picks; omitted while pending or on a void). */
   stake_usd?: number;
   /** Gross return of stake_usd on this resolved pick: a win returns stake_usd / backed_price and a loss returns 0. A loss always returns 0 (the whole stake is lost regardless of price). The operand is published beside it as backed_price on every row that carries a return, so the entry never has to be recovered by inverting this number. Omitted (not null) for a still-pending pick, for a void (the market settled with no winner, or the game was suspended or postponed and not completed within 72 hours of kickoff, so the pick is not staked) and for a resolved WIN with no frozen price (a win's payout needs the price); mirrors the backend skip-when-absent behavior and the route-client optional (non-nullable) schema. */
   return_usd?: number;
@@ -4027,7 +4027,7 @@ export type PickOfTheDayArchiveEntry = {
   clv_status?: string;
   /** Backend-owned CLV evidence basis. Source-null price-match bases preserve unknown original provenance. `historical_provider_nearby_price_match` requires a matching Polymarket point within five minutes before publication. */
   clv_basis?: string;
-  /** Net return for this pick in stake units (return_usd / stake_usd - 1), where one unit is one stake_usd stake; the same figure under any stake size. Omitted when the backed side is withheld or the pick is not valued. */
+  /** Net return for this pick in base units: (return_usd - stake_usd) / 1000, where 1u is $1,000 and each pick stakes stake_units (1u Sharp and earlier flat-stake rows, 1.5u Epic, 3.5u Legendary, 10u Mythic). Omitted when the backed side is withheld or the pick is not valued. */
   unit_score?: number;
   /** Backend-formatted signed unit score, present exactly when unit_score is present. */
   unit_score_display?: string;
@@ -4253,11 +4253,11 @@ export type PickOfTheDayHitRate = {
   void: number;
   /** Number of picks still pending resolution (excluded from the hit rate). */
   pending: number;
-  /** The flat stake every money figure here assumes, in USD: 1000 since 2026-09-22 (100 before). Always present. */
+  /** Base unit size in USD for the record's money figures: 1000 per unit (1u) since 2026-09-22 (100 before). Each valued settled pick stakes stake_units * stake_usd (1u on Sharp and pre-2026-12-12 picks, 1.5u Epic, 3.5u Legendary, 10u Mythic). Always present. */
   stake_usd: number;
-  /** Cumulative profit (USD) of a stake_usd-per-pick strategy over visible valued settled picks: a priced win pays stake_usd/backed_price - stake_usd, every visible loss pays -stake_usd independent of price. A void is not staked and adds nothing. An unpriced visible win and a current non-Insider row whose price is gated remain in wins/losses but are excluded from price-derived totals. */
+  /** Cumulative profit (USD) over visible valued settled picks using each pick's stake_usd (stake_units * 1000): a priced win pays pick_stake_usd/backed_price - pick_stake_usd, every visible loss pays -pick_stake_usd independent of price. A void is not staked and adds nothing. An unpriced visible win and a current non-Insider row whose price is gated remain in wins/losses but are excluded from price-derived totals. */
   net_profit_usd: number;
-  /** Total staked (USD) = stake_usd * count of visible valued settled picks: every visible loss and every priced win. Voids, unpriced wins and current non-Insider rows whose price is gated are excluded. */
+  /** Total staked (USD), the sum of each visible valued settled pick's stake_usd (stake_units * 1000): every visible loss and every priced win. Voids, unpriced wins and current non-Insider rows whose price is gated are excluded. */
   staked_usd: number;
   /** Return on the staked amount as a percentage (net_profit_usd / staked_usd * 100, to 1 decimal); 0 when nothing is staked. */
   roi_pct: number;
@@ -4309,7 +4309,7 @@ export type PickOfTheDayHitRate = {
   series: {
     /** The decided pick's publish date (YYYY-MM-DD). */
     date: string;
-    /** Running cumulative stake_usd-per-pick profit (USD) through this pick; valued losses and priced wins are booked, while a non-valued decided row carries profit forward unchanged. */
+    /** Running cumulative profit (USD) through this pick using each pick's stake_usd (stake_units * 1000); valued losses and priced wins are booked, while a non-valued decided row carries profit forward unchanged. */
     net_profit_usd: number;
     /** Running rolling hit rate (wins / decided * 100, to 1 decimal) through this pick. */
     hit_rate_pct: number;

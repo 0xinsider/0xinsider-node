@@ -14299,7 +14299,7 @@
       "get": {
         "operationId": "getPickOfTheDayStats",
         "summary": "Get the Pick of the Day track-record breakdown",
-        "description": "The figures behind the stats page, computed from the same rows the archive publishes: the hit rate, the win rate the market expected at publication, flat-stake outcome stats (drawdown, rolling form, profit factor, concentration), and buckets by day, sport, category, access group, month, entry-price band, market type and totals side, plus streaks, records and every void pick. Withdrawn picks are outside every figure, as in the archive. `ask_comparison` is the record at the ask: the settled picks that recorded the best ask at publication (since 2026-10-17), valued at the midpoint the record uses and at that ask, before fees. The record itself stays at the midpoint. Pro reads the Pro view; Max counts every selection whose backed side Max sees.\n\n`view=summary` drops the five sections that grow with the record (`series`, `days`, `categories`, `months` and `voids`; the first four were 127,020 of the 151,774 bytes on 2026-11-03), and `sections` returns exactly the sections named, `series` among them as its own top-level key. Both add `view` and `sections` to the body; the default `view=full` body is unchanged. The MCP tool defaults to the summary.",
+        "description": "The figures behind the stats page, computed from the same rows the archive publishes: the hit rate, the win rate the market expected at publication, tier-weighted outcome stats (drawdown, rolling form, profit factor, concentration at each pick's stake_units * $1,000 stake), and buckets by day, sport, category, access group, month, entry-price band, market type and totals side, plus streaks, records and every void pick. Withdrawn picks are outside every figure, as in the archive. `ask_comparison` is the record at the ask: the settled picks that recorded the best ask at publication (since 2026-10-17), valued at the midpoint the record uses and at that ask, before fees. The record itself stays at the midpoint. Pro reads the Pro view; Max counts every selection whose backed side Max sees.\n\n`view=summary` drops the five sections that grow with the record (`series`, `days`, `categories`, `months` and `voids`; the first four were 127,020 of the 151,774 bytes on 2026-11-03), and `sections` returns exactly the sections named, `series` among them as its own top-level key. Both add `view` and `sections` to the body; the default `view=full` body is unchanged. The MCP tool defaults to the summary.",
         "tags": ["Pick of the Day"],
         "parameters": [
           {
@@ -58325,7 +58325,7 @@
           },
           "stake_usd": {
             "type": "number",
-            "description": "The flat stake the published record puts on every pick, in USD: 1000 since 2026-09-22 (it was 100 before). Present exactly when return_usd is, so a reader never has to know the stake from anywhere else."
+            "description": "The stake this pick was valued at, in USD: stake_units * 1000 since 2026-09-22 (1000 for 1u Sharp and earlier flat-stake picks, 1500 for 1.5u Epic, 3500 for 3.5u Legendary, 10000 for 10u Mythic; flat 100 before 2026-09-22). Present exactly when return_usd is (valued settled picks; omitted or null while pending or on a void)."
           },
           "return_usd": {
             "type": "number",
@@ -58365,7 +58365,7 @@
           },
           "unit_score": {
             "type": "number",
-            "description": "Net return for the pick in stake units (return_usd / stake_usd - 1); one unit is one stake_usd stake, and the figure is the same under any stake size. Omitted when the outcome is not valued."
+            "description": "Net return for the pick in base units: (return_usd - stake_usd) / 1000, where 1u is $1,000 and each pick stakes stake_units (1u Sharp and earlier flat-stake picks, 1.5u Epic, 3.5u Legendary, 10u Mythic). Omitted when the outcome is not valued."
           },
           "unit_score_display": {
             "type": "string",
@@ -59304,7 +59304,7 @@
           },
           "stake_usd": {
             "type": "number",
-            "description": "The flat stake this row was valued at, in USD: 1000 since 2026-09-22 (100 before). Every row of the record is valued at the current stake, including picks published before the change. Present exactly when return_usd is."
+            "description": "The stake this row was valued at, in USD: stake_units * 1000 since 2026-09-22 (1000 for 1u Sharp and earlier flat-stake rows, 1500 for 1.5u Epic, 3500 for 3.5u Legendary, 10000 for 10u Mythic; flat 100 before 2026-09-22). Present exactly when return_usd is (valued settled picks; omitted while pending or on a void)."
           },
           "return_usd": {
             "type": "number",
@@ -59357,7 +59357,7 @@
           },
           "unit_score": {
             "type": "number",
-            "description": "Net return for this pick in stake units (return_usd / stake_usd - 1), where one unit is one stake_usd stake; the same figure under any stake size. Omitted when the backed side is withheld or the pick is not valued."
+            "description": "Net return for this pick in base units: (return_usd - stake_usd) / 1000, where 1u is $1,000 and each pick stakes stake_units (1u Sharp and earlier flat-stake rows, 1.5u Epic, 3.5u Legendary, 10u Mythic). Omitted when the backed side is withheld or the pick is not valued."
           },
           "unit_score_display": {
             "type": "string",
@@ -59516,15 +59516,15 @@
           },
           "stake_usd": {
             "type": "number",
-            "description": "The flat stake every money figure here assumes, in USD: 1000 since 2026-09-22 (100 before). Always present."
+            "description": "Base unit size in USD for the record's money figures: 1000 per unit (1u) since 2026-09-22 (100 before). Each valued settled pick stakes stake_units * stake_usd (1u on Sharp and pre-2026-12-12 picks, 1.5u Epic, 3.5u Legendary, 10u Mythic). Always present."
           },
           "net_profit_usd": {
             "type": "number",
-            "description": "Cumulative profit (USD) of a stake_usd-per-pick strategy over visible valued settled picks: a priced win pays stake_usd/backed_price - stake_usd, every visible loss pays -stake_usd independent of price. A void is not staked and adds nothing. An unpriced visible win and a current non-Insider row whose price is gated remain in wins/losses but are excluded from price-derived totals."
+            "description": "Cumulative profit (USD) over visible valued settled picks using each pick's stake_usd (stake_units * 1000): a priced win pays pick_stake_usd/backed_price - pick_stake_usd, every visible loss pays -pick_stake_usd independent of price. A void is not staked and adds nothing. An unpriced visible win and a current non-Insider row whose price is gated remain in wins/losses but are excluded from price-derived totals."
           },
           "staked_usd": {
             "type": "number",
-            "description": "Total staked (USD) = stake_usd * count of visible valued settled picks: every visible loss and every priced win. Voids, unpriced wins and current non-Insider rows whose price is gated are excluded."
+            "description": "Total staked (USD), the sum of each visible valued settled pick's stake_usd (stake_units * 1000): every visible loss and every priced win. Voids, unpriced wins and current non-Insider rows whose price is gated are excluded."
           },
           "roi_pct": {
             "type": "number",
@@ -59633,7 +59633,7 @@
                 },
                 "net_profit_usd": {
                   "type": "number",
-                  "description": "Running cumulative stake_usd-per-pick profit (USD) through this pick; valued losses and priced wins are booked, while a non-valued decided row carries profit forward unchanged."
+                  "description": "Running cumulative profit (USD) through this pick using each pick's stake_usd (stake_units * 1000); valued losses and priced wins are booked, while a non-valued decided row carries profit forward unchanged."
                 },
                 "hit_rate_pct": {
                   "type": "number",
