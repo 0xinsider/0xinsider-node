@@ -13727,7 +13727,7 @@
       "get": {
         "operationId": "getPickOfTheDayArchive",
         "summary": "Get the Pick of the Day track record",
-        "description": "Returns published picks that have not been withdrawn, with their outcome, modeled return, unit score, closing-line value, and cumulative record. Resolved game details and results are public. For unauthorized unresolved selections, game identity, category, image, publication time, and backed facts are omitted; `required_tier` and `backed_side_locked` provide an upgrade action. Pro includes the designated free selection and the first four non-free selections in publication order, five in total. Max opens every available selection, up to twenty-five.\n\nStable `pick_id` values identify selections. Historical picks retain their original IDs, order, and proof bytes. `publication_order` describes presentation and `is_free_selection` records access designation; neither is a quality rating. New selections use a neutral presentation order, while standing selections retain their identity, slot, and release schedule.\n\nEach row carries measured CLV or the reason it was not measured. Coverage is the share of resolved picks published before kickoff that have measured CLV. A post-kickoff publication is `not_applicable`.\n\nWithdrawn recommendations are excluded from archive rows, daily counts, and all track-record statistics, including CLV, financial aggregates, and the cumulative series. Later market settlement does not restore them to the archive. The public ledger retains every published commitment under its original pick_id and proof bytes. Request and response fields are unchanged.\n\n`view=summary` returns the headline record (`hit_rate` without its per-pick `series`) and one page of short rows; `limit` and `cursor` page `picks` in either view and add `page` (`limit`, `returned`, `total`, `has_more`, `next_cursor`). A request with none of the three is the whole record, unchanged: 1,124,089 bytes for 888 picks on 2026-11-03. The MCP tool defaults to the summary.\n\nRows name the game by `matchup` and the side by `pick_outcome_label` only. To draw a pick with both teams' full names and crests, read `GET /api/v1/pick-of-the-day?pick_id=<pick_id>`: its `sports_context.yes_team` and `no_team` carry `full_name`, `short_label`, `logo` and the `logo_mark_dark`, `logo_mark_light` and `logo_mark_measured` plate flags, and its `event_slug` names the game for `GET /api/v1/games/{event_slug}`.",
+        "description": "Returns published picks that have not been withdrawn, with their outcome, modeled return, unit score, closing-line value, and cumulative record. Resolved game details and results are public. For unauthorized unresolved selections, game identity, category, image, publication time, and backed facts are omitted; `required_tier` and `backed_side_locked` provide an upgrade action. Pro includes the designated free selection and the first four non-free selections in publication order, five in total. Max opens every available selection, up to twenty-five.\n\nStable `pick_id` values identify selections. Historical picks retain their original IDs, order, and proof bytes. `publication_order` describes presentation and `is_free_selection` records access designation; neither is a quality rating. New selections use a neutral presentation order, while standing selections retain their identity, slot, and release schedule.\n\nEach row carries measured CLV or the reason it was not measured. Coverage is the share of resolved picks published before kickoff that have measured CLV. A post-kickoff publication is `not_applicable`.\n\nWithdrawn recommendations are excluded from archive rows, daily counts, and all track-record statistics, including CLV, financial aggregates, and the cumulative series. Later market settlement does not restore them to the archive. The public ledger retains every published commitment under its original pick_id and proof bytes. Request and response fields are unchanged.\n\nMeasured card rarity drop rates in `drop_rates` and `seasons[].drop_rates` count only picks published under the live card rarity system from `2026-12-13T00:02:07Z` onward; overall `hit_rate`, `days`, and `seasons[]` record totals continue to cover all published picks.\n\n`view=summary` returns the headline record (`hit_rate` without its per-pick `series`) and one page of short rows; `limit` and `cursor` page `picks` in either view and add `page` (`limit`, `returned`, `total`, `has_more`, `next_cursor`). A request with none of the three is the whole record, unchanged: 1,124,089 bytes for 888 picks on 2026-11-03. The MCP tool defaults to the summary.\n\nRows name the game by `matchup` and the side by `pick_outcome_label` only. To draw a pick with both teams' full names and crests, read `GET /api/v1/pick-of-the-day?pick_id=<pick_id>`: its `sports_context.yes_team` and `no_team` carry `full_name`, `short_label`, `logo` and the `logo_mark_dark`, `logo_mark_light` and `logo_mark_measured` plate flags, and its `event_slug` names the game for `GET /api/v1/games/{event_slug}`.",
         "tags": ["Pick of the Day"],
         "parameters": [
           {
@@ -14310,7 +14310,7 @@
       "get": {
         "operationId": "getPickOfTheDayStats",
         "summary": "Get the Pick of the Day track-record breakdown",
-        "description": "The figures behind the stats page, computed from the same rows the archive publishes: the hit rate, the win rate the market expected at publication, tier-weighted outcome stats (drawdown, rolling form, profit factor, concentration at each pick's stake_units * $1,000 stake), and buckets by day, sport, category, access group, month, entry-price band, market type and totals side, plus streaks, records and every void pick. Withdrawn picks are outside every figure, as in the archive. `ask_comparison` is the record at the ask: the settled picks that recorded the best ask at publication (since 2026-10-17), valued at the midpoint the record uses and at that ask, before fees. The record itself stays at the midpoint. Pro reads the Pro view; Max counts every selection whose backed side Max sees.\n\n`view=summary` drops the five sections that grow with the record (`series`, `days`, `categories`, `months` and `voids`; the first four were 127,020 of the 151,774 bytes on 2026-11-03), and `sections` returns exactly the sections named, `series` among them as its own top-level key. Both add `view` and `sections` to the body; the default `view=full` body is unchanged. The MCP tool defaults to the summary.",
+        "description": "The figures behind the stats page, computed from the same rows the archive publishes: the hit rate, the win rate the market expected at publication, tier-weighted outcome stats (drawdown, rolling form, profit factor, concentration at each pick's stake_units * $1,000 stake), and buckets by day, sport, category, access group, card rarity, month, entry-price band, market type and totals side, plus streaks, records and every void pick. Withdrawn picks are outside every figure, as in the archive. `ask_comparison` is the record at the ask: the settled picks that recorded the best ask at publication (since 2026-10-17), valued at the midpoint the record uses and at that ask, before fees. The record itself stays at the midpoint. Card rarity aggregates (`rarities`, `rarity_performance`, `drop_rates`, and `seasons[].drop_rates`) count only picks published under the live card rarity system from `2026-12-13T00:02:07Z` onward, keeping all four ordered tiers (`sharp`, `epic`, `legendary`, `mythic`) present even when a tier has zero drops; overall `hit_rate` and all non-rarity breakdowns remain the full published track record. Pro reads the Pro view; Max counts every selection whose backed side Max sees.\n\n`view=summary` drops the five sections that grow with the record (`series`, `days`, `categories`, `months` and `voids`; the first four were 127,020 of the 151,774 bytes on 2026-11-03), and `sections` returns exactly the sections named, `series` among them as its own top-level key. Both add `view` and `sections` to the body; the default `view=full` body is unchanged. The MCP tool defaults to the summary.",
         "tags": ["Pick of the Day"],
         "parameters": [
           {
@@ -15320,13 +15320,16 @@
                           },
                           "sweeps": {
                             "min_decided": 3,
+                            "unit_threshold": 5,
                             "clean_sweeps": 5,
                             "wipeouts": 0,
                             "latest_clean_sweep": {
                               "date": "2026-09-18",
                               "date_display": "Sep 18, 2026",
                               "wins": 6,
-                              "losses": 0
+                              "losses": 0,
+                              "unit_score": 1.57,
+                              "unit_score_display": "+1.57u"
                             }
                           }
                         }
@@ -49587,7 +49590,8 @@
           },
           "sweep": {
             "type": "string",
-            "enum": ["win", "loss"]
+            "enum": ["win", "loss"],
+            "description": "Crown day (win) or Wipeout (loss) marker on a settled day (pending == 0) with at least 3 decided picks: win when losses == 0 or valued net profit reaches +5.0u or more; loss when wins == 0 or valued net profit falls to -5.0u or worse. Omitted for every other day. Void picks do not count toward the 3-pick floor or spoil a sweep."
           },
           "unit_score": {
             "type": "number"
@@ -49943,10 +49947,11 @@
           },
           "sweeps": {
             "type": "object",
-            "required": ["min_decided", "clean_sweeps", "wipeouts"],
+            "required": ["min_decided", "clean_sweeps", "wipeouts", "unit_threshold"],
             "properties": {
               "clean_sweeps": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Count of Crown days: settled days with at least min_decided decided picks where losses == 0 or valued net profit reached +unit_threshold or more."
               },
               "latest_clean_sweep": {
                 "$ref": "#/components/schemas/PickOfTheDayStatsSweepEntry"
@@ -49955,10 +49960,16 @@
                 "$ref": "#/components/schemas/PickOfTheDayStatsSweepEntry"
               },
               "min_decided": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Minimum decided (win or loss) picks required on a settled day before it can qualify as a Crown day or Wipeout (3)."
               },
               "wipeouts": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Count of Wipeouts: settled days with at least min_decided decided picks where wins == 0 or valued net profit fell to -unit_threshold or worse."
+              },
+              "unit_threshold": {
+                "type": "number",
+                "description": "Absolute net-unit threshold (5.0) required for a non-sweep Crown day (>= +5.0u) or non-winless Wipeout (<= -5.0u)."
               }
             }
           },
@@ -59285,7 +59296,7 @@
           "sweep": {
             "type": "string",
             "enum": ["win", "loss"],
-            "description": "win when every decided pick on the day won, loss when every one lost, over at least three decided (win or loss) picks with nothing pending. Omitted for every other day. A void is not a result: it neither lifts a day over the floor nor spoils a sweep."
+            "description": "Crown day (win) or Wipeout (loss) marker on a settled day (pending == 0) with at least 3 decided picks: win when losses == 0 or valued net profit reaches +5.0u or more; loss when wins == 0 or valued net profit falls to -5.0u or worse. Omitted for every other day. Void picks do not count toward the 3-pick floor or spoil a sweep."
           }
         }
       },
@@ -69708,6 +69719,14 @@
           },
           "wins": {
             "type": "integer"
+          },
+          "unit_score": {
+            "type": "number",
+            "description": "Net units for the day across valued decided picks. Omitted when the day has no valued picks."
+          },
+          "unit_score_display": {
+            "type": "string",
+            "description": "Signed two-decimal net-unit string matching unit_score (for example +6.43u or -8.99u). Present exactly when unit_score is."
           }
         }
       },
