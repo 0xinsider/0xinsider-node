@@ -1347,7 +1347,7 @@ export type ExactDecimal = {
   basis: string;
 };
 
-/** Deterministic execution-mode label (#37253). Evaluated in order over at least 5 resolved sports and esports $20+ sample markets: two_sided when two_sided_share >= 0.50; else endgame_harvester when avg_entry_price >= 0.93 with at least 5 one-sided calibration markets; else pregame_directional when pregame_share >= 0.60; else in_play when pregame_share <= 0.25 with at least 5 one-sided calibration markets; else mixed. */
+/** Deterministic execution-mode label (#37253, #38061). Evaluated in order over at least 5 resolved $20+ sample markets in scope: two_sided when two_sided_share >= 0.50; else endgame_harvester when avg_entry_price >= 0.93 with at least 5 one-sided calibration markets; else pregame_directional when pregame_share >= 0.60 with at least 5 one-sided calibration markets; else in_play when pregame_share <= 0.25 with at least 5 one-sided calibration markets; else mixed. */
 export type ExecutionModeKind = "pregame_directional" | "in_play" | "two_sided" | "endgame_harvester" | "mixed";
 
 export type ExploreEntry = ExploreGroup | ExploreStandalone;
@@ -2759,10 +2759,10 @@ export type LeaderboardEntry = {
   execution_mode?: LeaderboardExecutionMode;
 };
 
-/** Compact execution-mode classification on leaderboard rows (#37269), computed from the same settled sports and esports $20+ sample rules as TraderExecutionMode (#37253). Present from 5 resolved sample markets; omitted below 5. */
+/** Compact execution-mode classification on leaderboard rows (#37269, #38061), computed from the same settled $20+ sample rules as TraderExecutionMode (#37253). Covers all sports and esports on /api/v1/leaderboard and /api/v1/leaderboard/trending, and the requested sport (or league when league is set) on /api/v1/leaderboard/sports/{sport}. Present from 5 resolved sample markets in scope; omitted below 5. */
 export type LeaderboardExecutionMode = {
   mode: ExecutionModeKind;
-  /** Settled sports and esports $20+ sample markets backing this classification (at least 5). */
+  /** Settled $20+ sample markets backing this classification in the board's scope (at least 5). */
   resolved_markets: number;
   /** Share of resolved_markets where the wallet bought shares on both outcomes, 0-1, rounded to 4 decimal places. */
   two_sided_share: number;
@@ -5764,7 +5764,7 @@ export type SportLeaderboard = {
     wins: number;
     /** Whether this row's figures take the wallet's latest settlements (#36089). A row whose state is behind keeps its rank and its figures, dated by as_of. */
     category_numbers: CategoryNumbers;
-    /** Additive (#37269): deterministic execution-mode classification over the wallet's settled sports and esports $20+ sample markets, present from 5 resolved sample markets and omitted below 5. */
+    /** Additive (#37269; scoped per-sport or per-league since 2026-12-13, #38061): deterministic execution-mode classification over the wallet's settled $20+ sample markets in this sport (or in the requested league when league is set), present from 5 resolved sample markets in that scope and omitted below 5. */
     execution_mode?: LeaderboardExecutionMode;
   })[];
   /** The order rows are in. edge: by edge_skill, with every wallet whose edge is not ranked, or is held, after the ranked ones. pnl: by realized P&L in the sport or league. win_rate: by the Wilson lower bound of the win rate. */
@@ -8454,9 +8454,9 @@ export interface OperationQuery {
     sort?: "edge" | "pnl" | "win_rate";
     /** Rows to return from the top of the board. Out-of-range values are clamped to 1..100. */
     limit?: number;
-    /** Filter rows by deterministic execution-mode classification over settled sports and esports $20+ sample markets (since 2026-12-01, #37269). Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. Any unknown or empty value returns 400 bad_request with error.param=execution_mode. */
+    /** Filter rows by deterministic per-sport (or per-league when league is set) execution-mode classification over settled $20+ sample markets in that sport or league (since 2026-12-01, #37269; scoped per-sport/per-league since 2026-12-13, #38061). Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. Matches wallets with at least 5 resolved sample markets in the sport or league whose execution_mode.mode is in the set. Any unknown or empty value returns 400 bad_request with error.param=execution_mode. */
     execution_mode?: ExecutionModeKind[];
-    /** Bracket alias for execution_mode, for clients that emit array query keys. Repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed. */
+    /** Bracket alias for execution_mode, for clients that emit array query keys. Filters by per-sport or per-league execution_mode (repeatable and comma-separated: pregame_directional, in_play, two_sided, endgame_harvester, mixed). */
     "execution_mode[]"?: ExecutionModeKind[];
   };
   getStream: {
