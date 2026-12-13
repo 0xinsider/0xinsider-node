@@ -24801,7 +24801,7 @@
       "get": {
         "operationId": "getMarketCandles",
         "summary": "Get market OHLC price candles",
-        "description": "Provider-first bucketed OHLC price candles for a market's outcome tokens, open or resolved. resolution=5m and 1h backfill historical buckets in a single Polymarket CLOB POST /batch-prices-history call (basis provider_bucket) and splice sub-second rolling OHLC bars aggregated from live CLOB quotes and trades (basis live_clob, with real intra-bucket open/high/low/close wicks where l <= min(o, c) <= max(o, c) <= h); a bucket with no observed price has no candle, data.window_start and data.window_end bound the read, and data.observed_at names the newest observation or backfill instant. Without from, 5m covers the last day and 1h the last 7 days, ending now or at the market's resolution; a window spans at most 15 days, and 5m reaches back 60 days, 1h 90 (Polymarket's documented retention), else 400. A 5m or 1h read whose historical prefix is not cached spends 1 unit of the account's cold-read share (6 a minute, in bursts of up to 30); over it the answer is 429 rate_limited with error.reason cold_read_limited and Retry-After, while cached prefixes still answer with fresh live_clob bars spliced on top. If Polymarket does not answer, 503 read_model_warming with Retry-After. resolution=1d and 1w read our stored daily Polymarket price history and splice open markets' rolling 1d live CLOB OHLC bars (basis live_clob) so current-day and current-week candles do not lag snapshot polling. No price is fabricated at any resolution. Query field names and recognized values are URL-decoded; duplicate recognized fields use the last value and unknown fields are ignored. When both bounds are present, from must be less than or equal to to; malformed or inverted bounds answer 400.",
+        "description": "Provider-first bucketed OHLC price candles for a market's outcome tokens, open or resolved. resolution=5m and 1h backfill historical buckets from Polymarket Data API GET /v2/prices-history (basis provider_bucket) and splice sub-second rolling OHLC bars aggregated from live CLOB quotes and trades (basis live_clob, with real intra-bucket open/high/low/close wicks where l <= min(o, c) <= max(o, c) <= h); a bucket with no observed price has no candle, data.window_start and data.window_end bound the read, and data.observed_at names the newest observation or backfill instant. Without from, 5m covers the last day and 1h the last 7 days, ending now or at the market's resolution; a window spans at most 15 days, and 5m reaches back 60 days, 1h 90 (Polymarket's documented retention), else 400. A 5m or 1h read whose historical prefix is not cached spends 1 unit per outcome token (2 for a binary market) of the account's cold-read share (6 a minute, in bursts of up to 30); over it the answer is 429 rate_limited with error.reason cold_read_limited and Retry-After, while cached prefixes still answer with fresh live_clob bars spliced on top. If Polymarket does not answer, 503 read_model_warming with Retry-After. resolution=1d and 1w read our stored daily Polymarket price history and splice open markets' rolling 1d live CLOB OHLC bars (basis live_clob) so current-day and current-week candles do not lag snapshot polling. No price is fabricated at any resolution. Query field names and recognized values are URL-decoded; duplicate recognized fields use the last value and unknown fields are ignored. When both bounds are present, from must be less than or equal to to; malformed or inverted bounds answer 400.",
         "tags": ["Markets"],
         "parameters": [
           {
@@ -50810,7 +50810,7 @@
           "basis": {
             "type": "string",
             "enum": ["provider_bucket", "provisional_minutes", "live_clob"],
-            "description": "Present on 5m and 1h candles and on open-market 1d/1w candles enriched with live CLOB ticks; absent on stored-only 1d and 1w candles. provider_bucket: Polymarket's historical five-minute or hourly bucket from CLOB batch-prices-history. live_clob: rolling OHLC bar aggregated from live CLOB two-sided narrow midpoints and trade executions (high >= max(open, close) and low <= min(open, close)). provisional_minutes: built from Polymarket 60-second prices."
+            "description": "Present on 5m and 1h candles and on open-market 1d/1w candles enriched with live CLOB ticks; absent on stored-only 1d and 1w candles. provider_bucket: Polymarket's historical five-minute or hourly bucket from Data API /v2/prices-history. live_clob: rolling OHLC bar aggregated from live CLOB two-sided narrow midpoints and trade executions (high >= max(open, close) and low <= min(open, close)). provisional_minutes: built from Polymarket 60-second prices."
           }
         }
       },
@@ -50839,7 +50839,7 @@
       },
       "MarketCandles": {
         "type": "object",
-        "description": "Provider-first bucketed OHLC price candles for a market's outcome tokens (open and resolved markets): 5m and 1h from Polymarket CLOB batch-prices-history spliced with sub-second live CLOB OHLC bars, 1d and 1w from stored daily history plus open-market live 1d CLOB bars.",
+        "description": "Provider-first bucketed OHLC price candles for a market's outcome tokens (open and resolved markets): 5m and 1h from Polymarket Data API /v2/prices-history spliced with sub-second live CLOB OHLC bars, 1d and 1w from stored daily history plus open-market live 1d CLOB bars.",
         "required": ["condition_id", "resolution", "outcomes", "protocol_version"],
         "properties": {
           "condition_id": {
@@ -50864,7 +50864,7 @@
           "observed_at": {
             "type": "string",
             "format": "date-time",
-            "description": "5m and 1h only: newest live CLOB observation or batch-prices-history backfill instant behind the series."
+            "description": "5m and 1h only: newest live CLOB observation or Data API /v2/prices-history backfill instant behind the series."
           },
           "outcomes": {
             "type": "array",

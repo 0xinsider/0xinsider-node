@@ -199,7 +199,7 @@ export type Candle = {
   l: number;
   /** Close price in provider [0, 1] units (last observed point in the bucket). */
   c: number;
-  /** Present on 5m and 1h candles and on open-market 1d/1w candles enriched with live CLOB ticks; absent on stored-only 1d and 1w candles. provider_bucket: Polymarket's historical five-minute or hourly bucket from CLOB batch-prices-history. live_clob: rolling OHLC bar aggregated from live CLOB two-sided narrow midpoints and trade executions (high >= max(open, close) and low <= min(open, close)). provisional_minutes: built from Polymarket 60-second prices. */
+  /** Present on 5m and 1h candles and on open-market 1d/1w candles enriched with live CLOB ticks; absent on stored-only 1d and 1w candles. provider_bucket: Polymarket's historical five-minute or hourly bucket from Data API /v2/prices-history. live_clob: rolling OHLC bar aggregated from live CLOB two-sided narrow midpoints and trade executions (high >= max(open, close) and low <= min(open, close)). provisional_minutes: built from Polymarket 60-second prices. */
   basis?: "provider_bucket" | "provisional_minutes" | "live_clob";
 };
 
@@ -2898,7 +2898,7 @@ export type LiveSportsUpdatedData = {
   snapshot_url: string;
 };
 
-/** Provider-first bucketed OHLC price candles for a market's outcome tokens (open and resolved markets): 5m and 1h from Polymarket CLOB batch-prices-history spliced with sub-second live CLOB OHLC bars, 1d and 1w from stored daily history plus open-market live 1d CLOB bars. */
+/** Provider-first bucketed OHLC price candles for a market's outcome tokens (open and resolved markets): 5m and 1h from Polymarket Data API /v2/prices-history spliced with sub-second live CLOB OHLC bars, 1d and 1w from stored daily history plus open-market live 1d CLOB bars. */
 export type MarketCandles = {
   /** Market condition id the candles were read for. */
   condition_id: string;
@@ -2908,7 +2908,7 @@ export type MarketCandles = {
   window_start?: number;
   /** 5m and 1h only: the end of the covered window, unix seconds, exclusive. Every candle has t before it. A bucket inside the window with no candle had no Polymarket price; nothing is filled in. */
   window_end?: number;
-  /** 5m and 1h only: newest live CLOB observation or batch-prices-history backfill instant behind the series. */
+  /** 5m and 1h only: newest live CLOB observation or Data API /v2/prices-history backfill instant behind the series. */
   observed_at?: string;
   /** One entry per present provider token (YES first, then NO); empty when no tokens have been fetched yet. */
   outcomes: OutcomeCandles[];
