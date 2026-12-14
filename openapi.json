@@ -30732,7 +30732,7 @@
       "get": {
         "operationId": "listGameTrades",
         "summary": "List a game's trades",
-        "description": "A game's newest fills across every market in it, newest first and live: the moneyline, spreads, totals and every prop, player props included. The same rows the 0xinsider game page's activity list shows a Pro viewer, read from the same live stream. Every fill, not only large ones: GET /api/v1/large-trades?event_slug= lists the game's large trades with their review scores, and GET /api/v1/markets/sharp-money-flows?event_slug= its sharp-money flow. The list is the newest limit fills and does not page (has_more is always false); to follow a game, poll it with If-None-Match and deduplicate on id. source_stale true means the rows are the game's last complete read, served while a refresh runs; read again in a few seconds for the live rows. While a game's first read is still running the answer is 503 with error.reason read_model_warming and a Retry-After of 2 seconds.",
+        "description": "A game's newest fills across every market in it, newest first and live: the moneyline, spreads, totals and every prop, player props included. The same rows the 0xinsider game page's activity list shows a Pro viewer. Every fill, not only large ones: GET /api/v1/large-trades?event_slug= lists the game's large trades with their review scores, and GET /api/v1/markets/sharp-money-flows?event_slug= its sharp-money flow. The list is the newest limit fills and does not page (has_more is always false); to follow a game, poll it with If-None-Match and deduplicate on id. source_as_of dates the underlying source copy: for stream-covered games it tracks the live stream stamp, and for Protocol V2 games read through Polymarket Data API v2 it is the origin answer time from CloudFront's Date and Age headers, which can trail now by up to 300 seconds. source_stale true means the rows are the game's last complete read, served while a refresh runs; read again in a few seconds for the refreshed rows. While a game's first read is still running the answer is 503 with error.reason read_model_warming and a Retry-After of 2 seconds.",
         "tags": ["Games"],
         "parameters": [
           {
@@ -30769,7 +30769,7 @@
             "name": "If-None-Match",
             "in": "header",
             "required": false,
-            "description": "Conditional GET validator from a previous ETag. A matching payload returns 304 Not Modified with an empty body; meta is excluded from the validator.",
+            "description": "Conditional GET validator from a previous ETag. A matching payload returns 304 Not Modified with an empty body; meta and source_as_of are excluded from the validator.",
             "schema": {
               "type": "string"
             }
@@ -30832,7 +30832,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["object", "data", "has_more", "event_slug", "source_stale", "meta"],
+                  "required": ["object", "data", "has_more", "event_slug", "source_stale", "source_as_of", "meta"],
                   "properties": {
                     "object": {
                       "type": "string",
@@ -30856,6 +30856,11 @@
                     "source_stale": {
                       "type": "boolean",
                       "description": "true when the rows are the game's last complete read, served while its refresh runs. Read again in a few seconds for the live rows."
+                    },
+                    "source_as_of": {
+                      "type": ["string", "null"],
+                      "format": "date-time",
+                      "description": "RFC 3339 timestamp dating the underlying source copy the rows came from. Tracks the live stream stamp for stream-covered games, or Polymarket's origin answer time computed from CloudFront Date and Age headers (up to 300 seconds old) for Protocol V2 games read through Data API v2. null when neither a fresh stream stamp nor a dated seed is available."
                     },
                     "meta": {
                       "$ref": "#/components/schemas/ResponseMeta"
@@ -30893,6 +30898,7 @@
                   "has_more": false,
                   "event_slug": "nfl-buf-nyj-2026-09-22",
                   "source_stale": false,
+                  "source_as_of": "2026-09-23T01:12:00Z",
                   "meta": {
                     "request_id": "req_2f8c1a4e9b3d47f0",
                     "cached": false,
