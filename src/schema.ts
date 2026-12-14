@@ -10113,6 +10113,8 @@ export interface OperationResponse {
     event_slug: string;
     /** true when the rows are the game's last complete read, served while its refresh runs. Read again in a few seconds for the live rows. */
     source_stale: boolean;
+    /** RFC 3339 timestamp dating the underlying source copy the rows came from. Tracks the live stream stamp for stream-covered games, or Polymarket's origin answer time computed from CloudFront Date and Age headers (up to 300 seconds old) for Protocol V2 games read through Data API v2. null when neither a fresh stream stamp nor a dated seed is available. */
+    source_as_of: string | null;
     meta: ResponseMeta;
   };
   listInsiderRadar: {

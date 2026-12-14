@@ -3423,8 +3423,11 @@ export class OxinsiderApiClient {
    * page (`has_more` is always `false`); deduplicate on `id`. This method
    * throws on a 304, so poll with {@link listGameTradesConditional} and
    * `If-None-Match`; it returns the typed `not_modified` result instead.
-   * `source_stale` is `true` while the game's refresh runs. A 503
-   * `read_model_warming` means the first read is still running.
+   * `source_as_of` dates the underlying source copy (the live stream stamp, or
+   * Polymarket's origin answer time from CloudFront Date/Age headers — up to
+   * 300 s old on Protocol V2 games). `source_stale` is `true` while the game's
+   * refresh runs. A 503 `read_model_warming` means the first read is still
+   * running.
    */
   listGameTrades(
     eventSlug: OperationPath["listGameTrades"]["event_slug"],
