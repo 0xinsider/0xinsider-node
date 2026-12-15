@@ -2313,8 +2313,8 @@ export type GameStatus = {
   ended: boolean;
   /** When the game ended (RFC 3339 UTC), as observed. Always present. It is null unless state is ended and an end was observed. It is never inferred from the kickoff, the clock or the market's resolution. Null on an ended game means the end time is unknown, and games that ended before this field shipped carry null. ended_at_source names who observed it. */
   ended_at: string | null;
-  /** Who observed ended_at. Always present, and null exactly when ended_at is null. sports_ws: the first Polymarket Sports WebSocket frame that reported the game final, at the time it was received; for a tennis match the feed played on after an end (see ended), the first such frame after that play. gamma_finished: for a game no such frame ended, Polymarket's own event finish time, served only when it is earlier than the market's resolution and never for a fight card (MMA, boxing). */
-  ended_at_source: "sports_ws" | "gamma_finished" | null;
+  /** Who observed ended_at. Always present, and null exactly when ended_at is null. sports_ws: the first Polymarket Sports WebSocket frame that reported the game final, at the time it was received; for a tennis match the feed played on after an end (see ended), the first such frame after that play. api_tennis: the API-Tennis live poll that first reported a listed ITF match finished. gamma_finished: for a game no live feed stamped, Polymarket's own event finish time, served only when it is earlier than the market's resolution and never for a fight card (MMA, boxing). */
+  ended_at_source: "sports_ws" | "gamma_finished" | "api_tennis" | null;
   /** The live-score feed's period string, verbatim. Omitted when the provider sent none. */
   provider_period?: string;
 };
@@ -8472,7 +8472,7 @@ export interface OperationQuery {
   getReports: {
     /** Report granularity selector. */
     granularity: "daily" | "weekly" | "monthly";
-    /** Period token for the granularity. daily: UTC date YYYY-MM-DD. weekly: ISO week YYYY-WW for a durable canonical snapshot, or a from,to YYYY-MM-DD pair for an exact ephemeral range limited to 31 inclusive UTC days. A wider explicit range returns 400 invalid_query. monthly: UTC month YYYY-MM. A period that ends before 2024-03-01, the first day report data covers, or starts after tomorrow UTC returns 400 bad_request with error.param=period. */
+    /** Period token for the granularity. daily: UTC date YYYY-MM-DD. weekly: ISO week YYYY-Www or YYYY-WW (for example, 2026-W50 or 2026-50) for a durable canonical snapshot, or a from,to YYYY-MM-DD pair for an exact ephemeral range limited to 31 inclusive UTC days. A wider explicit range returns 400 invalid_query. monthly: UTC month YYYY-MM. A period that ends before 2024-03-01, the first day report data covers, or starts after tomorrow UTC returns 400 bad_request with error.param=period. */
     period: string;
   };
   getResolutionReport: {
@@ -8589,7 +8589,7 @@ export interface OperationQuery {
     from?: string;
     /** UTC source-range end in YYYY-MM-DD format; required with from. Together with from, selects an exact ephemeral range of at most 31 inclusive UTC days. An end before 2024-03-01, the first day report data covers, returns 400 bad_request with error.param=to. */
     to?: string;
-    /** ISO week selector in YYYY-WW format; alternative to from/to. Selects a durable canonical snapshot. A week that ends before 2024-03-01, the first day report data covers, or starts after tomorrow UTC returns 400 bad_request with error.param=week. */
+    /** ISO week selector in YYYY-Www or YYYY-WW format (for example, 2026-W50 or 2026-50); alternative to from/to. Selects a durable canonical snapshot. A week that ends before 2024-03-01, the first day report data covers, or starts after tomorrow UTC returns 400 bad_request with error.param=week. */
     week?: string;
   };
   getWhaleDatasetStatus: Record<string, never>;
