@@ -659,13 +659,12 @@ export class RateLimitUnavailableError extends OxinsiderApiError {
  * current product day (#7209).
  *
  * This is NOT "the endpoint is broken" and NOT "the resource does not exist".
- * Qualified automatic picks publish when their final checks pass, from 3am ET:
- * new selections enter from 3 hours down to 60 minutes before kickoff, while
- * already committed releases keep the 30-minute pre-kickoff floor. A pick whose
- * release is held waits in `scheduled_picks` until its `release_at`.
- * The product day rolls at midnight America/New_York. Until a pick publishes,
- * and on skipped days, this response is expected. Returned retry timing is
- * advisory; new signals can arrive earlier.
+ * The product day runs midnight to midnight America/New_York, and qualified
+ * automatic picks publish 24/7 as games qualify and pass their final checks.
+ * A pick whose release is held waits in `scheduled_picks` until its
+ * `release_at`. Until a pick publishes, and on skipped days, this response is
+ * expected. Returned `retry_at` / `Retry-After` timing is advisory; new
+ * signals can arrive earlier.
  *
  * DO NOT POLL. Sleep for `retryAfterSeconds` (or until `retryAt`) and request
  * once. Blind polling through this window was 91.8% of all logged v1 API errors.
