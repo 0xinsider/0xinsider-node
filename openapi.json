@@ -38,7 +38,7 @@
       "get": {
         "operationId": "getApiDiscovery",
         "summary": "API discovery",
-        "description": "Unauthenticated API-origin discovery document pointing agents to the canonical API base URL, full docs, web-origin OpenAPI spec, health check, and the COMPLETE index of authenticated data routes. data.authenticated_routes is the whole authenticated route surface, not a sample: it carries every authenticated route this spec documents, so an agent that starts here never has to guess a path. The index is a hand-maintained const in backend/src/api_v1/discovery.rs kept in step with this spec by review; no automated check compares the two, so treat this spec as authoritative if they ever disagree.",
+        "description": "Unauthenticated API-origin discovery document pointing agents to the canonical API base URL, full docs, web-origin OpenAPI spec, health check, and the COMPLETE index of active authenticated data routes. data.authenticated_routes is the active authenticated route surface, not a sample: it omits founder-retired 410 tombstone paths (which remain mounted to return 410 endpoint_retired) and carries every active authenticated route this spec documents, so an agent that starts here never has to guess a path.",
         "tags": ["System"],
         "security": [],
         "x-codeSamples": [
@@ -38288,7 +38288,7 @@
             "name": "period",
             "in": "query",
             "required": true,
-            "description": "Period token for the granularity. daily: UTC date YYYY-MM-DD. weekly: ISO week YYYY-WW for a durable canonical snapshot, or a from,to YYYY-MM-DD pair for an exact ephemeral range limited to 31 inclusive UTC days. A wider explicit range returns 400 invalid_query. monthly: UTC month YYYY-MM. A period that ends before 2024-03-01, the first day report data covers, or starts after tomorrow UTC returns 400 bad_request with error.param=period.",
+            "description": "Period token for the granularity. daily: UTC date YYYY-MM-DD. weekly: ISO week YYYY-Www or YYYY-WW (for example, 2026-W50 or 2026-50) for a durable canonical snapshot, or a from,to YYYY-MM-DD pair for an exact ephemeral range limited to 31 inclusive UTC days. A wider explicit range returns 400 invalid_query. monthly: UTC month YYYY-MM. A period that ends before 2024-03-01, the first day report data covers, or starts after tomorrow UTC returns 400 bad_request with error.param=period.",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -39064,7 +39064,7 @@
       "get": {
         "operationId": "getWeeklyReportSnapshot",
         "summary": "Weekly report snapshot",
-        "description": "Returns a weekly whale-activity report snapshot. Pass an ISO YYYY-WW token for a durable canonical snapshot, or an exact from/to UTC range of at most 31 inclusive days for an ephemeral response. The response identifies closed ranges as final and current ranges as rolling.",
+        "description": "Returns a weekly whale-activity report snapshot. Pass an ISO YYYY-Www or YYYY-WW token (for example, 2026-W50 or 2026-50) for a durable canonical snapshot, or an exact from/to UTC range of at most 31 inclusive days for an ephemeral response. The response identifies closed ranges as final and current ranges as rolling.",
         "tags": ["Reports"],
         "parameters": [
           {
@@ -39101,10 +39101,10 @@
             "name": "week",
             "in": "query",
             "required": false,
-            "description": "ISO week selector in YYYY-WW format; alternative to from/to. Selects a durable canonical snapshot. A week that ends before 2024-03-01, the first day report data covers, or starts after tomorrow UTC returns 400 bad_request with error.param=week.",
+            "description": "ISO week selector in YYYY-Www or YYYY-WW format (for example, 2026-W50 or 2026-50); alternative to from/to. Selects a durable canonical snapshot. A week that ends before 2024-03-01, the first day report data covers, or starts after tomorrow UTC returns 400 bad_request with error.param=week.",
             "schema": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}$"
+              "pattern": "^\\d{4}-[Ww]?\\d{2}$"
             }
           }
         ],
@@ -53226,13 +53226,13 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["sports_ws", "gamma_finished"]
+                "enum": ["sports_ws", "gamma_finished", "api_tennis"]
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Who observed ended_at. Always present, and null exactly when ended_at is null. sports_ws: the first Polymarket Sports WebSocket frame that reported the game final, at the time it was received; for a tennis match the feed played on after an end (see ended), the first such frame after that play. gamma_finished: for a game no such frame ended, Polymarket's own event finish time, served only when it is earlier than the market's resolution and never for a fight card (MMA, boxing)."
+            "description": "Who observed ended_at. Always present, and null exactly when ended_at is null. sports_ws: the first Polymarket Sports WebSocket frame that reported the game final, at the time it was received; for a tennis match the feed played on after an end (see ended), the first such frame after that play. api_tennis: the API-Tennis live poll that first reported a listed ITF match finished. gamma_finished: for a game no live feed stamped, Polymarket's own event finish time, served only when it is earlier than the market's resolution and never for a fight card (MMA, boxing)."
           },
           "provider_period": {
             "type": "string",
