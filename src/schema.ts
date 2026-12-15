@@ -3831,7 +3831,7 @@ export type PickOfTheDay = {
     name: string | null;
     /** Recorded trader grade. Public V1 preserves its S/A compatibility projection. */
     grade: string | null;
-    /** The canonical sport bucket the win rate was measured over (for example Basketball). Can be BROADER than the pick's display_category, which names an exact league such as NBA — label the rate with this field, never with display_category. */
+    /** The canonical sport bucket the win rate was measured over (for example Basketball). Can be BROADER than the pick's display_category, which names an exact league such as NBA; label the rate with this field, never with display_category. */
     canonical_category: string;
     /** Share of the trader’s settled markets in canonical_category (closed by selling out, or resolved) with positive realized P&L, as a 0..1 fraction. Null when not measured. This is a trader statistic, not the pick’s probability of winning. */
     win_rate: number | null;
@@ -5188,7 +5188,7 @@ export type Position = {
   shares: number;
   /** Volume-weighted entry price for this leg. */
   avg_price?: number;
-  /** Current mark-to-market value in USD (always non-null on V1 — pre-reconcile rows are excluded). */
+  /** Current mark-to-market value in USD (always non-null on V1; pre-reconcile rows are excluded). */
   current_value_usd: number;
   initial_value_usd?: number;
   /** Unrealized P&L for the open position (Polymarket `cashPnl`). */

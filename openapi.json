@@ -57433,7 +57433,7 @@
           },
           "current_value_usd": {
             "type": "number",
-            "description": "Current mark-to-market value in USD (always non-null on V1 — pre-reconcile rows are excluded)."
+            "description": "Current mark-to-market value in USD (always non-null on V1; pre-reconcile rows are excluded)."
           },
           "initial_value_usd": {
             "type": "number"
@@ -58479,7 +58479,7 @@
               },
               "canonical_category": {
                 "type": "string",
-                "description": "The canonical sport bucket the win rate was measured over (for example Basketball). Can be BROADER than the pick's display_category, which names an exact league such as NBA — label the rate with this field, never with display_category."
+                "description": "The canonical sport bucket the win rate was measured over (for example Basketball). Can be BROADER than the pick's display_category, which names an exact league such as NBA; label the rate with this field, never with display_category."
               },
               "win_rate": {
                 "type": ["number", "null"],
