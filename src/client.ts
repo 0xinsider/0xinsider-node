@@ -1453,6 +1453,7 @@ function isKeylessMcpMethod(method: string): boolean {
     method === "initialize" ||
     method === "ping" ||
     method === "tools/list" ||
+    method === "server/discover" ||
     method.startsWith("notifications/")
   );
 }
@@ -1746,13 +1747,16 @@ export type EnvelopeOperationId = {
     : never;
 }[ApiOperationId];
 
-/** Envelope operations that page: `data` is an array and `has_more` is declared. */
+/** Envelope operations that page with the Stripe-style list envelope: `object` assignable from `"list"`, array `data`, and `has_more`. */
 export type ListOperationId = {
   [K in EnvelopeOperationId]: OperationResponse[K] extends {
+    object: infer O;
     has_more: boolean;
     data: readonly unknown[];
   }
-    ? K
+    ? "list" extends O
+      ? K
+      : never
     : never;
 }[EnvelopeOperationId];
 
@@ -1882,6 +1886,7 @@ export const MCP_METHODS = [
   "ping",
   "tools/list",
   "tools/call",
+  "server/discover",
 ] as const;
 export type McpMethod = (typeof MCP_METHODS)[number];
 
@@ -1891,8 +1896,8 @@ export type McpMethod = (typeof MCP_METHODS)[number];
  */
 export interface McpJsonRpcRequest {
   jsonrpc?: "2.0";
-  /** Echoed exactly in the response. Omit it on a notification. */
-  id?: string | number | null;
+  /** Echoed exactly in the response. Omit it on a notification; the server rejects `null` with `-32600`. */
+  id?: string | number;
   method: McpMethod;
   params?: Record<string, unknown>;
 }
@@ -2492,10 +2497,10 @@ export class OxinsiderApiClient {
     request: McpJsonRpcRequest,
     options: McpOptions = {},
   ): Promise<McpResult> {
-    // `initialize`, `ping`, `tools/list` and the notifications need no
-    // credential (`backend/src/mcp/mod.rs`); only `tools/call` does, so the
-    // local credential check is per method (#16686). A configured key is
-    // still sent on every method.
+    // `initialize`, `ping`, `tools/list`, `server/discover` and the
+    // notifications need no credential (`backend/src/mcp/mod.rs`); only
+    // `tools/call` does, so the local credential check is per method (#16686).
+    // A configured key is still sent on every method.
     const operation = this.resolveOperation(
       "createMcpJsonRpcResponse",
       "jsonrpc",
