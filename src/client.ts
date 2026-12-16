@@ -1279,6 +1279,54 @@ interface ExportVerification {
   expectedSizeBytes: number;
 }
 
+const SHA256_HEX_PATTERN = /^[0-9a-f]{64}$/i;
+
+function parseContentLength(header: string | null): number | null {
+  if (header === null) return null;
+  const trimmed = header.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+function hasNonIdentityContentEncoding(headers: Headers): boolean {
+  const raw = headers.get("content-encoding");
+  if (!raw) return false;
+  return raw
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter((part) => part.length > 0)
+    .some((token) => token !== "identity");
+}
+
+function exportVerificationFromManifest(
+  jobId: number,
+  manifest: Pick<
+    TraderExportArtifactManifest | WhaleDatasetArtifactManifest,
+    "content_sha256" | "content_size_bytes"
+  >,
+  status: unknown,
+): ExportVerification {
+  if (
+    typeof manifest.content_sha256 !== "string" ||
+    !SHA256_HEX_PATTERN.test(manifest.content_sha256) ||
+    typeof manifest.content_size_bytes !== "number" ||
+    !Number.isSafeInteger(manifest.content_size_bytes) ||
+    manifest.content_size_bytes < 0
+  ) {
+    throw new InvalidResponseError(
+      200,
+      `Export job ${String(jobId)} returned an invalid artifact manifest checksum or byte size.`,
+      status,
+    );
+  }
+  return {
+    jobId,
+    expectedSha256: manifest.content_sha256.toLowerCase(),
+    expectedSizeBytes: manifest.content_size_bytes,
+  };
+}
+
 const EXPORT_BODY_CLEANUP_TIMEOUT_MS = 2_000;
 
 /** A failed transfer keeps its primary error and an observable cleanup cause. */
@@ -1371,7 +1419,8 @@ class ExportBodyOwner {
 }
 
 /**
- * Hash decoded bytes with backpressure and finish the reader owner. Without a
+ * Hash decoded bytes with backpressure, enforce `expectedSizeBytes` before
+ * forwarding overflowing chunks, and finish the reader owner. Without a
  * verification the response passes through untouched: the request signal is
  * an `AbortSignal.any` composition, so no listener waits on the body's end.
  */
@@ -1381,6 +1430,23 @@ function managedExportBody(
   verification?: ExportVerification,
 ): Response {
   if (!verification) return response;
+  const declaredLength = parseContentLength(response.headers.get("content-length"));
+  if (
+    declaredLength !== null &&
+    !hasNonIdentityContentEncoding(response.headers) &&
+    declaredLength !== verification.expectedSizeBytes
+  ) {
+    throw new ExportIntegrityError(
+      verification.jobId,
+      verification.expectedSha256,
+      null,
+      verification.expectedSizeBytes,
+      0,
+      new Error(
+        `Response Content-Length (${String(declaredLength)}) does not match manifest content_size_bytes (${String(verification.expectedSizeBytes)})`,
+      ),
+    );
+  }
   if (!response.body) {
     throw new ExportIntegrityError(
       verification.jobId, verification.expectedSha256, null, verification.expectedSizeBytes, 0,
@@ -1425,12 +1491,30 @@ function managedExportBody(
           }
           return;
         }
+        const nextSizeBytes = actualSizeBytes + chunk.value.byteLength;
+        if (nextSizeBytes > verification.expectedSizeBytes) {
+          actualSizeBytes = nextSizeBytes;
+          const overflowError = new ExportIntegrityError(
+            verification.jobId,
+            verification.expectedSha256,
+            null,
+            verification.expectedSizeBytes,
+            actualSizeBytes,
+          );
+          const primary = await releaseExportBody(lease.cancel, overflowError);
+          if (!consumerCancelled) controller.error(primary);
+          return;
+        }
         hasher.update(chunk.value);
-        actualSizeBytes += chunk.value.byteLength;
+        actualSizeBytes = nextSizeBytes;
         controller.enqueue(chunk.value);
       } catch (error: unknown) {
         const primary = await releaseExportBody(lease.cancel, error);
-        if (!consumerCancelled) controller.error(integrityFailure(primary));
+        if (!consumerCancelled) {
+          controller.error(
+            primary instanceof ExportIntegrityError ? primary : integrityFailure(primary),
+          );
+        }
       }
     },
     cancel(reason: unknown) {
@@ -1984,9 +2068,9 @@ export interface TraderExportDownload extends TraderExportDownloadTarget {
   /** `Content-Length` of the object, or `null` when the store sent none. */
   contentLength: number | null;
   contentType: string | null;
-  /** The filename from `Content-Disposition`, or `null`. */
+  /** The sanitized basename from `Content-Disposition`, or `null` when absent or invalid. */
   filename: string | null;
-  /** The expected content checksum, or `null` when `verifyChecksum` was not requested. */
+  /** The expected content checksum, or `null` when `verifyChecksum` is `false`. */
   integrity: TraderExportDownloadIntegrity | null;
 }
 
@@ -1997,7 +2081,13 @@ export interface TraderExportDownloadOptions extends ConvenienceOptions {
    * would cut it off mid-file. `timeoutMs` still bounds the redirect.
    */
   downloadTimeoutMs?: number | null;
-  /** Fetch the owner-authorized manifest and verify the streamed content before it is consumed. */
+  /**
+   * Fetch the owner-authorized manifest, enforce `manifest.content_size_bytes`
+   * mid-stream before forwarding overflowing chunks, and verify
+   * `manifest.content_sha256` before the stream closes. Defaults to `true` on
+   * both `downloadTraderExport` and `downloadWhaleDataset`; pass `false` to
+   * opt out explicitly.
+   */
   verifyChecksum?: boolean;
 }
 
@@ -2061,7 +2151,44 @@ function decodeRfc5987Value(raw: string): string {
   }
 }
 
-/** The `filename*=` or `filename=` of a `Content-Disposition`, or `null`. */
+/** Strip NUL and ASCII control characters (`0x00`-`0x1f`, `0x7f`). */
+function stripAsciiControlChars(value: string): string {
+  let out = "";
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code >= 0x20 && code !== 0x7f) {
+      out += value[i];
+    }
+  }
+  return out;
+}
+
+/**
+ * Reduce a raw `Content-Disposition` filename value to a safe final basename,
+ * or `null` if it contains no usable filename component.
+ */
+function sanitizeDispositionFilename(raw: string): string | null {
+  const withoutControls = stripAsciiControlChars(raw);
+  const segments = withoutControls.split(/[/\\]/);
+  let candidate = segments[segments.length - 1] ?? "";
+  for (;;) {
+    const next = candidate
+      .replace(/\.{2,}/g, ".")
+      .replace(/^[\s.]+|[\s.]+$/g, "")
+      .replace(/^[a-zA-Z]:/, "");
+    if (next === candidate) break;
+    candidate = next;
+  }
+  if (candidate.length === 0 || candidate === "." || candidate === "..") {
+    return null;
+  }
+  return candidate;
+}
+
+/**
+ * Extract and sanitize the `filename*=` or `filename=` of a `Content-Disposition`
+ * header into a safe basename, or return `null` when absent or invalid.
+ */
 export function filenameFromDisposition(disposition: string | null): string | null {
   if (!disposition) return null;
   // Prefer RFC 5987 `filename*=` when present (RFC 6266 §4.3); only this form is percent-encoded.
@@ -2071,15 +2198,18 @@ export function filenameFromDisposition(disposition: string | null): string | nu
     const rfc5987 = /^[^']*'[a-z0-9-]*'(.*)$/i.exec(extRaw);
     const encoded = rfc5987 ? rfc5987[1] : extRaw;
     if (encoded !== undefined && encoded.length > 0) {
-      return decodeRfc5987Value(encoded);
+      const sanitized = sanitizeDispositionFilename(decodeRfc5987Value(encoded));
+      if (sanitized !== null) return sanitized;
     }
   }
   // Plain `filename=` is literal (not percent-encoded), so keep `%` untouched.
   const quoted = /(?:^|[;\s])filename\s*=\s*"([^"]*)"/i.exec(disposition);
-  if (quoted?.[1] !== undefined) return quoted[1].length > 0 ? quoted[1] : null;
+  if (quoted?.[1] !== undefined) {
+    return quoted[1].length > 0 ? sanitizeDispositionFilename(quoted[1]) : null;
+  }
   const bare = /(?:^|[;\s])filename\s*=\s*([^;]+)/i.exec(disposition);
   const bareFilename = bare?.[1]?.trim();
-  return bareFilename ? bareFilename : null;
+  return bareFilename ? sanitizeDispositionFilename(bareFilename) : null;
 }
 
 /** Shared paging params accepted by Stripe-style list endpoints. */
@@ -2595,20 +2725,27 @@ export class OxinsiderApiClient {
     );
   }
 
-  /** Stream decoded NDJSON, validating its manifest hash when the body finishes. */
+  /** Stream decoded NDJSON, enforcing manifest byte size mid-stream and SHA-256 at EOF. */
   async downloadWhaleDataset(jobId: number, options: TraderExportDownloadOptions = {}): Promise<TraderExportDownload> {
     const { downloadTimeoutMs, verifyChecksum = true, ...requestOptions } = options;
-    let manifest: WhaleDatasetArtifactManifest | null = null;
+    let verification: ExportVerification | undefined;
     let target: TraderExportDownloadTarget;
     if (verifyChecksum) {
       const [status, resolvedTarget] = await Promise.all([
         this.getWhaleDatasetStatus(jobId, requestOptions),
         this.getWhaleDatasetDownloadUrl(jobId, requestOptions),
       ]);
-      if (isApiNotModifiedResponse(status) || status.data.status !== "ready" || !status.data.artifact?.manifest) {
+      if (isApiNotModifiedResponse(status)) {
+        throw new InvalidResponseError(
+          304,
+          `Dataset job ${String(jobId)} status was not modified, so its manifest could not be verified. Omit If-None-Match when verifyChecksum is enabled.`,
+          status,
+        );
+      }
+      if (status.data.status !== "ready" || !status.data.artifact?.manifest) {
         throw new InvalidResponseError(200, "Dataset has no ready manifest; follow next_action on the status resource.", status);
       }
-      manifest = status.data.artifact.manifest;
+      verification = exportVerificationFromManifest(jobId, status.data.artifact.manifest, status);
       target = resolvedTarget;
     } else {
       target = await this.getWhaleDatasetDownloadUrl(jobId, requestOptions);
@@ -2616,9 +2753,7 @@ export class OxinsiderApiClient {
     return this.downloadExportObject(target, {
       ...(downloadTimeoutMs === undefined ? {} : { downloadTimeoutMs }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
-    }, manifest ? {
-      jobId, expectedSha256: manifest.content_sha256, expectedSizeBytes: manifest.content_size_bytes,
-    } : undefined, (status) => new InvalidResponseError(
+    }, verification, (status) => new InvalidResponseError(
       status, "Dataset signed URL failed; request a fresh download URL.", null,
     ));
   }
@@ -2698,9 +2833,15 @@ export class OxinsiderApiClient {
    * object store directly.
    *
    * The second request carries NO headers at all, so the live API key never
-   * reaches the object store; the presigned URL is its own credential. The
-   * body is not buffered -- read `response.body` as a stream and write it
-   * where it belongs.
+   * reaches the object store; the presigned URL is its own credential. Storage
+   * redirects are refused (`redirect: "manual"`). The body is not buffered --
+   * read `response.body` as a stream and stage to a temporary file before
+   * committing, discarding the partial file if `ExportIntegrityError` is thrown.
+   *
+   * `verifyChecksum` defaults to `true`: the SDK fetches the artifact manifest,
+   * enforces `content_size_bytes` mid-stream before forwarding overflowing
+   * chunks, and verifies `content_sha256` before the stream closes. Pass
+   * `{ verifyChecksum: false }` to opt out explicitly.
    *
    * There is no default deadline on the object fetch, like the lifetime of
    * an established `streamFeed`: a multi-gigabyte export would fail the
@@ -2709,7 +2850,15 @@ export class OxinsiderApiClient {
    *
    * @example
    * const { response, filename } = await client.downloadTraderExport(address, jobId);
-   * await pipeline(Readable.fromWeb(response.body), createWriteStream(filename ?? "export.json"));
+   * const dest = filename ?? "export.json";
+   * const part = `${dest}.part`;
+   * try {
+   *   await pipeline(Readable.fromWeb(response.body), createWriteStream(part));
+   *   await rename(part, dest);
+   * } catch (err) {
+   *   await unlink(part).catch(() => {});
+   *   throw err;
+   * }
    */
   async downloadTraderExport(
     address: OperationPath["getTraderExportStatus"]["address"],
@@ -2717,11 +2866,11 @@ export class OxinsiderApiClient {
     options: TraderExportDownloadOptions = {},
   ): Promise<TraderExportDownload> {
     const {
-      verifyChecksum = false,
+      verifyChecksum = true,
       downloadTimeoutMs,
       ...requestOptions
     } = options;
-    let manifest: TraderExportArtifactManifest | null = null;
+    let verification: ExportVerification | undefined;
     let target: TraderExportDownloadTarget;
     if (verifyChecksum) {
       const [status, resolvedTarget] = await Promise.all([
@@ -2738,11 +2887,11 @@ export class OxinsiderApiClient {
       if (status.data.status !== "ready" || !status.data.artifact?.manifest) {
         throw new InvalidResponseError(
           200,
-          `Export job ${String(jobId)} did not return a ready artifact manifest, so verifyChecksum cannot verify the download. Wait for status=ready or request a fresh export.`,
+          `Export job ${String(jobId)} did not return a ready artifact manifest, so verifyChecksum cannot verify the download. Wait for status=ready, request a fresh export, or pass verifyChecksum: false to opt out.`,
           status,
         );
       }
-      manifest = status.data.artifact.manifest;
+      verification = exportVerificationFromManifest(jobId, status.data.artifact.manifest, status);
       target = resolvedTarget;
     } else {
       target = await this.getTraderExportDownloadUrl(
@@ -2754,9 +2903,7 @@ export class OxinsiderApiClient {
     return this.downloadExportObject(target, {
       ...(downloadTimeoutMs === undefined ? {} : { downloadTimeoutMs }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
-    }, manifest ? {
-      jobId, expectedSha256: manifest.content_sha256, expectedSizeBytes: manifest.content_size_bytes,
-    } : undefined, (status) => new InvalidResponseError(
+    }, verification, (status) => new InvalidResponseError(
       status,
       `The presigned export URL answered ${status}. Links last at most one hour and cannot outlive artifact retention. Request a fresh link with getTraderExportDownloadUrl; if the job is expired, submit a new export.`,
       null,
@@ -2773,18 +2920,35 @@ export class OxinsiderApiClient {
     const owner = new ExportBodyOwner();
     try {
       // A signed object URL authorizes itself; never forward API headers.
+      // Reject secondary redirects from storage rather than following them to
+      // arbitrary hosts or downgrading transport off https:.
       let response = await this.fetchImpl(target.url, {
         method: "GET",
+        redirect: "manual",
         ...(signal.signal === undefined ? {} : { signal: signal.signal }),
       });
       owner.response(response);
+      if (
+        response.type === "opaqueredirect" ||
+        (response.status >= 300 && response.status < 400)
+      ) {
+        const status = response.status >= 300 && response.status < 400 ? response.status : 302;
+        const detail =
+          response.type === "opaqueredirect"
+            ? "an unexpected opaque redirect"
+            : `an unexpected HTTP ${String(status)} redirect`;
+        throw new InvalidResponseError(
+          status,
+          `Refusing to follow ${detail} from the export storage URL. Request a fresh download URL.`,
+          null,
+        );
+      }
       if (!response.ok) throw statusError(response.status);
       response = managedExportBody(response, owner, verification);
-      const contentLength = response.headers.get("content-length");
       const result: TraderExportDownload = {
         ...target,
         response,
-        contentLength: contentLength === null ? null : Number.parseInt(contentLength, 10),
+        contentLength: parseContentLength(response.headers.get("content-length")),
         contentType: response.headers.get("content-type"),
         filename: filenameFromDisposition(response.headers.get("content-disposition")),
         integrity: verification ? {
