@@ -7285,8 +7285,7 @@
             "in": "query",
             "description": "Minimum current position value in USD. Defaults to 100 when omitted, or to 0 when wallet is present; send 0 to include every reconciled position.",
             "schema": {
-              "type": "number",
-              "default": 100
+              "type": "number"
             }
           },
           {
@@ -14343,7 +14342,7 @@
             "name": "sections",
             "in": "query",
             "required": false,
-            "description": "Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, rarities, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored.",
+            "description": "Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, rarities, rarity_performance, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored.",
             "schema": {
               "type": "array",
               "items": {
@@ -14359,6 +14358,7 @@
                   "sports",
                   "tiers",
                   "rarities",
+                  "rarity_performance",
                   "months",
                   "price_bands",
                   "market_types",
@@ -14394,6 +14394,7 @@
                   "sports",
                   "tiers",
                   "rarities",
+                  "rarity_performance",
                   "months",
                   "price_bands",
                   "market_types",
@@ -53263,7 +53264,7 @@
           },
           "logo": {
             "type": "string",
-            "description": "Provider crest or logo URL. Omitted when there is none. A path that starts with /api/sports/team-logos/ is served from https://0xinsider.com and https://api.0xinsider.com."
+            "description": "Absolute HTTPS URL for the team crest or logo. Omitted when there is none. 0xinsider-hosted crests are served from https://api.0xinsider.com/api/sports/team-logos/... and provider URLs are percent-encoded."
           },
           "logo_mark_dark": {
             "type": "boolean",

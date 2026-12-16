@@ -1894,7 +1894,7 @@ export type GameCompetitor = {
   short_label?: string;
   /** The provider's league-scoped competitor id, as a string. Omitted when the provider has not identified this side; coverage.competitors then reads labels. */
   provider_id?: string;
-  /** Provider crest or logo URL. Omitted when there is none. A path that starts with /api/sports/team-logos/ is served from https://0xinsider.com and https://api.0xinsider.com. */
+  /** Absolute HTTPS URL for the team crest or logo. Omitted when there is none. 0xinsider-hosted crests are served from https://api.0xinsider.com/api/sports/team-logos/... and provider URLs are percent-encoded. */
   logo?: string;
   /** true when the logo's artwork disappears on a dark background, so draw it on a light plate. Omitted means false. */
   logo_mark_dark?: boolean;
@@ -8435,10 +8435,10 @@ export interface OperationQuery {
   getPickOfTheDayStats: {
     /** full (default) is every section. summary returns view, sections and every section except the five that grow with the record: series, days, categories, months and voids. In summary and sections bodies hit_rate carries no series; series is its own top-level section. Ignored when sections is sent. Any other value returns 400 bad_request with error.param=view. */
     view?: "full" | "summary";
-    /** Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, rarities, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored. */
-    sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
+    /** Exactly the sections to return, in the body's order whatever the request order. Repeatable and comma-separated: hit_rate, series, market_expectations, outcome_stats, ask_comparison, days, categories, sports, tiers, rarities, rarity_performance, months, price_bands, market_types, total_sides, streaks, records, voids, seasons, drop_rates. The body names them in sections and carries view=sections. An unrecognized name returns 400 bad_request with error.param=sections rather than being ignored. */
+    sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "rarity_performance" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
     /** Backward-compatible bracket alias for sections, for clients that emit array keys. Repeatable and comma-separated, with the same names. */
-    "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
+    "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "rarity_performance" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
     /** Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes every section to that season while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season. */
     season?: string;
   };
