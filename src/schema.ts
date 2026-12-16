@@ -8189,7 +8189,7 @@ export interface OperationQuery {
   };
   cancelWhaleDataset: Record<string, never>;
   createMcpJsonRpcResponse: {
-    /** Shorten the tools/list answer to the named toolsets, separated by commas: core (16 tools: account, leaderboard, one trader, games, market search, the day's picks, large and flagged trades), all (every current tool), or a group: account, combos, content, games, large_trades, markets, picks, platforms, reports, suspicious_trades, traders, webhooks. Leave it out for the full list. A shortened list leaves out the deprecated alias tools. It changes tools/list only: tools/call runs every tool whatever was listed. An unknown name answers JSON-RPC error -32602 naming the valid ones. */
+    /** Choose which tools tools/list returns, separated by commas: core (default; 16 tools: account, leaderboard, one trader, games, market search, the day's picks, large and flagged trades), all (all 74 current tools without deprecated aliases), full (all 83 tools including the 9 deprecated aliases), or a group: account, combos, content, games, large_trades, markets, picks, platforms, reports, suspicious_trades, traders, webhooks. Omit the parameter for core. Only full includes deprecated alias tools. It changes tools/list only: tools/call runs every tool whatever was listed. An unknown name answers JSON-RPC error -32602 naming the valid ones. */
     toolsets?: string;
   };
   createWebhook: Record<string, never>;
