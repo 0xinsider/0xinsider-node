@@ -1915,8 +1915,9 @@ export interface McpOptions extends ConvenienceOptions {
    */
   protocolVersion?: string;
   /**
-   * Shorten a `tools/list` answer to these toolsets: `core`, `all` or a
-   * group such as `games` or `picks`. Sent as the `toolsets` query
+   * Choose which toolsets `tools/list` returns: `core` (default when omitted),
+   * `all` (all current tools), `full` (every tool including deprecated aliases),
+   * or groups such as `games` or `picks`. Sent as the `toolsets` query
    * parameter; it changes no other method. An unknown name comes back as a
    * JSON-RPC `-32602` error that lists the valid ones.
    */
@@ -2488,10 +2489,11 @@ export class OxinsiderApiClient {
    * endpoint honours no `Idempotency-Key`.
    *
    * @example
+   * // Defaults to the 16 core tools.
    * const listed = await client.mcp({ method: "tools/list", id: 1 });
    * listed.response?.result;
-   * // The 16 core tools only.
-   * const core = await client.mcp({ method: "tools/list", id: 2 }, { toolsets: "core" });
+   * // Expand to all 74 current tools, or pass "full" for all 83 including deprecated aliases.
+   * const all = await client.mcp({ method: "tools/list", id: 2 }, { toolsets: "all" });
    */
   async mcp(
     request: McpJsonRpcRequest,
