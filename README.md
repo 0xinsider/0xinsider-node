@@ -690,19 +690,25 @@ const sandbox = OxinsiderApiClient.sandbox({ apiKey: registered.data.api_key });
 
 // A finished export. The second request carries no headers at all, so your
 // live key never reaches the object store; the presigned URL authorizes
-// itself. Read expiresAt: links last at most one hour and cannot outlive
-// artifact retention. Request a fresh link while retained, or a new export
-// after the job expires.
+// itself, and storage redirects are refused. Read expiresAt: links last at
+// most one hour and cannot outlive artifact retention. Verification is on by
+// default: stage to a temporary file and discard it on ExportIntegrityError.
 const { response, filename, expiresAt } = await client.downloadTraderExport(address, jobId);
-await pipeline(Readable.fromWeb(response.body), createWriteStream(filename ?? "export.json"));
+const dest = filename ?? "export.json";
+const part = `${dest}.part`;
+try {
+  await pipeline(Readable.fromWeb(response.body), createWriteStream(part));
+  await rename(part, dest);
+} catch (err) {
+  await unlink(part).catch(() => {});
+  throw err;
+}
 
-// Verify the immutable manifest while the decoded content streams through.
-// The SDK throws ExportIntegrityError before a consumer can treat a partial
-// or changed file as complete; discard any partial output and retry fresh.
-const verified = await client.downloadTraderExport(address, jobId, {
-  verifyChecksum: true,
+// Opt out of manifest checksum verification explicitly if you only want the
+// raw stream without fetching the job status manifest.
+const unverified = await client.downloadTraderExport(address, jobId, {
+  verifyChecksum: false,
 });
-await pipeline(Readable.fromWeb(verified.response.body), createWriteStream("export.csv"));
 
 // Stop an export you no longer need. The answer is the job after the cancel.
 const cancelled = await client.cancelTraderExport(address, jobId);
@@ -713,7 +719,7 @@ cancelled.data.status;             // "cancelled", "cancel_requested", or unchan
 
 `meta.status` is on every envelope: `201` on `registerAgent`, `202` on a `submitTraderExport` that queued a new job and `200` on one that returned a job already running, `200` everywhere else. The body is identical either way, so this is the only way to tell them apart.
 
-`getTraderExportStatus` returns the owner-authorized lifecycle and ready artifact manifest. `downloadTraderExport` leaves verification off by default for compatibility; pass `verifyChecksum: true` to fetch the status first and verify the decompressed stream against `manifest.content_sha256` and `manifest.content_size_bytes`. A mismatch or truncated body throws `ExportIntegrityError`, and its message tells the caller to discard the partial file and request a fresh download. The object fetch has no deadline by default, the way the SSE stream has none: pass `signal` to cancel it or `downloadTimeoutMs` for one of your own, and read `response.body` as a stream rather than buffering a multi-gigabyte file. `getTraderExportDownloadUrl` reads the redirect with `redirect: "manual"`, which browsers answer with an opaque redirect no script can read; it says so rather than guessing, so run downloads from a server runtime.
+`getTraderExportStatus` returns the owner-authorized lifecycle and ready artifact manifest. Both `downloadTraderExport` and `downloadWhaleDataset` enable `verifyChecksum: true` by default: they fetch the status manifest concurrently with the signed redirect URL, enforce `manifest.content_size_bytes` mid-stream before forwarding overflowing chunks (and upfront against `Content-Length` when uncompressed), and verify `manifest.content_sha256` before the stream closes. A size overrun, mismatch, or truncated body throws `ExportIntegrityError`, and its message tells the caller to discard the partial file and request a fresh download. Pass `{ verifyChecksum: false }` to opt out explicitly. The storage fetch passes `redirect: "manual"` and rejects unexpected `3xx` or opaque redirects with `InvalidResponseError`, and `filename` parsed from `Content-Disposition` is sanitized to a safe basename (or `null` if absent or invalid). The object fetch has no deadline by default, the way the SSE stream has none: pass `signal` to cancel it or `downloadTimeoutMs` for one of your own, and read `response.body` as a stream rather than buffering a multi-gigabyte file. `getTraderExportDownloadUrl` reads the redirect with `redirect: "manual"`, which browsers answer with an opaque redirect no script can read; it says so rather than guessing, so run downloads from a server runtime.
 
 Both `downloadTraderExport` and `downloadWhaleDataset` cancel an object response they cannot return, including a failed HTTP response or a failure while preparing the stream or metadata. They wait up to 2 seconds for that cleanup without buffering the error body. The original failure remains primary; a cleanup rejection or timeout is attached as its `cause`, retaining an existing cause in an `AggregateError`. If a thrown value cannot carry a cause, an `AggregateError` retains the original failure as its first entry and cause. A cleanup timeout means completion is unknown. Once the helper returns, consume or cancel `response.body` yourself.
 

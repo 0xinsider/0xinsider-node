@@ -246,9 +246,11 @@ export class ExportIntegrityError extends Error {
     cause?: unknown,
   ) {
     const message =
-      actualSha256 === null
-        ? `Export job ${String(jobId)} could not be verified: the download ended before its SHA-256 could be checked after ${String(actualSizeBytes)} of ${String(expectedSizeBytes)} bytes. Discard the partial file and request a fresh download.`
-        : `Export job ${String(jobId)} failed integrity verification: expected ${String(expectedSizeBytes)} bytes with SHA-256 ${expectedSha256}, received ${String(actualSizeBytes)} bytes with SHA-256 ${actualSha256}. Discard the partial file and request a fresh download.`;
+      actualSha256 !== null
+        ? `Export job ${String(jobId)} failed integrity verification: expected ${String(expectedSizeBytes)} bytes with SHA-256 ${expectedSha256}, received ${String(actualSizeBytes)} bytes with SHA-256 ${actualSha256}. Discard the partial file and request a fresh download.`
+        : actualSizeBytes > expectedSizeBytes
+          ? `Export job ${String(jobId)} exceeded its manifest size before verification completed: expected ${String(expectedSizeBytes)} bytes, saw ${String(actualSizeBytes)} bytes. Discard any partial file and request a fresh download.`
+          : `Export job ${String(jobId)} could not be verified: the download ended before its SHA-256 could be checked after ${String(actualSizeBytes)} of ${String(expectedSizeBytes)} bytes. Discard the partial file and request a fresh download.`;
     super(message);
     this.name = "ExportIntegrityError";
     this.jobId = jobId;
