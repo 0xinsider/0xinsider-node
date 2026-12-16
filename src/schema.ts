@@ -3483,7 +3483,7 @@ export type MarketTopHolders = {
   computed_at?: string;
   /** When Polymarket's holder board behind this sample was fetched: up to 120 s before `computed_at` on an open market. Absent on a resolved market, whose sample reads no live board, and when the fetch stamp could not be read. */
   positions_as_of?: string;
-  /** `true` when this is the market's last sample, served after its 30 s window while a refresh runs; `positions_as_of` is then at most 300 s old. Read again in a few seconds for the refreshed sample. Always `false` on a resolved market. */
+  /** `true` when this is the market's last sample, served after its 30 s window or at the 200 ms budget edge while a refresh runs; `positions_as_of` is then at most 900 s old (or 3,600 s old before the game's listed start). Read again in a few seconds for the refreshed sample. Always `false` on a resolved market. */
   source_stale: boolean;
 };
 
