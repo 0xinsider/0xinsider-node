@@ -437,6 +437,7 @@ for (const item of batch.data) {
 // { object: "list", data, has_more, next_cursor, meta }
 const board = await client.listLeaderboard({ strategy: "category_focused", limit: 100 });
 console.log(board.data, board.has_more, board.next_cursor);
+```
 
 `listPositions()`, `listLargeTrades()` and `listLargeTradeHistory()` add
 `data_quality` beside `data`. Read its `status`, `as_of` and `field_groups`
@@ -473,6 +474,7 @@ The Python (`assess_data_quality`) and Go (`AssessDataQuality`) SDKs apply the
 same rule; a release of either that predates `stale` fails it as an
 unrecognized status.
 
+```ts
 // Keep compatibility by default, or opt into rejection of unsupported query
 // names. The SDK exposes the server's diagnostics on response metadata.
 const checked = await client.listLeaderboard(
