@@ -9288,7 +9288,7 @@ export interface OperationPath {
   getFairPrice: Record<string, never>;
   getFeeQuote: Record<string, never>;
   getGame: {
-    /** The game's event slug, for example nfl-buf-nyj-2026-09-22. Matched case-insensitively. */
+    /** The game's event slug, for example nfl-buf-nyj-2026-11-15. Matched case-insensitively. The sandbox server answers only the games its GET /api/v1/games returns, such as nfl-buf-nyj-2026-09-22. */
     event_slug: string;
   };
   getGameHolders: {
@@ -9451,7 +9451,7 @@ export interface OperationPath {
   };
   listGames: Record<string, never>;
   listGameTrades: {
-    /** The game's event slug, for example nfl-buf-nyj-2026-09-22. Matched case-insensitively. */
+    /** The game's event slug, for example nfl-buf-nyj-2026-11-15. Matched case-insensitively. The sandbox server answers only the games its GET /api/v1/games returns, such as nfl-buf-nyj-2026-09-22. */
     event_slug: string;
   };
   listInsiderRadar: Record<string, never>;
