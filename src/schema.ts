@@ -3057,7 +3057,7 @@ export type MarketHolder = {
     /** Settled markets in the category that this wallet closed with a profit or a loss. A market resolved at zero realized P&L is in neither count. */
     decided: number;
   };
-  /** The wallet's average entry price in the market's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more where it bought one side at a known price, so it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's: this field has no per-game or per-league price. Absent otherwise and on payloads predating the field. */
+  /** The wallet's average entry price in the market's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more at a known price, whether it bought one side or both: a market bought on both sides counts at what it paid over all the shares it bought. So it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's: this field has no per-game or per-league price. Absent otherwise and on payloads predating the field. GET /api/v1/market/{condition_id}/holders and /top-holders carry the same unrounded value for a wallet (#38836, December 2026; before, /top-holders averaged only the markets bought on one side and rounded to 4 places). */
   category_avg_price?: number;
   /** Where `category_win_rate` and `category_win_record` were measured: for an esports market the game (`LoL`, `CS2`, `Dota 2`, `Valorant`, `Call of Duty`, `Honor of Kings`, `Mobile Legends: Bang Bang`, `Overwatch`, `Rainbow Six Siege`, `Rocket League` or `StarCraft II`), and for a market in a registered league that league, by the name Pick of the Day uses for it (`NBA`, `NFL`, `NHL`, `MLB`, `UFC`, `ATP`, `WTA`, `LaLiga`, `Premier League`, `Serie A`, `UEFA Champions League`, `MLS` and the other registered leagues). Present only when the wallet's record there clears the 5-settled-market floor, in which case the rate and record are the game's or league's rather than the whole `category` bucket's. Absent when the rate is the bucket's (the wallet's history there is under the floor, or the competition is not a registered league), on every other market, and beside every non-measured status. Label the rate with this when present and with the market's `category` otherwise. */
   category_win_rate_game?: string;
@@ -3121,14 +3121,14 @@ export type MarketHoldersScan = {
   wallet_count: number;
 };
 
-/** Wallets netting one side by grade, B included: s + a is that side's count, and b is the B wallets beside it, in no total (#36945). */
+/** Every rostered wallet netting one side by grade, B included: the full S/A/B census. That side's count in `totals` counts only the directional S and A wallets, so s + a is at least that count and can exceed it; b is the B wallets beside it, in no total (#36945, #38837). */
 export type MarketHoldersSideGrades = {
   s: number;
   a: number;
   b: number;
 };
 
-/** The rows' current_value_usd per grade on one side, on the same values as that side's usd total, which counts S and A wallets (#36945): s + a is that total, and b is the B wallets' value beside it, in no total. Before #36945 the total was s + a + b. */
+/** The rows' current_value_usd per grade on one side, over the full S/A/B census of the wallets netting it. That side's usd total in `totals` counts only the directional S and A wallets, so s + a is at least that total and can exceed it; b is the B wallets' value beside it, in no total (#36945, #38837). Before #36945 the total was s + a + b. */
 export type MarketHoldersSideGradeUsd = {
   /** USD held by S-grade wallets netting this side. */
   s: number;
@@ -3138,27 +3138,27 @@ export type MarketHoldersSideGradeUsd = {
   b: number;
 };
 
-/** Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count S and A wallets, the graded money; the per-grade splits list B beside them, in no total (#36945, November 2026; before, every total counted B). A stored kickoff roster's totals are recomputed on the same basis. */
+/** Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count the directional S and A wallets, the graded money; the per-grade splits (yes_grades, no_grades, yes_grade_usd, no_grade_usd) keep the full S/A/B census. Directional leaves out an S or A row with `excluded_from_directional_money` true (a two-sided, market-making or arbitrage account, or an in-play specialist with a losing pre-game record), a wallet whose `other_outcome_shares` exceed its net `shares`, and, on an open market or an `as_of=kickoff` roster, a wallet with `is_bot_or_mm` true holding under $5,000. So yes_count can be less than yes_grades.s + yes_grades.a, and yes_usd less than yes_grade_usd.s + yes_grade_usd.a; neither is ever more (#36945, November 2026, before which every total counted B; #38205, #38256, #38837). A stored kickoff roster's totals are recomputed on the same basis. */
 export type MarketHoldersTotals = {
-  /** Distinct S and A wallets with net exposure; a two-sided wallet counts once. B wallets are in yes_grades.b and no_grades.b. */
+  /** Distinct directional S and A wallets with net exposure; a two-sided wallet counts once. B wallets are in yes_grades.b and no_grades.b. */
   graded_count: number;
-  /** S and A wallets netting YES: yes_grades.s + yes_grades.a. */
+  /** Directional S and A wallets netting YES. At most yes_grades.s + yes_grades.a, the census that also counts the S and A wallets the totals leave out. */
   yes_count: number;
-  /** S and A wallets netting NO: no_grades.s + no_grades.a. */
+  /** Directional S and A wallets netting NO. At most no_grades.s + no_grades.a, the census that also counts the S and A wallets the totals leave out. */
   no_count: number;
-  /** The S and A wallets' net YES shares. */
+  /** The directional S and A wallets' net YES shares. */
   yes_shares: number;
-  /** The S and A wallets' net NO shares. */
+  /** The directional S and A wallets' net NO shares. */
   no_shares: number;
-  /** The rows' current_value_usd summed over the S and A wallets netting YES: a wallet holding both outcomes counts at its net shares' value. */
+  /** The rows' current_value_usd summed over the directional S and A wallets netting YES: a wallet holding both outcomes counts at its net shares' value. */
   yes_usd: number;
-  /** The rows' current_value_usd summed over the S and A wallets netting NO: a wallet holding both outcomes counts at its net shares' value. */
+  /** The rows' current_value_usd summed over the directional S and A wallets netting NO: a wallet holding both outcomes counts at its net shares' value. */
   no_usd: number;
   yes_grades: MarketHoldersSideGrades;
   no_grades: MarketHoldersSideGrades;
-  /** YES value by grade: s + a is yes_usd; b is the B wallets' value, in no total. */
+  /** YES value by grade over the full S/A/B census: s + a is at least yes_usd and exceeds it when an S or A wallet on YES is not directional; b is the B wallets' value, in no total. */
   yes_grade_usd: MarketHoldersSideGradeUsd;
-  /** NO value by grade: s + a is no_usd; b is the B wallets' value, in no total. */
+  /** NO value by grade over the full S/A/B census: s + a is at least no_usd and exceeds it when an S or A wallet on NO is not directional; b is the B wallets' value, in no total. */
   no_grade_usd: MarketHoldersSideGradeUsd;
 };
 
@@ -3440,7 +3440,7 @@ export type MarketTopHolder = {
     /** Settled markets in the category that this wallet closed with a profit or a loss. A market resolved at zero realized P&L is in neither count. */
     decided: number;
   };
-  /** The wallet's average entry price in the market's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more where it bought one side at a known price, so it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's: this field has no per-game or per-league price. Absent otherwise and on payloads predating the field. */
+  /** The wallet's average entry price in the market's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more at a known price, whether it bought one side or both: a market bought on both sides counts at what it paid over all the shares it bought. So it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's: this field has no per-game or per-league price. Absent otherwise and on payloads predating the field. GET /api/v1/market/{condition_id}/holders and /top-holders carry the same unrounded value for a wallet (#38836, December 2026; before, /top-holders averaged only the markets bought on one side and rounded to 4 places). */
   category_avg_price?: number;
   /** Where `category_win_rate` and `category_win_record` were measured: for an esports market the game (`LoL`, `CS2`, `Dota 2`, `Valorant`, `Call of Duty`, `Honor of Kings`, `Mobile Legends: Bang Bang`, `Overwatch`, `Rainbow Six Siege`, `Rocket League` or `StarCraft II`), and for a market in a registered league that league, by the name Pick of the Day uses for it (`NBA`, `NFL`, `NHL`, `MLB`, `UFC`, `ATP`, `WTA`, `LaLiga`, `Premier League`, `Serie A`, `UEFA Champions League`, `MLS` and the other registered leagues). Present only when the wallet's record there clears the 5-settled-market floor, in which case the rate and record are the game's or league's rather than the whole `category` bucket's. Absent when the rate is the bucket's (the wallet's history there is under the floor, or the competition is not a registered league), on every other market, and beside every non-measured status. Label the rate with this when present and with the market's `category` otherwise. */
   category_win_rate_game?: string;
@@ -3614,7 +3614,7 @@ export type PickHolder = {
     /** Settled markets in the category that this wallet closed with a profit or a loss. A market resolved at zero realized P&L is in neither count. */
     decided: number;
   };
-  /** The wallet's average entry price in the pick's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more where it bought one side at a known price, so it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's; the game's or league's own price is `category_scope_avg_price`. Absent otherwise and on payloads predating the field. */
+  /** The wallet's average entry price in the pick's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more at a known price, whether it bought one side or both: a market bought on both sides counts at what it paid over all the shares it bought. So it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's; the game's or league's own price is `category_scope_avg_price`. Absent otherwise and on payloads predating the field. */
   category_avg_price?: number;
   /** The wallet's average entry price in the game or league `category_win_rate_game` names, as a 0..1 fraction of $1: `category_avg_price` over that game's or league's markets only, under the same sample rules and the same 5-market floor. Read `category_win_rate` against this price when both are present; the difference is the wallet's edge there. Present only beside `category_win_rate_game`, and only when that sample clears the floor; frozen or recomputed as `category_win_rate` is. Absent otherwise and on payloads predating the field. */
   category_scope_avg_price?: number;

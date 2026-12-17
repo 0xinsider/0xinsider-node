@@ -58077,7 +58077,7 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1,
-            "description": "The wallet's average entry price in the pick's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more where it bought one side at a known price, so it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's; the game's or league's own price is `category_scope_avg_price`. Absent otherwise and on payloads predating the field."
+            "description": "The wallet's average entry price in the pick's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more at a known price, whether it bought one side or both: a market bought on both sides counts at what it paid over all the shares it bought. So it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's; the game's or league's own price is `category_scope_avg_price`. Absent otherwise and on payloads predating the field."
           },
           "category_scope_avg_price": {
             "type": "number",
@@ -61021,7 +61021,7 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1,
-            "description": "The wallet's average entry price in the market's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more where it bought one side at a known price, so it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's: this field has no per-game or per-league price. Absent otherwise and on payloads predating the field."
+            "description": "The wallet's average entry price in the market's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more at a known price, whether it bought one side or both: a market bought on both sides counts at what it paid over all the shares it bought. So it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's: this field has no per-game or per-league price. Absent otherwise and on payloads predating the field. GET /api/v1/market/{condition_id}/holders and /top-holders carry the same unrounded value for a wallet (#38836, December 2026; before, /top-holders averaged only the markets bought on one side and rounded to 4 places)."
           },
           "category_win_rate_game": {
             "type": "string",
@@ -61176,7 +61176,7 @@
       "MarketHoldersSideGrades": {
         "type": "object",
         "required": ["s", "a", "b"],
-        "description": "Wallets netting one side by grade, B included: s + a is that side's count, and b is the B wallets beside it, in no total (#36945).",
+        "description": "Every rostered wallet netting one side by grade, B included: the full S/A/B census. That side's count in `totals` counts only the directional S and A wallets, so s + a is at least that count and can exceed it; b is the B wallets beside it, in no total (#36945, #38837).",
         "properties": {
           "s": {
             "type": "integer"
@@ -61192,7 +61192,7 @@
       "MarketHoldersSideGradeUsd": {
         "type": "object",
         "required": ["s", "a", "b"],
-        "description": "The rows' current_value_usd per grade on one side, on the same values as that side's usd total, which counts S and A wallets (#36945): s + a is that total, and b is the B wallets' value beside it, in no total. Before #36945 the total was s + a + b.",
+        "description": "The rows' current_value_usd per grade on one side, over the full S/A/B census of the wallets netting it. That side's usd total in `totals` counts only the directional S and A wallets, so s + a is at least that total and can exceed it; b is the B wallets' value beside it, in no total (#36945, #38837). Before #36945 the total was s + a + b.",
         "properties": {
           "s": {
             "type": "number",
@@ -61223,35 +61223,35 @@
           "yes_grade_usd",
           "no_grade_usd"
         ],
-        "description": "Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count S and A wallets, the graded money; the per-grade splits list B beside them, in no total (#36945, November 2026; before, every total counted B). A stored kickoff roster's totals are recomputed on the same basis.",
+        "description": "Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count the directional S and A wallets, the graded money; the per-grade splits (yes_grades, no_grades, yes_grade_usd, no_grade_usd) keep the full S/A/B census. Directional leaves out an S or A row with `excluded_from_directional_money` true (a two-sided, market-making or arbitrage account, or an in-play specialist with a losing pre-game record), a wallet whose `other_outcome_shares` exceed its net `shares`, and, on an open market or an `as_of=kickoff` roster, a wallet with `is_bot_or_mm` true holding under $5,000. So yes_count can be less than yes_grades.s + yes_grades.a, and yes_usd less than yes_grade_usd.s + yes_grade_usd.a; neither is ever more (#36945, November 2026, before which every total counted B; #38205, #38256, #38837). A stored kickoff roster's totals are recomputed on the same basis.",
         "properties": {
           "graded_count": {
             "type": "integer",
-            "description": "Distinct S and A wallets with net exposure; a two-sided wallet counts once. B wallets are in yes_grades.b and no_grades.b."
+            "description": "Distinct directional S and A wallets with net exposure; a two-sided wallet counts once. B wallets are in yes_grades.b and no_grades.b."
           },
           "yes_count": {
             "type": "integer",
-            "description": "S and A wallets netting YES: yes_grades.s + yes_grades.a."
+            "description": "Directional S and A wallets netting YES. At most yes_grades.s + yes_grades.a, the census that also counts the S and A wallets the totals leave out."
           },
           "no_count": {
             "type": "integer",
-            "description": "S and A wallets netting NO: no_grades.s + no_grades.a."
+            "description": "Directional S and A wallets netting NO. At most no_grades.s + no_grades.a, the census that also counts the S and A wallets the totals leave out."
           },
           "yes_shares": {
             "type": "number",
-            "description": "The S and A wallets' net YES shares."
+            "description": "The directional S and A wallets' net YES shares."
           },
           "no_shares": {
             "type": "number",
-            "description": "The S and A wallets' net NO shares."
+            "description": "The directional S and A wallets' net NO shares."
           },
           "yes_usd": {
             "type": "number",
-            "description": "The rows' current_value_usd summed over the S and A wallets netting YES: a wallet holding both outcomes counts at its net shares' value."
+            "description": "The rows' current_value_usd summed over the directional S and A wallets netting YES: a wallet holding both outcomes counts at its net shares' value."
           },
           "no_usd": {
             "type": "number",
-            "description": "The rows' current_value_usd summed over the S and A wallets netting NO: a wallet holding both outcomes counts at its net shares' value."
+            "description": "The rows' current_value_usd summed over the directional S and A wallets netting NO: a wallet holding both outcomes counts at its net shares' value."
           },
           "yes_grades": {
             "$ref": "#/components/schemas/MarketHoldersSideGrades"
@@ -61261,11 +61261,11 @@
           },
           "yes_grade_usd": {
             "$ref": "#/components/schemas/MarketHoldersSideGradeUsd",
-            "description": "YES value by grade: s + a is yes_usd; b is the B wallets' value, in no total."
+            "description": "YES value by grade over the full S/A/B census: s + a is at least yes_usd and exceeds it when an S or A wallet on YES is not directional; b is the B wallets' value, in no total."
           },
           "no_grade_usd": {
             "$ref": "#/components/schemas/MarketHoldersSideGradeUsd",
-            "description": "NO value by grade: s + a is no_usd; b is the B wallets' value, in no total."
+            "description": "NO value by grade over the full S/A/B census: s + a is at least no_usd and exceeds it when an S or A wallet on NO is not directional; b is the B wallets' value, in no total."
           }
         }
       },
@@ -61385,7 +61385,7 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1,
-            "description": "The wallet's average entry price in the market's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more where it bought one side at a known price, so it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's: this field has no per-game or per-league price. Absent otherwise and on payloads predating the field."
+            "description": "The wallet's average entry price in the market's canonical category, as a 0..1 fraction of $1 (0.98 is 98 cents). Its sample is the wallet's markets in that category that resolved to a winning side, of $20 or more at a known price, whether it bought one side or both: a market bought on both sides counts at what it paid over all the shares it bought. So it can differ from the `category_win_record` sample. A wallet that buys near-certain outcomes wins almost every time, so read the win rate beside this price. Present only with `category_win_rate_status` = `measured`, and only when that sample has at least 5 markets. When `category_win_rate_game` is present the price is still the whole `category` bucket's: this field has no per-game or per-league price. Absent otherwise and on payloads predating the field. GET /api/v1/market/{condition_id}/holders and /top-holders carry the same unrounded value for a wallet (#38836, December 2026; before, /top-holders averaged only the markets bought on one side and rounded to 4 places)."
           },
           "category_win_rate_game": {
             "type": "string",
@@ -70421,10 +70421,10 @@
         }
       },
       "X-Usage-Accounting": {
-        "description": "Usage-record persistence for a protected V1 handler response. persisted: confirmed row; failed: write failed; unknown: completion could not be confirmed. Independent of handler success; do not replay successful mutations to repair accounting. Absent before accounting admission and on public routes. The zero-cost /api/v1/usage route also omits it.",
+        "description": "Usage-record persistence for a protected V1 handler response. buffered: the normal answer; the usage row was handed to the server's batch writer, which flushes every quarter of a second, after this response, so this response does not confirm the write and a later batch failure is not reported on it (sent since September 2026, #14290; documented in #38838). persisted: confirmed row, written directly while the batch writer was shutting down; failed: write failed; unknown: completion could not be confirmed. Independent of handler success; do not replay successful mutations to repair accounting. Absent before accounting admission and on public routes. The zero-cost /api/v1/usage route also omits it.",
         "schema": {
           "type": "string",
-          "enum": ["persisted", "failed", "unknown"]
+          "enum": ["buffered", "persisted", "failed", "unknown"]
         }
       },
       "Server-Timing": {
