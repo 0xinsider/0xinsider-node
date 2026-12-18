@@ -1744,6 +1744,15 @@ export type EdgeHunterBoardResult = ClientEnvelope<EdgeHunterBoardResponse> | Ap
 export type EdgeHunterSignalsResult = ClientEnvelope<EdgeHunterSignalsResponse> | ApiNotModifiedResponse;
 export type EdgeHunterObservationsResult = ClientEnvelope<EdgeHunterObservationsResponse> | ApiNotModifiedResponse;
 export type EdgeHunterAdvancedResult = EdgeHunterSignalsResult | EdgeHunterObservationsResult;
+/**
+ * What `edgeHunter.get`, `.signals` and `.observations` return: the envelope
+ * only (#39039). The board never answers 304; an advanced view answers one
+ * only to `If-None-Match`, which those methods turn into a thrown
+ * `not_modified` error. `edgeHunter.getConditional` keeps the 304 result.
+ */
+export type EdgeHunterBoardEnvelope = ClientEnvelope<EdgeHunterBoardResponse>;
+export type EdgeHunterSignalsEnvelope = ClientEnvelope<EdgeHunterSignalsResponse>;
+export type EdgeHunterObservationsEnvelope = ClientEnvelope<EdgeHunterObservationsResponse>;
 /** Full advanced collection envelope for a literal view; excludes conditional 304 results. */
 export type EdgeHunterCollection<P extends EdgeHunterAdvancedParams> = P extends EdgeHunterSignalsParams
   ? Exclude<EdgeHunterSignalsResult, ApiNotModifiedResponse>
@@ -2394,14 +2403,35 @@ export class OxinsiderApiClient {
 
   /** Max-only Edge Hunter board and full ranked/observation collection views. */
   readonly edgeHunter = {
-    get: this.getEdgeHunter.bind(this),
+    get: this.getEdgeHunterEnvelope.bind(this),
     /** Conditional reads are supported only by the advanced snapshot views. */
     getConditional: this.getAdvancedEdgeHunter.bind(this),
-    signals: (params: Omit<EdgeHunterSignalsParams, "view"> = {}, options: ConvenienceOptions = {}) =>
-      this.getEdgeHunter({ ...params, view: "signals" }, options),
-    observations: (params: Omit<EdgeHunterObservationsParams, "view">, options: ConvenienceOptions = {}) =>
-      this.getEdgeHunter({ ...params, view: "observations" }, options),
+    signals: (
+      params: Omit<EdgeHunterSignalsParams, "view"> = {},
+      options: ConvenienceOptions = {},
+    ): Promise<EdgeHunterSignalsEnvelope> =>
+      this.getEdgeHunterEnvelope({ ...params, view: "signals" }, options),
+    observations: (
+      params: Omit<EdgeHunterObservationsParams, "view">,
+      options: ConvenienceOptions = {},
+    ): Promise<EdgeHunterObservationsEnvelope> =>
+      this.getEdgeHunterEnvelope({ ...params, view: "observations" }, options),
   };
+
+  private getEdgeHunterEnvelope(params?: EdgeHunterBoardParams, options?: ConvenienceOptions): Promise<EdgeHunterBoardEnvelope>;
+  private getEdgeHunterEnvelope(params: EdgeHunterSignalsParams, options?: ConvenienceOptions): Promise<EdgeHunterSignalsEnvelope>;
+  private getEdgeHunterEnvelope(params: EdgeHunterObservationsParams, options?: ConvenienceOptions): Promise<EdgeHunterObservationsEnvelope>;
+  private getEdgeHunterEnvelope(params: EdgeHunterParams, options?: ConvenienceOptions): Promise<OperationEnvelope<"getEdgeHunter">>;
+  private async getEdgeHunterEnvelope(params: EdgeHunterParams = {}, options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getEdgeHunter">> {
+    const response = await this.getEdgeHunter(params, options);
+    if (isApiNotModifiedResponse(response)) {
+      throw notModifiedError(
+        "edgeHunter received a 304 not_modified. get, signals and observations return the envelope only; send If-None-Match through edgeHunter.getConditional to get the typed not_modified result.",
+        response.meta,
+      );
+    }
+    return response;
+  }
 
   private getEdgeHunter(params?: EdgeHunterBoardParams, options?: ConvenienceOptions): Promise<EdgeHunterBoardResult>;
   private getEdgeHunter(params: EdgeHunterSignalsParams, options?: ConvenienceOptions): Promise<EdgeHunterSignalsResult>;
@@ -2448,11 +2478,11 @@ export class OxinsiderApiClient {
     /** Recent pages use next_cursor; ranked pages use next_offset. */
     fills: (params: ComboFillsParams = {}, options: ConvenienceOptions = {}) =>
       this.list("listComboFills", { ...options, query: params }),
-    summary: (options: ConvenienceOptions = {}) => this.call("getCombosSummary", options),
+    summary: (options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getCombosSummary">> => this.callEnvelope("getCombosSummary", options),
     get: (
       conditionId: OperationPath["getCombo"]["condition_id"],
       options: ConvenienceOptions = {},
-    ) => this.call("getCombo", { ...options, path: { condition_id: conditionId } }),
+    ): Promise<OperationEnvelope<"getCombo">> => this.callEnvelope("getCombo", { ...options, path: { condition_id: conditionId } }),
   };
 
   /**
@@ -2580,6 +2610,30 @@ export class OxinsiderApiClient {
   }
 
   /**
+   * `call()` for a convenience method: the envelope, never the 304 shape
+   * (#39039). Only a caller that sends `If-None-Match` can get a 304, and the
+   * SDK never sends it on its own, so typing every convenience read as
+   * envelope-or-304 made `data` nullable for every caller under `strict`.
+   * A 304 here throws, as `list()` does; `call()` and the `...Conditional`
+   * methods keep the typed `not_modified` result for conditional reads.
+   */
+  private async callEnvelope<K extends EnvelopeOperationId>(
+    operationId: K,
+    ...options: OperationOptionsArgs<K, OperationRequestOptions<K>>
+  ): Promise<OperationEnvelope<K>> {
+    const result = await this.call(operationId, ...options);
+    // `isNotModified`, not the generic `isApiNotModifiedResponse`: with `K`
+    // unresolved, the generic guard narrows to an `Extract` that has no `meta`.
+    if (isNotModified(result)) {
+      throw notModifiedError(
+        `${operationId} received a 304 not_modified. A convenience method returns the envelope only; send If-None-Match through call("${operationId}", ...) to get the typed not_modified result.`,
+        result.meta,
+      );
+    }
+    return result;
+  }
+
+  /**
    * Read a `text/*` operation's body as a string (#16137).
    *
    * `getTraderContextMarkdown` and `getMarketContextMarkdown` answer
@@ -2688,16 +2742,16 @@ export class OxinsiderApiClient {
   }
 
   /** Submit a bounded cross-market snapshot; repeated identical live requests reuse it. */
-  submitWhaleDataset(body: OperationBody["submitWhaleDataset"], options: ConvenienceOptions = {}) {
-    return this.call("submitWhaleDataset", { ...options, body });
+  submitWhaleDataset(body: OperationBody["submitWhaleDataset"], options: ConvenienceOptions = {}): Promise<OperationEnvelope<"submitWhaleDataset">> {
+    return this.callEnvelope("submitWhaleDataset", { ...options, body });
   }
 
-  getWhaleDatasetStatus(jobId: number, options: ConvenienceOptions = {}) {
-    return this.call("getWhaleDatasetStatus", { ...options, path: { job_id: jobId } });
+  getWhaleDatasetStatus(jobId: number, options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getWhaleDatasetStatus">> {
+    return this.callEnvelope("getWhaleDatasetStatus", { ...options, path: { job_id: jobId } });
   }
 
-  cancelWhaleDataset(jobId: number, options: ConvenienceOptions = {}) {
-    return this.call("cancelWhaleDataset", { ...options, path: { job_id: jobId } });
+  cancelWhaleDataset(jobId: number, options: ConvenienceOptions = {}): Promise<OperationEnvelope<"cancelWhaleDataset">> {
+    return this.callEnvelope("cancelWhaleDataset", { ...options, path: { job_id: jobId } });
   }
 
   /** Resolve only the signed URL. Never log it or forward API credentials to storage. */
@@ -2741,7 +2795,9 @@ export class OxinsiderApiClient {
     let target: TraderExportDownloadTarget;
     if (verifyChecksum) {
       const [status, resolvedTarget] = await Promise.all([
-        this.getWhaleDatasetStatus(jobId, requestOptions),
+        // call(), not getWhaleDatasetStatus(), so a 304 reaches the specific
+        // error below instead of the convenience method's generic one.
+        this.call("getWhaleDatasetStatus", { ...requestOptions, path: { job_id: jobId } }),
         this.getWhaleDatasetDownloadUrl(jobId, requestOptions),
       ]);
       if (isApiNotModifiedResponse(status)) {
@@ -2776,8 +2832,8 @@ export class OxinsiderApiClient {
     address: OperationPath["getTraderExportStatus"]["address"],
     jobId: OperationQuery["getTraderExportStatus"]["job_id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getTraderExportStatus", {
+  ): Promise<OperationEnvelope<"getTraderExportStatus">> {
+    return this.callEnvelope("getTraderExportStatus", {
       ...options,
       path: { address },
       query: { job_id: jobId },
@@ -2883,7 +2939,13 @@ export class OxinsiderApiClient {
     let target: TraderExportDownloadTarget;
     if (verifyChecksum) {
       const [status, resolvedTarget] = await Promise.all([
-        this.getTraderExportStatus(address, jobId, requestOptions),
+        // call(), not getTraderExportStatus(), so a 304 reaches the specific
+        // error below instead of the convenience method's generic one.
+        this.call("getTraderExportStatus", {
+          ...requestOptions,
+          path: { address },
+          query: { job_id: jobId },
+        }),
         this.getTraderExportDownloadUrl(address, jobId, requestOptions),
       ]);
       if (isApiNotModifiedResponse(status)) {
@@ -3134,9 +3196,9 @@ export class OxinsiderApiClient {
     }
     const result = await this.call<unknown>(operationId, options);
     if (isApiNotModifiedResponse(result)) {
-      throw new OxinsiderApiError(
-        304,
+      throw notModifiedError(
         "list() received a 304 not_modified; use call() if you send If-None-Match on a list endpoint",
+        result.meta,
       );
     }
     if (!isListEnvelope<unknown>(result)) {
@@ -3154,22 +3216,24 @@ export class OxinsiderApiClient {
   // Each takes the route's path parameters positionally, its documented
   // query as `params` (list reads) or `options.query` (single reads), and
   // the shared transport options: `signal`, `timeoutMs`, `maxRetries`,
-  // `headers` (`If-None-Match` for a conditional read) and `idempotencyKey`
-  // on a keyed write. The result is the operation's own envelope; no method
-  // takes a type argument any more (#16136).
+  // `headers` and `idempotencyKey` on a keyed write. The result is the
+  // operation's own envelope, so `data` is never null; no method takes a type
+  // argument any more (#16136). A 304 throws (#39039): send `If-None-Match`
+  // through `call()` or a `...Conditional` method, which return the typed
+  // `not_modified` result.
 
   getTrader(
     address: OperationPath["getTrader"]["address"],
     options: Omit<OperationRequestOptions<"getTrader">, "path"> = {},
-  ) {
-    return this.call("getTrader", { ...options, path: { address } });
+  ): Promise<OperationEnvelope<"getTrader">> {
+    return this.callEnvelope("getTrader", { ...options, path: { address } });
   }
 
   getTraderPnl(
     address: OperationPath["getTraderPnl"]["address"],
     options: Omit<OperationRequestOptions<"getTraderPnl">, "path"> = {},
-  ) {
-    return this.call("getTraderPnl", { ...options, path: { address } });
+  ): Promise<OperationEnvelope<"getTraderPnl">> {
+    return this.callEnvelope("getTraderPnl", { ...options, path: { address } });
   }
 
   /**
@@ -3194,8 +3258,8 @@ export class OxinsiderApiClient {
     address: OperationPath["getTraderCategoryRecords"]["address"],
     params: OperationQuery["getTraderCategoryRecords"] = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getTraderCategoryRecords", {
+  ): Promise<OperationEnvelope<"getTraderCategoryRecords">> {
+    return this.callEnvelope("getTraderCategoryRecords", {
       ...options,
       path: { address },
       query: params,
@@ -3207,8 +3271,8 @@ export class OxinsiderApiClient {
     address: OperationPath["getTraderGradeAt"]["address"],
     params: OperationQuery["getTraderGradeAt"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getTraderGradeAt", {
+  ): Promise<OperationEnvelope<"getTraderGradeAt">> {
+    return this.callEnvelope("getTraderGradeAt", {
       ...options,
       path: { address },
       query: params,
@@ -3252,8 +3316,8 @@ export class OxinsiderApiClient {
     address: OperationPath["getTraderClv"]["address"],
     params: OperationQuery["getTraderClv"] = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getTraderClv", {
+  ): Promise<OperationEnvelope<"getTraderClv">> {
+    return this.callEnvelope("getTraderClv", {
       ...options,
       path: { address },
       query: params,
@@ -3270,8 +3334,8 @@ export class OxinsiderApiClient {
     address: OperationPath["getTraderCopyTest"]["address"],
     params: OperationQuery["getTraderCopyTest"] = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getTraderCopyTest", {
+  ): Promise<OperationEnvelope<"getTraderCopyTest">> {
+    return this.callEnvelope("getTraderCopyTest", {
       ...options,
       path: { address },
       query: params,
@@ -3287,8 +3351,8 @@ export class OxinsiderApiClient {
     address: OperationPath["getTraderMarkets"]["address"],
     params: OperationQuery["getTraderMarkets"] = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getTraderMarkets", {
+  ): Promise<OperationEnvelope<"getTraderMarkets">> {
+    return this.callEnvelope("getTraderMarkets", {
       ...options,
       path: { address },
       query: params,
@@ -3320,9 +3384,9 @@ export class OxinsiderApiClient {
   batchGetTraders(
     traders: OperationBody["batchGetTraders"]["traders"],
     options: BatchGetTradersOptions = {},
-  ) {
+  ): Promise<OperationEnvelope<"batchGetTraders">> {
     const { expand, ...request } = options;
-    return this.call("batchGetTraders", {
+    return this.callEnvelope("batchGetTraders", {
       ...request,
       body: expand === undefined ? { traders } : { traders, expand },
     });
@@ -3335,8 +3399,8 @@ export class OxinsiderApiClient {
   batchGetMarketFlow(
     body: OperationBody["batchGetMarketFlow"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("batchGetMarketFlow", { ...options, body });
+  ): Promise<OperationEnvelope<"batchGetMarketFlow">> {
+    return this.callEnvelope("batchGetMarketFlow", { ...options, body });
   }
 
   /**
@@ -3347,8 +3411,8 @@ export class OxinsiderApiClient {
   batchGetMarketClose(
     body: OperationBody["batchGetMarketClose"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("batchGetMarketClose", { ...options, body });
+  ): Promise<OperationEnvelope<"batchGetMarketClose">> {
+    return this.callEnvelope("batchGetMarketClose", { ...options, body });
   }
 
   listLeaderboard(params: LeaderboardListParams = {}, options: ConvenienceOptions = {}) {
@@ -3360,8 +3424,8 @@ export class OxinsiderApiClient {
   }
 
   /** List the leagues that have their own skill leaderboard (single-object envelope). */
-  listLeaderboardLeagues(options: ConvenienceOptions = {}) {
-    return this.call("listLeaderboardLeagues", options);
+  listLeaderboardLeagues(options: ConvenienceOptions = {}): Promise<OperationEnvelope<"listLeaderboardLeagues">> {
+    return this.callEnvelope("listLeaderboardLeagues", options);
   }
 
   /**
@@ -3373,8 +3437,8 @@ export class OxinsiderApiClient {
     sport: OperationPath["getSportLeaderboard"]["sport"],
     params: SportLeaderboardParams = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getSportLeaderboard", {
+  ): Promise<OperationEnvelope<"getSportLeaderboard">> {
+    return this.callEnvelope("getSportLeaderboard", {
       ...options,
       path: { sport },
       query: normalizeExecutionModeQuery(params),
@@ -3499,8 +3563,8 @@ export class OxinsiderApiClient {
   getGame(
     eventSlug: OperationPath["getGame"]["event_slug"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getGame", { ...options, path: { event_slug: eventSlug } });
+  ): Promise<OperationEnvelope<"getGame">> {
+    return this.callEnvelope("getGame", { ...options, path: { event_slug: eventSlug } });
   }
 
   /**
@@ -3559,8 +3623,8 @@ export class OxinsiderApiClient {
    * `min_book_usd_within_2c` (default $500) where the depth is known, and
    * observed within 60 seconds. A missing value is null, never 0.
    */
-  getFairPrice(params: FairPriceParams, options: ConvenienceOptions = {}) {
-    return this.call("getFairPrice", { ...options, query: params });
+  getFairPrice(params: FairPriceParams, options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getFairPrice">> {
+    return this.callEnvelope("getFairPrice", { ...options, query: params });
   }
 
   /**
@@ -3573,8 +3637,8 @@ export class OxinsiderApiClient {
    * tier Polymarket does not answer for is `unavailable` and the after-rebate
    * figures are null. A missing value is null, never 0.
    */
-  getFeeQuote(params: FeeQuoteParams, options: ConvenienceOptions = {}) {
-    return this.call("getFeeQuote", { ...options, query: params });
+  getFeeQuote(params: FeeQuoteParams, options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getFeeQuote">> {
+    return this.callEnvelope("getFeeQuote", { ...options, query: params });
   }
 
   /**
@@ -3608,8 +3672,8 @@ export class OxinsiderApiClient {
   getGameSharpMoney(
     eventSlug: OperationPath["getGameSharpMoney"]["event_slug"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getGameSharpMoney", { ...options, path: { event_slug: eventSlug } });
+  ): Promise<OperationEnvelope<"getGameSharpMoney">> {
+    return this.callEnvelope("getGameSharpMoney", { ...options, path: { event_slug: eventSlug } });
   }
 
   /**
@@ -3668,8 +3732,8 @@ export class OxinsiderApiClient {
     eventSlug: OperationPath["getGameHolders"]["event_slug"],
     params: OperationQuery["getGameHolders"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getGameHolders", {
+  ): Promise<OperationEnvelope<"getGameHolders">> {
+    return this.callEnvelope("getGameHolders", {
       ...options,
       path: { event_slug: eventSlug },
       query: params,
@@ -3700,8 +3764,8 @@ export class OxinsiderApiClient {
   getMarketFlow(
     conditionId: OperationPath["getMarketFlow"]["condition_id"],
     options: Omit<OperationRequestOptions<"getMarketFlow">, "path"> = {},
-  ) {
-    return this.call("getMarketFlow", {
+  ): Promise<OperationEnvelope<"getMarketFlow">> {
+    return this.callEnvelope("getMarketFlow", {
       ...options,
       path: { condition_id: conditionId },
     });
@@ -3710,8 +3774,8 @@ export class OxinsiderApiClient {
   getMarketSnapshot(
     conditionId: OperationPath["getMarketSnapshot"]["condition_id"],
     options: Omit<OperationRequestOptions<"getMarketSnapshot">, "path"> = {},
-  ) {
-    return this.call("getMarketSnapshot", {
+  ): Promise<OperationEnvelope<"getMarketSnapshot">> {
+    return this.callEnvelope("getMarketSnapshot", {
       ...options,
       path: { condition_id: conditionId },
     });
@@ -3759,8 +3823,8 @@ export class OxinsiderApiClient {
     conditionId: OperationPath["getMarketTopHolders"]["condition_id"],
     params: OperationQuery["getMarketTopHolders"] = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getMarketTopHolders", {
+  ): Promise<OperationEnvelope<"getMarketTopHolders">> {
+    return this.callEnvelope("getMarketTopHolders", {
       ...options,
       path: { condition_id: conditionId },
       query: params,
@@ -3776,8 +3840,8 @@ export class OxinsiderApiClient {
   getMarketClose(
     conditionId: OperationPath["getMarketClose"]["condition_id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getMarketClose", {
+  ): Promise<OperationEnvelope<"getMarketClose">> {
+    return this.callEnvelope("getMarketClose", {
       ...options,
       path: { condition_id: conditionId },
     });
@@ -3790,8 +3854,8 @@ export class OxinsiderApiClient {
    * `data.status` is `measured` (with `data.clv`), `in_play`, `pending` or
    * `unavailable`; a missing close is null, never 0.
    */
-  getClv(params: OperationQuery["getClv"], options: ConvenienceOptions = {}) {
-    return this.call("getClv", {
+  getClv(params: OperationQuery["getClv"], options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getClv">> {
+    return this.callEnvelope("getClv", {
       ...options,
       query: params,
     });
@@ -3808,8 +3872,8 @@ export class OxinsiderApiClient {
     conditionId: OperationPath["getMarketCandles"]["condition_id"],
     params: OperationQuery["getMarketCandles"] = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getMarketCandles", {
+  ): Promise<OperationEnvelope<"getMarketCandles">> {
+    return this.callEnvelope("getMarketCandles", {
       ...options,
       path: { condition_id: conditionId },
       query: params,
@@ -3826,8 +3890,8 @@ export class OxinsiderApiClient {
     conditionId: OperationPath["getMarketWalletsInOut"]["condition_id"],
     params: OperationQuery["getMarketWalletsInOut"] = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getMarketWalletsInOut", {
+  ): Promise<OperationEnvelope<"getMarketWalletsInOut">> {
+    return this.callEnvelope("getMarketWalletsInOut", {
       ...options,
       path: { condition_id: conditionId },
       query: params,
@@ -3948,8 +4012,8 @@ export class OxinsiderApiClient {
   getSuspiciousTrade(
     id: OperationPath["getSuspiciousTrade"]["id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getSuspiciousTrade", { ...options, path: { id } });
+  ): Promise<OperationEnvelope<"getSuspiciousTrade">> {
+    return this.callEnvelope("getSuspiciousTrade", { ...options, path: { id } });
   }
 
   /** List stored trades whose recorded suspicion score meets the flag threshold. */
@@ -3963,8 +4027,8 @@ export class OxinsiderApiClient {
   getLargeTrade(
     id: OperationPath["getLargeTrade"]["id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getLargeTrade", { ...options, path: { id } });
+  ): Promise<OperationEnvelope<"getLargeTrade">> {
+    return this.callEnvelope("getLargeTrade", { ...options, path: { id } });
   }
 
   // --- Exports ---
@@ -3985,8 +4049,8 @@ export class OxinsiderApiClient {
     address: OperationPath["cancelTraderExport"]["address"],
     jobId: OperationQuery["cancelTraderExport"]["job_id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("cancelTraderExport", {
+  ): Promise<OperationEnvelope<"cancelTraderExport">> {
+    return this.callEnvelope("cancelTraderExport", {
       ...options,
       path: { address },
       query: { job_id: jobId },
@@ -4002,15 +4066,15 @@ export class OxinsiderApiClient {
   getWebhook(
     id: OperationPath["getWebhook"]["id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getWebhook", { ...options, path: { id } });
+  ): Promise<OperationEnvelope<"getWebhook">> {
+    return this.callEnvelope("getWebhook", { ...options, path: { id } });
   }
 
   createWebhook(
     body: OperationBody["createWebhook"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("createWebhook", { ...options, body });
+  ): Promise<OperationEnvelope<"createWebhook">> {
+    return this.callEnvelope("createWebhook", { ...options, body });
   }
 
   /** Admit durable consent; 202 acknowledges admission, not activation. */
@@ -4018,8 +4082,8 @@ export class OxinsiderApiClient {
     id: OperationPath["createWebhookVerificationAttempt"]["id"],
     body: OperationBody["createWebhookVerificationAttempt"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("createWebhookVerificationAttempt", { ...options, path: { id }, body });
+  ): Promise<OperationEnvelope<"createWebhookVerificationAttempt">> {
+    return this.callEnvelope("createWebhookVerificationAttempt", { ...options, path: { id }, body });
   }
 
   /** Poll current consent state without issuing or restarting a challenge. */
@@ -4027,23 +4091,23 @@ export class OxinsiderApiClient {
     id: OperationPath["getWebhookVerificationAttempt"]["id"],
     attemptId: OperationPath["getWebhookVerificationAttempt"]["attempt_id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getWebhookVerificationAttempt", { ...options, path: { id, attempt_id: attemptId } });
+  ): Promise<OperationEnvelope<"getWebhookVerificationAttempt">> {
+    return this.callEnvelope("getWebhookVerificationAttempt", { ...options, path: { id, attempt_id: attemptId } });
   }
 
   updateWebhook(
     id: OperationPath["updateWebhook"]["id"],
     body: OperationBody["updateWebhook"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("updateWebhook", { ...options, path: { id }, body });
+  ): Promise<OperationEnvelope<"updateWebhook">> {
+    return this.callEnvelope("updateWebhook", { ...options, path: { id }, body });
   }
 
   deleteWebhook(
     id: OperationPath["deleteWebhook"]["id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("deleteWebhook", { ...options, path: { id } });
+  ): Promise<OperationEnvelope<"deleteWebhook">> {
+    return this.callEnvelope("deleteWebhook", { ...options, path: { id } });
   }
 
   /**
@@ -4079,8 +4143,8 @@ export class OxinsiderApiClient {
     webhookId: OperationPath["redeliverWebhookDelivery"]["id"],
     deliveryId: OperationPath["redeliverWebhookDelivery"]["delivery_id"],
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("redeliverWebhookDelivery", {
+  ): Promise<OperationEnvelope<"redeliverWebhookDelivery">> {
+    return this.callEnvelope("redeliverWebhookDelivery", {
       ...options,
       path: { id: webhookId, delivery_id: deliveryId },
     });
@@ -4088,24 +4152,24 @@ export class OxinsiderApiClient {
 
   // --- System ---
 
-  getHealth(options: ConvenienceOptions = {}) {
-    return this.call("getHealth", options);
+  getHealth(options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getHealth">> {
+    return this.callEnvelope("getHealth", options);
   }
 
-  getApiDiscovery(options: ConvenienceOptions = {}) {
-    return this.call("getApiDiscovery", options);
+  getApiDiscovery(options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getApiDiscovery">> {
+    return this.callEnvelope("getApiDiscovery", options);
   }
 
   /**
    * Which V1 reads the API serves for Polymarket (`GET /api/v1/coverage`).
    * Public: needs no API key.
    */
-  getCoverage(options: ConvenienceOptions = {}) {
-    return this.call("getCoverage", options);
+  getCoverage(options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getCoverage">> {
+    return this.callEnvelope("getCoverage", options);
   }
 
-  getAccountIdentity(options: ConvenienceOptions = {}) {
-    return this.call("getAccountIdentity", options);
+  getAccountIdentity(options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getAccountIdentity">> {
+    return this.callEnvelope("getAccountIdentity", options);
   }
 
   /**
@@ -4151,12 +4215,12 @@ export class OxinsiderApiClient {
    * Nothing is stored: the key cannot be listed or revoked and does not
    * expire. Register again for another one.
    */
-  registerAgent(options: ConvenienceOptions = {}) {
-    return this.call("registerAgent", options);
+  registerAgent(options: ConvenienceOptions = {}): Promise<OperationEnvelope<"registerAgent">> {
+    return this.callEnvelope("registerAgent", options);
   }
 
-  getUsage(options: ConvenienceOptions = {}) {
-    return this.call("getUsage", options);
+  getUsage(options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getUsage">> {
+    return this.callEnvelope("getUsage", options);
   }
 
   /**
@@ -4169,16 +4233,16 @@ export class OxinsiderApiClient {
   getPickOfTheDay(
     params?: PickOfTheDayParams,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDay">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDay">>;
   getPickOfTheDay(
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDay">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDay">>;
   getPickOfTheDay(
     paramsOrOptions?: PickOfTheDayParams | ConvenienceOptions,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDay">> {
+  ): Promise<OperationEnvelope<"getPickOfTheDay">> {
     const resolved = splitConvenienceParams<PickOfTheDayParams>(paramsOrOptions, options);
-    return this.call("getPickOfTheDay", {
+    return this.callEnvelope("getPickOfTheDay", {
       ...resolved.options,
       ...(resolved.params === undefined ? {} : { query: resolved.params }),
     });
@@ -4198,18 +4262,18 @@ export class OxinsiderApiClient {
     date: NonNullable<OperationQuery["getPickOfTheDay"]["date"]>,
     params?: PickOfTheDayForDateParams,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDay">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDay">>;
   getPickOfTheDayForDate(
     date: NonNullable<OperationQuery["getPickOfTheDay"]["date"]>,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDay">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDay">>;
   getPickOfTheDayForDate(
     date: NonNullable<OperationQuery["getPickOfTheDay"]["date"]>,
     paramsOrOptions?: PickOfTheDayForDateParams | ConvenienceOptions,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDay">> {
+  ): Promise<OperationEnvelope<"getPickOfTheDay">> {
     const resolved = splitConvenienceParams<PickOfTheDayForDateParams>(paramsOrOptions, options);
-    return this.call("getPickOfTheDay", {
+    return this.callEnvelope("getPickOfTheDay", {
       ...resolved.options,
       query: { ...resolved.params, date },
     });
@@ -4226,16 +4290,16 @@ export class OxinsiderApiClient {
   getPickOfTheDayArchive(
     params?: PickOfTheDayArchiveParams,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayArchive">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDayArchive">>;
   getPickOfTheDayArchive(
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayArchive">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDayArchive">>;
   getPickOfTheDayArchive(
     paramsOrOptions?: PickOfTheDayArchiveParams | ConvenienceOptions,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayArchive">> {
+  ): Promise<OperationEnvelope<"getPickOfTheDayArchive">> {
     const resolved = splitConvenienceParams<PickOfTheDayArchiveParams>(paramsOrOptions, options);
-    return this.call("getPickOfTheDayArchive", {
+    return this.callEnvelope("getPickOfTheDayArchive", {
       ...resolved.options,
       ...(resolved.params === undefined ? {} : { query: resolved.params }),
     });
@@ -4250,16 +4314,16 @@ export class OxinsiderApiClient {
   getPickOfTheDayStats(
     params?: PickOfTheDayStatsParams,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayStats">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDayStats">>;
   getPickOfTheDayStats(
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayStats">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDayStats">>;
   getPickOfTheDayStats(
     paramsOrOptions?: PickOfTheDayStatsParams | ConvenienceOptions,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayStats">> {
+  ): Promise<OperationEnvelope<"getPickOfTheDayStats">> {
     const resolved = splitConvenienceParams<PickOfTheDayStatsParams>(paramsOrOptions, options);
-    return this.call("getPickOfTheDayStats", {
+    return this.callEnvelope("getPickOfTheDayStats", {
       ...resolved.options,
       ...(resolved.params === undefined ? {} : { query: resolved.params }),
     });
@@ -4278,8 +4342,8 @@ export class OxinsiderApiClient {
     address: string,
     params: PickOfTheDayWalletMarketsParams,
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getPickOfTheDayWalletMarkets", {
+  ): Promise<OperationEnvelope<"getPickOfTheDayWalletMarkets">> {
+    return this.callEnvelope("getPickOfTheDayWalletMarkets", {
       ...options,
       path: { pick_id: pickId, address },
       query: params,
@@ -4301,8 +4365,8 @@ export class OxinsiderApiClient {
     date: OperationQuery["getResolutionReport"]["date"],
     params: Omit<OperationQuery["getResolutionReport"], "date"> = {},
     options: ConvenienceOptions = {},
-  ) {
-    return this.call("getResolutionReport", { ...options, query: { ...params, date } });
+  ): Promise<OperationEnvelope<"getResolutionReport">> {
+    return this.callEnvelope("getResolutionReport", { ...options, query: { ...params, date } });
   }
 
   /**
@@ -4319,24 +4383,24 @@ export class OxinsiderApiClient {
   getPickOfTheDayLedger(
     params?: PickOfTheDayLedgerParams,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayLedger">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDayLedger">>;
   getPickOfTheDayLedger(
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayLedger">>;
+  ): Promise<OperationEnvelope<"getPickOfTheDayLedger">>;
   getPickOfTheDayLedger(
     paramsOrOptions?: PickOfTheDayLedgerParams | ConvenienceOptions,
     options?: ConvenienceOptions,
-  ): Promise<OperationResult<"getPickOfTheDayLedger">> {
+  ): Promise<OperationEnvelope<"getPickOfTheDayLedger">> {
     const resolved = splitConvenienceParams<PickOfTheDayLedgerParams>(paramsOrOptions, options);
-    return this.call("getPickOfTheDayLedger", {
+    return this.callEnvelope("getPickOfTheDayLedger", {
       ...resolved.options,
       ...(resolved.params === undefined ? {} : { query: resolved.params }),
     });
   }
 
   /** Read a published pick's proof by stable decimal-string pick id. */
-  getPickOfTheDayLedgerEntry(pickId: string, options: ConvenienceOptions = {}) {
-    return this.call("getPickOfTheDayLedgerEntry", { ...options, path: { pick_id: pickId } });
+  getPickOfTheDayLedgerEntry(pickId: string, options: ConvenienceOptions = {}): Promise<OperationEnvelope<"getPickOfTheDayLedgerEntry">> {
+    return this.callEnvelope("getPickOfTheDayLedgerEntry", { ...options, path: { pick_id: pickId } });
   }
 
   // --- Internals ---
@@ -4436,6 +4500,29 @@ export function isApiNotModifiedResponse<R extends { object: string }>(
   response: R,
 ): response is Extract<R, ApiNotModifiedResponse> {
   return response.object === "not_modified";
+}
+
+/**
+ * The error a method that returns only the envelope throws on a 304. The body
+ * carries `code` and `message` so `err.code` is `"not_modified"` and
+ * `err.message` names the method to use; a bare string body left both unset
+ * and the message generic. The 304's own `meta` rides along, as every other
+ * error's does: `err.requestId` is its `X-Request-ID` and `err.meta?.etag` the
+ * `ETag` it answered with.
+ */
+function isNotModified(response: { object: string }): response is ApiNotModifiedResponse {
+  return response.object === "not_modified";
+}
+
+function notModifiedError(
+  message: string,
+  meta: ApiNotModifiedResponse["meta"],
+): OxinsiderApiError {
+  return new OxinsiderApiError(
+    304,
+    { object: "error", error: { code: "not_modified", message }, meta },
+    { requestId: meta.request_id ?? null },
+  );
 }
 
 export function interpolatePath(

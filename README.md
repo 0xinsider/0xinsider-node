@@ -52,10 +52,8 @@ Nothing takes a type argument any more; the method knows its shape.
 
 ```ts
 const trader = await client.getTrader("swisstony", { query: { expand: ["strategy"] } });
-if (trader.object === "trader") {
-  trader.data?.grade; // Grade | null
-  trader.meta.request_id; // ResponseMeta, always present
-}
+trader.data.grade; // "S" | "A" | "B" | "C" | "D" | "F" | undefined
+trader.meta.request_id; // ResponseMeta, always present
 
 const explore = await client.exploreMarkets({ sort: "trending", limit: 10 });
 explore.data[0]; // ExploreEntry, and explore.facets is typed too
@@ -209,13 +207,26 @@ SDK 0.41.0 adds the closing line (#32517). `getMarketClose(conditionId)` reads a
 
 ```ts
 const close = await client.getMarketClose("0x2faf55d4e596992b4c41c565cc83c0420c74d0b8a11d34c63f6403937c72aa13");
-if (close.data?.status === "measured") close.data.outcomes[0]?.close_price; // number, 0 to 1
+if (close.data.status === "measured") close.data.outcomes[0]?.close_price; // number, 0 to 1
 
 const clv = await client.getTraderClv("0x...", { category: "sports" });
-clv.data?.measured.stake_weighted_clv_cents; // number | null
+clv.data.measured.stake_weighted_clv_cents; // number | null
 ```
 
 SDK 0.68.0 adds `getClv(params)` (#34558): the closing line value of one price against a market's stored close, the close `getMarketClose` reads. Pass `condition_id`, `outcome` (0 or 1) and either `price` (a Polymarket fill, 0 to 1) or `odds` with `format` (`american` or `decimal`); `side: "sell"` grades a price received, and `placed_at` at or after kickoff answers `in_play`. When `status` is `measured`, `clv` carries `points` (percentage points), `price_pct`, `ev_at_close_pct` and, for a price entry, `cents`; otherwise every figure is null, never 0. New types: `Clv`, `ClvOutcome`.
+
+SDK 0.174.0 types every convenience method's result as the envelope alone, so `data` is never null under `strict` (#39039). `getTrader()`, `getMarketFlow()`, `getPickOfTheDayLedgerEntry()`, `edgeHunter.get()`, `edgeHunter.signals()`, `edgeHunter.observations()` and the other reads that are not a `...Conditional` method were typed as the envelope or the `304` result, whose `data` is `null`, although only a caller that sends `If-None-Match` can get a `304`, and the default Edge Hunter board never answers one. Such a method now throws an `OxinsiderApiError` with `status` 304 and `code` `"not_modified"` on a `304`, as the list methods already did; its `requestId` is the response's `X-Request-ID` and its `meta?.etag` the `ETag`. **Breaking** for a caller that sends `If-None-Match` to one of them: send it through `call()` or a `...Conditional` method (`edgeHunter.getConditional()` for Edge Hunter), which still return the typed `not_modified` result. New exported types `EdgeHunterBoardEnvelope`, `EdgeHunterSignalsEnvelope` and `EdgeHunterObservationsEnvelope` name what the three Edge Hunter methods return.
+
+```ts
+const entry = await client.getPickOfTheDayLedgerEntry("353");
+entry.data.pick_id; // string, no null check
+
+const cached = await client.call("getTrader", {
+  path: { address: "swisstony" },
+  headers: { "If-None-Match": etag },
+});
+if (cached.object === "not_modified") cached.meta.etag; // unchanged
+```
 
 SDK 0.173.0 adds `listFutures({ sport, limit, cursor })` (#38894) for `GET /api/v1/futures`: live sports futures events, such as season and tournament winners, awards and league outrights, which `listGames` never lists because they have no kickoff. One `FuturesEvent` per Polymarket event, ordered by `end_date`, then `event_slug`, with `sport`, the provider `category`, `market_count`, the latest `end_date`, summed `volume` in taker shares and the event `url`. `sport` matches the sport bucket or the provider category. The list is a snapshot rebuilt every 300 seconds, and `meta.cache_age_s` is its age; read one event's markets with `listGameMarkets(event_slug)`.
 
@@ -372,7 +383,7 @@ Committed entries carry `commitment_version`: legacy version 1 payload bytes rem
 Trader profiles add `stats.exact.total_volume`, and positions add an `exact` object for verified source values. Each atom carries decimal text in `value` plus `unit`, `scale`, and `basis`; the existing numeric twins remain display-safe values. Parse `value` with a decimal library instead of converting it through `Number`.
 
 ```ts
-import Decimal from "decimal.js";
+import { Decimal } from "decimal.js";
 
 const profile = await client.getTrader("swisstony");
 const atom = profile.data.stats.exact?.total_volume;
@@ -388,7 +399,7 @@ const trader = await client.getTrader("swisstony");
 const sportsPnl = trader.data.pnl.in_scope?.realized_pnl ?? null;
 ```
 
-`PnlCorrection` (#24066) stays on a `LeaderboardEntry` and a `TrendingWallet` as `pnl_correction`. It is present only when 0xinsider corrects Polymarket's P&L for neg-risk conversions Polymarket misbooks, in either direction: cost charged to inactive placeholder outcomes and never booked as a loss, or shares a conversion minted that Polymarket's records leave out. `markets_measured` says how many of the wallet's converted markets the amount sums; `markets_excluded`, when present, counts markets left at Polymarket's figure because shares moved in or out by direct transfer. On a `Trader`, the correction's sports and esports part is inside `pnl.in_scope.realized_pnl`, and `pnl.correction_pending` is `true` while the wallet's converted markets with a sports or esports event are still being checked.
+`pnl_correction` (`PnlCorrection`, #24066) on a `LeaderboardEntry` and a `TrendingWallet` is never sent since 2026-10-27, like the wallet-wide P&L it corrected; it stays in the types, marked `@deprecated`. It was 0xinsider's correction of Polymarket's P&L for neg-risk conversions Polymarket misbooks, in either direction: cost charged to inactive placeholder outcomes and never booked as a loss, or shares a conversion minted that Polymarket's records leave out. Its sports and esports part is inside `in_scope.realized_pnl` on a leaderboard entry, `in_scope_realized_pnl` on a trending wallet, and `pnl.in_scope.realized_pnl` on a `Trader`, where `pnl.correction_pending` is `true` while the wallet's converted markets with a sports or esports event are still being checked.
 
 The Insider Radar names were renamed to suspicious trades (#16301). `listSuspiciousTrades()`, `getSuspiciousTrade()`, `SuspiciousTradesListParams`, `SuspiciousTrade` and the `suspicious_trade_flagged` event are canonical. SDK 0.32.0 removed the old method and type names; the `insider_radar_flag_raised` event name is still delivered to an endpoint that registered it.
 
@@ -396,12 +407,16 @@ A `Trader` always carries `data_quality` (#16151): `status`, an `as_of` for the 
 
 The per-trade 0-1 score on a `LargeTrade` is the review score (#16311): read `review_score` and `recorded_review_score`. The `signal_score` and `recorded_signal_score` keys carry the same values, stay on the wire, and are typed `@deprecated`. The score ranks trades for review; it does not predict an outcome.
 
-Every method forwards the same transport options, so a conditional read,
-a deadline or a cancellation looks the same everywhere:
+Every method forwards the same transport options, so a deadline or a
+cancellation looks the same everywhere:
 `client.listLargeTradesConditional({ min_grade: "S", since }, { signal, timeoutMs: 5_000, maxRetries: 0, headers: { "If-None-Match": etag } })`.
-A list method such as `listLargeTrades()` throws on a `304`; send
-`If-None-Match` through a `...Conditional` method or `call()`, which return the
-typed `not_modified` result instead.
+Every convenience method, such as `getTrader()`, `listLargeTrades()` or
+`edgeHunter.signals()`, returns the envelope only, so its `data` is never null,
+and it throws an `OxinsiderApiError` with `status` 304 and `code`
+`"not_modified"` on a `304` (its `requestId` and `meta?.etag` come from that
+response). For a conditional read, send `If-None-Match` through a
+`...Conditional` method (`edgeHunter.getConditional()` for Edge Hunter) or
+`call()`, which return the typed `not_modified` result instead.
 
 `call`, `list`, `paginate`, `paginatePages` and `collect` are typed the same
 way when the operation id is a literal. Given an id chosen at runtime, or an
