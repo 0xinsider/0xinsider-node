@@ -7870,6 +7870,19 @@ export interface OperationData {
   getWhaleTrade: LargeTradeDetail;
   listCategoryLeaders: CategoryLeader[];
   listComboFills: ComboFill[];
+  listFutures: ({
+    category: string | null;
+    end_date: string;
+    event_slug: string;
+    market_count: number;
+    object: string;
+    sport: string | null;
+    url: string;
+    volume?: {
+      unit: string;
+      value: number;
+    };
+  })[];
   listGameMarkets: ({
     condition_id: string;
     event_slug: string;
@@ -8619,6 +8632,14 @@ export interface OperationQuery {
     /** Offset for ranked largest or payout ordering; use returned next_offset. */
     offset?: number;
   };
+  listFutures: {
+    /** Keep events whose sport bucket or provider category matches, case-insensitive, with - and _ read as a space: Basketball, NBA, Soccer, formula-1. A value that names neither answers an empty page. */
+    sport?: string;
+    /** Page size. Out-of-range values are clamped to 1..100. */
+    limit?: number;
+    /** Opaque ftr_v1_ cursor from next_cursor: the last row's end_date and event_slug. Send the same sport with it. A cursor this endpoint did not issue returns 400 with error.param=cursor. */
+    cursor?: string;
+  };
   listGameMarkets: {
     /** Comma-separated provider market types to keep, case-insensitive: spreads, totals, points, first_half_totals. Omitted keeps every type. An unknown type returns an empty page, not a 400; families lists the event's types. */
     sports_market_type?: string;
@@ -9198,6 +9219,7 @@ export const OPERATION_QUERY_PARAMETERS = {
   getWhaleTrade: [],
   listCategoryLeaders: [],
   listComboFills: ["result", "legs", "min_stake", "min_multiplier", "grades", "sports", "sort", "window", "limit", "cursor", "offset"],
+  listFutures: ["sport", "limit", "cursor"],
   listGameMarkets: ["sports_market_type", "status", "protocol_version", "limit", "cursor", "expand"],
   listGames: ["sport", "category", "league", "status", "starts_after", "starts_before", "window", "protocol_version", "limit", "cursor", "expand"],
   listGameTrades: ["limit"],
@@ -9445,6 +9467,7 @@ export interface OperationPath {
   };
   listCategoryLeaders: Record<string, never>;
   listComboFills: Record<string, never>;
+  listFutures: Record<string, never>;
   listGameMarkets: {
     /** The event slug from GET /api/v1/games, GET /api/v1/games/{event_slug} or a markets/search result's event_slug, for example nba-bos-orl-2026-11-01. Matched case-insensitively. */
     event_slug: string;
@@ -9643,6 +9666,7 @@ export interface OperationBody {
   getWhaleTrade: never;
   listCategoryLeaders: never;
   listComboFills: never;
+  listFutures: never;
   listGameMarkets: never;
   listGames: never;
   listGameTrades: never;
@@ -10061,6 +10085,14 @@ export interface OperationResponse {
     meta: ResponseMeta;
   };
   listComboFills: ComboFillsResponse;
+  listFutures: {
+    data: OperationData["listFutures"];
+    has_more: boolean;
+    meta: ResponseMeta;
+    next_cursor?: string;
+    object: string;
+    total?: number;
+  };
   listGameMarkets: {
     data: OperationData["listGameMarkets"];
     event_slug: string;

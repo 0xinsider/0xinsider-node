@@ -350,6 +350,12 @@ export const API_CLIENT_OPERATIONS = [
   },
   {
     method: "GET",
+    path: "/api/v1/futures",
+    operationId: "listFutures",
+    auth: "bearer",
+  },
+  {
+    method: "GET",
     path: "/api/v1/games/{event_slug}",
     operationId: "getGame",
     auth: "bearer",
@@ -1601,6 +1607,9 @@ export interface CategorySkillStatusCounts {
 
 /** Query parameters accepted by {@link OxinsiderApiClient.listGames}. */
 export type GamesListParams = OperationQuery["listGames"];
+
+/** Query parameters accepted by {@link OxinsiderApiClient.listFutures}. */
+export type FuturesListParams = OperationQuery["listFutures"];
 
 /** Query parameters accepted by {@link OxinsiderApiClient.listGameMarkets}. */
 export type GameMarketsListParams = OperationQuery["listGameMarkets"];
@@ -3466,6 +3475,21 @@ export class OxinsiderApiClient {
    */
   listGames(params: GamesListParams = {}, options: ConvenienceOptions = {}) {
     return this.list("listGames", { ...options, query: params });
+  }
+
+  /**
+   * List live sports futures events: season and tournament winners, awards
+   * and league outrights, the sports markets with no kickoff that `listGames`
+   * never lists. One row per Polymarket event, ordered by `end_date`, then
+   * `event_slug`, with its `sport`, provider `category`, live
+   * `market_count`, latest `end_date` and summed Polymarket `volume`.
+   * `sport` matches the sport bucket or the provider category (`"NBA"`,
+   * `"Basketball"`). Read one event's markets with
+   * `listGameMarkets(event_slug)`. The list is a snapshot rebuilt every
+   * 300 seconds; `meta.cache_age_s` is its age.
+   */
+  listFutures(params: FuturesListParams = {}, options: ConvenienceOptions = {}) {
+    return this.list("listFutures", { ...options, query: params });
   }
 
   /**
