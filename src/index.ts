@@ -85,6 +85,7 @@ export type {
   ExploreMarketsParams,
   FairPriceParams,
   FeeQuoteParams,
+  FuturesListParams,
   Game,
   GameMarketsListParams,
   GameTrade,
