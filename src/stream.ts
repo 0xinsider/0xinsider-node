@@ -65,16 +65,55 @@ import {
   retryAfterSeconds,
   waitUnlessAborted,
 } from "./retry.js";
+import type { StreamFrame } from "./schema.js";
 
-/** A live feed envelope frame: `{ seq, published_at, type, ...payload }`. */
+/**
+ * A live feed envelope frame: `{ seq, published_at, type, ...payload }`.
+ *
+ * Loose on purpose: a frame type newer than this SDK still arrives. Narrow it
+ * to its typed fields with {@link isStreamFrame}.
+ */
 export interface FeedEnvelope {
   /** Cluster-shared monotonic sequence id; also the SSE event id. */
   seq: number;
-  /** ISO-8601 publish time, when present. */
+  /**
+   * ISO-8601 publish time. On the four `pick_of_the_day_*` frames this is the
+   * pick's own time and the frame's is `envelope_published_at`.
+   */
   published_at?: string;
   /** Frame wire type, e.g. `"WhaleTradesInserted"`. */
   type: string;
   [key: string]: unknown;
+}
+
+/**
+ * The typed frame of one wire `type`, from the generated `StreamFrame`
+ * union, which the OpenAPI document derives from the server's own frame type
+ * (#39030).
+ *
+ * @example
+ * ```ts
+ * if (isStreamFrame(envelope, "MarketPriceChanged")) {
+ *   // null: unchanged in this 2-second window, keep the value you hold.
+ *   if (envelope.best_bid !== null) book.bid = envelope.best_bid;
+ * }
+ * ```
+ */
+export type StreamFrameOf<T extends StreamFrame["type"]> = Extract<StreamFrame, { type: T }>;
+
+/**
+ * Whether `envelope` is a frame of wire `type`, narrowing it to that frame's
+ * typed fields ({@link StreamFrameOf}). Match on the wire type the frame
+ * carries, not the filter alias you selected it with: `LargeTradesInserted`
+ * arrives as `WhaleTradesInserted`, `TraderSynced` as `WhaleTraderSynced`,
+ * `suspicious_trade_flagged` as `insider_radar_flag_raised`, and
+ * `sharp_money_flow_detected` as `smart_money_flow_detected`.
+ */
+export function isStreamFrame<T extends StreamFrame["type"]>(
+  envelope: FeedEnvelope,
+  type: T,
+): envelope is FeedEnvelope & StreamFrameOf<T> {
+  return envelope.type === type;
 }
 
 /** A resync marker frame (SSE `event: resync`). */
