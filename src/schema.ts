@@ -3621,9 +3621,9 @@ export type OutcomeCandles = {
   candles: Candle[];
   /** 1d and 1w only: bucket-start unix timestamp (seconds) of the newest candle in candles. Omitted when candles is empty and on 5m and 1h. */
   series_through?: number;
-  /** 1d and 1w only when to is omitted: true on an open market whose curve ends before yesterday UTC (or has no candles yet); false when current through at least yesterday UTC or when the market is closed. */
+  /** 1d and 1w only when to is omitted: true when stored daily snapshots lag or leave a multi-day gap before yesterday UTC (on an open market, even when live_clob bars are spliced onto the tail) or end before the day prior to kickoff or resolution (on a closed market), or when candles is empty; false when daily coverage is contiguous through that floor. */
   stale?: boolean;
-  /** Present only beside stale=true, naming why the stored daily curve is behind. */
+  /** Present only beside stale=true, naming why the stored daily curve is behind or has a gap. */
   stale_reason?: "snapshot_lag";
 };
 
