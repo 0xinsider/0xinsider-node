@@ -8675,7 +8675,7 @@ export interface OperationQuery {
   createWebhookVerificationAttempt: Record<string, never>;
   deleteWebhook: Record<string, never>;
   exploreMarkets: {
-    /** Filter by market category (case-insensitive). A canonical bucket name (e.g. Basketball) matches every provider member that folds into it (NBA, WNBA, NCAAB); a raw provider value also resolves to its bucket. Facet values are returned as the canonical bucket. Sports and esports only (#27411): a category outside them returns 400 bad_request with param category and names the accepted buckets. The word sports, in any casing, matches every sport but Esports, the provider's catch-all Sports category (cycling, lacrosse) included: use esports for Esports alone, or omit category for both (#32657). The Sports facet counts that catch-all category alone. */
+    /** Filter by market category (case-insensitive). A canonical sport bucket (e.g. Basketball, Football, Racing) matches every provider member that folds into it (matching facets.categories), and Sports matches the provider's catch-all Sports facet (e.g. darts, chess, cycling, lacrosse). A stored provider league spelling (e.g. NBA, NCAAB, NFL, Formula 1) filters to that league alone rather than widening into sibling leagues; an unstored league alias (e.g. nhl, cs2) falls back to its canonical sport bucket. Omit category for all sports and esports markets. Sports and esports only (#27411): a category outside them returns 400 bad_request with param category and names the accepted buckets. */
     category?: string;
     /** Filter by market status. A market is closed once Polymarket has closed trading or it has resolved, and active otherwise; all returns both. */
     status?: "active" | "closed" | "all";
