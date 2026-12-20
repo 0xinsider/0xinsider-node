@@ -3028,12 +3028,12 @@ export type MarketFlowSharpMoney = {
     side: "YES" | "NO";
     /** The Polymarket CLOB token id (ERC1155 asset id, decimal string) for this outcome; null when unavailable (e.g. unsynced markets). */
     token_id: string | null;
-    /** The wallet's net position on side (YES shares minus NO shares, or the reverse) valued at the stored mark: the YES price for YES, one minus it for NO. At least 25. Read at the wallet's last sync, so oldest_snapshot_as_of dates the roster (#36883). */
+    /** The wallet's net position on side (YES shares minus NO shares, or the reverse) valued at the market's current mark price (live holder value when a cached complete scan is warm, else one shared current mark across all holders). At least 25; oldest_snapshot_as_of dates the roster (#36883, #39285). */
     size_usd: number;
     /** Polymarket avatar URL (profileImage); null when none. */
     profile_image_url: string | null;
   })[];
-  /** Age of the oldest stored position snapshot behind top_positions: the minimum wallet sync clock over the positions this body publishes. The roster is a stored read rather than a live one, and graded wallets sit on different sync tiers, so this names how current the whole roster is; the response is no fresher than this timestamp. Null when the roster is empty or no published position carries a sync clock. It does not date net_flow_usd, the volumes or the trade counts, which come from large-trade event times. */
+  /** Timestamp of the oldest position snapshot behind top_positions: the live holder scan time when a cached complete scan answered the market, or the minimum reconciled/sync clock over the published positions otherwise. Null when the roster is empty or carries no snapshot clock. It does not date net_flow_usd, the volumes or the trade counts, which come from large-trade event times. */
   oldest_snapshot_as_of: string | null;
 };
 
