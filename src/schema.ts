@@ -5378,8 +5378,8 @@ export type PriceMoveOutcomeAfter = {
   mid_kickoff_at: string | null;
   /** Whether the kickoff midpoint kept at least half of the move; null when not measured and for every move that was not pre-game. */
   held_kickoff: boolean | null;
-  /** no_quote and missed as for mid_15m_unavailable_reason. not_pre_game: the move was in play or its phase unknown, so it has no kickoff checkpoint. no_scheduled_start: the market had no scheduled kickoff after the move. */
-  mid_kickoff_unavailable_reason: "no_quote" | "missed" | "not_pre_game" | "no_scheduled_start" | null;
+  /** no_quote and missed as for mid_15m_unavailable_reason. not_pre_game: the move was in play or its phase unknown, so it has no kickoff checkpoint. no_scheduled_start: the market had no scheduled start recorded. past_scheduled_start: the pre-game move was detected at or after the scheduled start (delayed start), so no future scheduled-start kickoff checkpoint exists. */
+  mid_kickoff_unavailable_reason: "no_quote" | "missed" | "not_pre_game" | "no_scheduled_start" | "past_scheduled_start" | null;
 };
 
 /** Settings for market_price_moved: required when event_types includes it, refused (400) when it does not. A PATCH without it keeps the stored settings; removing the event clears them. A subscription receives at most one delivery per market per window: the one level step whose (previous_level_cents, level_cents] holds min_move_cents. */
@@ -5697,6 +5697,16 @@ export type SmartMoneyFlowMarket = {
     platform: "polymarket" | null;
     /** The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market an outcome's token_id is its V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2. */
     protocol_version: "v1" | "v2";
+    /** Trading closed on Polymarket. */
+    closed: boolean;
+    /** Terminal settlement outcome recorded. */
+    is_resolved: boolean;
+    /** NO side label (outcome index 1). */
+    outcome_no: string | null;
+    /** YES side label (outcome index 0). */
+    outcome_yes: string | null;
+    /** Market lifecycle status: active or closed. */
+    status: "active" | "closed";
   };
   /** Sharp-money flow aggregate for the market (canonical; smart_money is a deprecated byte-identical alias). */
   sharp_money: SmartMoneyFlowSharpMoney;
@@ -5722,6 +5732,8 @@ export type SmartMoneyFlowSharpMoney = {
   whale_trade_count: number;
   buy_volume_usd: number;
   sell_volume_usd: number;
+  /** Backed outcome label (team name, Over/Under, or Yes/No). */
+  outcome_label: string;
 };
 
 export type SnapshotCompleteness = {
@@ -9014,7 +9026,7 @@ export interface OperationQuery {
     from?: string;
     /** Exclusive RFC3339 upper bound on the trade time. Defaults to now; must be after from, and at most 366 days after it. */
     to?: string;
-    /** Minimum trade size in USD. The capture floor was 3,000 USD before 2026-07-06 and 10,000 USD from then (the response's coverage object), so the default of 5000 and any value under 10000 change only trades filled before 2026-07-06, and 10000 gives one size rule across the whole archive. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered. */
+    /** Minimum trade size in USD. Defaults to 10000, matching the 10,000 USD capture floor from 2026-07-06 onward (giving one size rule across the whole archive). The capture floor was 3,000 USD before 2026-07-06, so pass a lower explicit value only to include earlier archive rows. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered. */
     min_size?: number;
     /** Filter by market category (case-insensitive). A canonical bucket name (e.g. Basketball) matches every provider member that folds into it (NBA, WNBA, NCAAB); a raw provider value also resolves to its bucket. Sports and esports only (#27430): a category outside them returns 400 bad_request with param category and names the accepted buckets. The word sports, in any casing, matches every sport but Esports, the provider's catch-all Sports category (cycling, lacrosse) included: use esports for Esports alone, or omit category for both (#32657). */
     category?: string;
@@ -9123,7 +9135,7 @@ export interface OperationQuery {
     "expand[]"?: ("sharp_money" | "quotes" | "trading_terms" | "description")[];
   };
   listGames: {
-    /** Canonical sport bucket (or known league code such as nba, nfl, ucl, nhl or mlb when league is omitted, plus american-football and gridiron aliases for Football), case-insensitive, with - and _ read as a space: table-tennis and Table Tennis are the same bucket. Omit for every covered sport. A bucket this deployment does not serve returns an empty page, not an error, and the response names sport in X-Query-Unmatched; coverage.sports lists the served buckets. Darts games use sport=Darts; their league is the provider's competition name, as for tennis and cricket, such as modus super series or grand slam of darts. Rugby games use sport=Rugby; their league is the provider's league code, such as rutopft for the Top 14, and a match lists home, Draw and away moneyline legs, as a soccer 1X2 game does. */
+    /** Canonical sport bucket (or known league code such as nba, nfl, ucl, nhl or mlb when league is omitted, plus american-football and gridiron aliases for Football), case-insensitive, with - and _ read as a space: table-tennis and Table Tennis are the same bucket. Omit for every covered sport. A bucket this deployment does not serve returns an empty page, not an error, and the response names sport in X-Query-Unmatched; coverage.sports lists the served buckets. Darts games use sport=Darts; their league is the provider's canonical league code, as for tennis and cricket, such as pdcdarts, modus, itf, atp or cricbbl. Rugby games use sport=Rugby; their league is the provider's league code, such as rutopft for the Top 14, and a match lists home, Draw and away moneyline legs, as a soccer 1X2 game does. */
     sport?: string;
     /** Alias for sport, matching sibling /api/v1 category filters: accepts canonical sport buckets, american-football / gridiron aliases for Football, and known league codes (nba, nfl, ucl, nhl, mlb, ...) when league is omitted. Sending conflicting sport and category values returns 400 invalid_query with error.param=category. */
     category?: string;
@@ -9340,7 +9352,7 @@ export interface OperationQuery {
     protocol_version?: "v1" | "v2";
   };
   listPriceMoves: {
-    /** One league prefix, lowercase, as the event slug starts: nba, nfl, epl, cs2. Name at most one of league, event_slug and condition_id. */
+    /** One league tag, lowercase (at most 32 letters, digits, hyphens or underscores, starting with a letter), such as nba, nfl, epl, cs2, cricbbl or honor-of-kings. Name at most one of league, event_slug and condition_id. */
     league?: string;
     /** One Polymarket event (game): the moves of each of its markets. An event outside sports and esports returns 404 market_out_of_scope. */
     event_slug?: string;
@@ -9400,7 +9412,7 @@ export interface OperationQuery {
     since?: string;
     /** Comma-separated provider market types to keep, case-insensitive: moneyline, spreads, totals, a prop type; at most 64. Omitted: moneyline, or with cursor the cursor's filter. * keeps every type, including markets with no stored type. */
     sports_market_type?: string;
-    /** Comma-separated leagues to keep, as the rows' league reports them (nba, epl, or pga for PGA Tour golf); at most 32, each starting with a letter and holding no hyphen. Omitted: every league, or with cursor the cursor's filter. */
+    /** Comma-separated league tags to keep (nba, epl, pga for PGA Tour golf, cricbbl, honor-of-kings); at most 32 values, each at most 32 letters, digits, hyphens or underscores starting with a letter. Omitted: every league, or with cursor the cursor's filter. */
     league?: string;
     /** Comma-separated market condition ids to keep (0x and 64 hex digits, case-insensitive); at most 20. A polyv2 copy of a game is listed when its own condition id is named. With condition_id, an omitted sports_market_type keeps every type. Omitted: every market, or with cursor the cursor's filter. */
     condition_id?: string;
@@ -9426,6 +9438,8 @@ export interface OperationQuery {
     min_grade?: "S" | "A" | "B" | "C" | "D" | "F";
     /** Optional post-aggregate flow direction filter. */
     direction?: "YES" | "NO";
+    /** Filter by market lifecycle status. active (default; open is accepted as an alias) returns only open, unresolved, un-ended markets; closed returns closed, resolved, or ended markets; all returns both for historical window replay. */
+    status?: "active" | "closed" | "all";
     /** Only this market's flow: an exact raw provider condition_id. Cannot be combined with event_slug (400). An unknown market returns an empty list. */
     condition_id?: string;
     /** Only the markets of one game: every market of the game behind this event slug, the moneyline, spreads, totals and props, as GET /api/v1/games/{event_slug}/trades reads them, ranked as the unfiltered list ranks. Matched case-insensitively; cannot be combined with condition_id (400). An unknown slug answers 404 not_found with error.param event_slug. */
@@ -9446,6 +9460,8 @@ export interface OperationQuery {
     min_grade?: "S" | "A" | "B" | "C" | "D" | "F";
     /** Optional post-aggregate flow direction filter. */
     direction?: "YES" | "NO";
+    /** Filter by market lifecycle status. active (default; open is accepted as an alias) returns only open, unresolved, un-ended markets; closed returns closed, resolved, or ended markets; all returns both for historical window replay. */
+    status?: "active" | "closed" | "all";
     /** Only this market's flow: an exact raw provider condition_id. Cannot be combined with event_slug (400). An unknown market returns an empty list. */
     condition_id?: string;
     /** Only the markets of one game: every market of the game behind this event slug, the moneyline, spreads, totals and props, as GET /api/v1/games/{event_slug}/trades reads them, ranked as the unfiltered list ranks. Matched case-insensitively; cannot be combined with condition_id (400). An unknown slug answers 404 not_found with error.param event_slug. */
@@ -9703,8 +9719,8 @@ export const OPERATION_QUERY_PARAMETERS = {
   listPriceMoves: ["league", "event_slug", "condition_id", "min_move_cents", "window_seconds", "phase", "held", "min_book_usd_within_2c", "since", "until", "limit", "cursor"],
   listProps: ["league", "starts_after", "starts_before", "player", "stat", "status", "max_spread_c", "min_book_usd_within_2c", "protocol_version", "limit", "cursor", "expand"],
   listSettledMarkets: ["since", "sports_market_type", "league", "condition_id", "event_slug", "limit", "cursor"],
-  listSharpMoneyFlows: ["timeframe", "limit", "cursor", "category", "platform", "min_grade", "direction", "condition_id", "event_slug"],
-  listSmartMoneyFlows: ["timeframe", "limit", "cursor", "category", "platform", "min_grade", "direction", "condition_id", "event_slug"],
+  listSharpMoneyFlows: ["timeframe", "limit", "cursor", "category", "platform", "min_grade", "direction", "status", "condition_id", "event_slug"],
+  listSmartMoneyFlows: ["timeframe", "limit", "cursor", "category", "platform", "min_grade", "direction", "status", "condition_id", "event_slug"],
   listSuspiciousTrades: ["limit", "cursor", "min_suspicion", "severity", "mode", "sort", "from", "to"],
   listTradersGradeAt: ["as_of", "min_grade", "limit", "cursor"],
   listTrendingWallets: ["limit", "cursor", "window"],
