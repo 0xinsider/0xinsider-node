@@ -50958,7 +50958,7 @@
           },
           "edge_lower_bound": {
             "type": ["number", "null"],
-            "description": "Unshrunk 95% lower confidence bound of the category calibration edge; used as the fallback ranking key only on rows awaiting recompute."
+            "description": "Empirical-Bayes posterior 95% lower confidence bound of the category calibration edge (always <= edge_shrunk); falls back to the unshrunk 95% lower bound on rows awaiting recompute."
           },
           "grade": {
             "anyOf": [

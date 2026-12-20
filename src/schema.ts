@@ -208,7 +208,7 @@ export type CategoryLeader = {
   address: string;
   as_of: string;
   category: string;
-  /** Unshrunk 95% lower confidence bound of the category calibration edge; used as the fallback ranking key only on rows awaiting recompute. */
+  /** Empirical-Bayes posterior 95% lower confidence bound of the category calibration edge (always <= edge_shrunk); falls back to the unshrunk 95% lower bound on rows awaiting recompute. */
   edge_lower_bound: number | null;
   grade: "S" | "A" | "B" | "C" | "D" | "F" | null;
   id: string;
