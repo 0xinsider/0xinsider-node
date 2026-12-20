@@ -2088,7 +2088,7 @@
       "get": {
         "operationId": "getTraderClv",
         "summary": "Get a trader's closing line value on large trades",
-        "description": "Closing line value (CLV) over one wallet's large trades in a window: the trades GET /api/v1/large-trades/history?trader= returns for the same from, to, min_size and category, each measured exactly as its clv object is. CLV is in cents per share against the market's stored closing line (GET /api/v1/market/{condition_id}/close): a buy scores the close minus the price paid, a sell the price received minus the close, so a positive value beat the close. Only trades filled before kickoff on a market with a measured close count; in-play, pending and unavailable trades are counted in excluded. measured gives the plain mean, the size-weighted mean, the share that beat the close, and the mean over markets with a normal 95% interval when there are two or more markets, since one wallet's fills in one game are not independent. Gross of fees. Large trades only, not every fill: every trade stored from 2026-07-06 is 10,000 USD or more, and min_size (default 5000 USD) changes only earlier trades unless it is set above 10000. The window defaults to the 90 days before to (which defaults to now) and spans at most 366 days; a window holding more than 25,000 large trades returns 400.",
+        "description": "Closing line value (CLV) over one wallet's large trades in a window: the trades GET /api/v1/large-trades/history?trader= returns for the same from, to, min_size and category, each measured exactly as its clv object is. CLV is in cents per share against the market's stored closing line (GET /api/v1/market/{condition_id}/close): a buy scores the close minus the price paid, a sell the price received minus the close, so a positive value beat the close. Only trades filled before kickoff on a market with a measured close count; in-play, pending and unavailable trades are counted in excluded. measured gives the plain mean, the size-weighted mean, the share that beat the close, and the mean over markets with a normal 95% interval when there are two or more markets, since one wallet's fills in one game are not independent. Gross of fees. Large trades only, not every fill: every trade stored from 2026-07-06 is 10,000 USD or more, and min_size defaults to 10000 USD (matching the capture floor from 2026-07-06; pass a lower explicit value only for earlier archive rows). The window defaults to the 90 days before to (which defaults to now) and spans at most 366 days; a window holding more than 25,000 large trades returns 400.",
         "tags": ["Traders"],
         "parameters": [
           {
@@ -2133,10 +2133,10 @@
           {
             "name": "min_size",
             "in": "query",
-            "description": "Minimum trade size in USD. The capture floor was 3,000 USD before 2026-07-06 and 10,000 USD from then (the response's coverage object), so the default of 5000 and any value under 10000 change only trades filled before 2026-07-06, and 10000 gives one size rule across the whole archive. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered.",
+            "description": "Minimum trade size in USD. Defaults to 10000, matching the 10,000 USD capture floor from 2026-07-06 onward (giving one size rule across the whole archive). The capture floor was 3,000 USD before 2026-07-06, so pass a lower explicit value only to include earlier archive rows. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered.",
             "schema": {
               "type": "number",
-              "default": 5000
+              "default": 10000
             }
           },
           {
@@ -18516,7 +18516,7 @@
             "name": "league",
             "in": "query",
             "required": false,
-            "description": "Comma-separated leagues to keep, as the rows' league reports them (nba, epl, or pga for PGA Tour golf); at most 32, each starting with a letter and holding no hyphen. Omitted: every league, or with cursor the cursor's filter.",
+            "description": "Comma-separated league tags to keep (nba, epl, pga for PGA Tour golf, cricbbl, honor-of-kings); at most 32 values, each at most 32 letters, digits, hyphens or underscores starting with a letter. Omitted: every league, or with cursor the cursor's filter.",
             "schema": {
               "type": "string",
               "maxLength": 1024
@@ -19591,6 +19591,16 @@
             }
           },
           {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by market lifecycle status. active (default; open is accepted as an alias) returns only open, unresolved, un-ended markets; closed returns closed, resolved, or ended markets; all returns both for historical window replay.",
+            "schema": {
+              "type": "string",
+              "enum": ["active", "closed", "all"],
+              "default": "active"
+            }
+          },
+          {
             "name": "condition_id",
             "in": "query",
             "description": "Only this market's flow: an exact raw provider condition_id. Cannot be combined with event_slug (400). An unknown market returns an empty list.",
@@ -19717,11 +19727,17 @@
                             "title": "Giants vs. Rams",
                             "slug": "nfl-nyg-la-2026-09-22",
                             "category": "NFL",
-                            "platform": "polymarket"
+                            "platform": "polymarket",
+                            "status": "active",
+                            "closed": false,
+                            "is_resolved": false,
+                            "outcome_yes": "Giants",
+                            "outcome_no": "Rams"
                           },
                           "sharp_money": {
                             "net_flow_usd": 12345.67,
                             "direction": "YES",
+                            "outcome_label": "Giants",
                             "token_id": "26603239767113701790776634803790654539492519362779665632490658212718064984767",
                             "large_trade_count": 7,
                             "whale_trade_count": 7,
@@ -19731,6 +19747,7 @@
                           "smart_money": {
                             "net_flow_usd": 12345.67,
                             "direction": "YES",
+                            "outcome_label": "Giants",
                             "token_id": "26603239767113701790776634803790654539492519362779665632490658212718064984767",
                             "large_trade_count": 7,
                             "whale_trade_count": 7,
@@ -20047,6 +20064,16 @@
             }
           },
           {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by market lifecycle status. active (default; open is accepted as an alias) returns only open, unresolved, un-ended markets; closed returns closed, resolved, or ended markets; all returns both for historical window replay.",
+            "schema": {
+              "type": "string",
+              "enum": ["active", "closed", "all"],
+              "default": "active"
+            }
+          },
+          {
             "name": "condition_id",
             "in": "query",
             "description": "Only this market's flow: an exact raw provider condition_id. Cannot be combined with event_slug (400). An unknown market returns an empty list.",
@@ -20157,11 +20184,17 @@
                             "title": "Giants vs. Rams",
                             "slug": "nfl-nyg-la-2026-09-22",
                             "category": "NFL",
-                            "platform": "polymarket"
+                            "platform": "polymarket",
+                            "status": "active",
+                            "closed": false,
+                            "is_resolved": false,
+                            "outcome_yes": "Giants",
+                            "outcome_no": "Rams"
                           },
                           "sharp_money": {
                             "net_flow_usd": 12345.67,
                             "direction": "YES",
+                            "outcome_label": "Giants",
                             "token_id": "26603239767113701790776634803790654539492519362779665632490658212718064984767",
                             "large_trade_count": 7,
                             "whale_trade_count": 7,
@@ -20171,6 +20204,7 @@
                           "smart_money": {
                             "net_flow_usd": 12345.67,
                             "direction": "YES",
+                            "outcome_label": "Giants",
                             "token_id": "26603239767113701790776634803790654539492519362779665632490658212718064984767",
                             "large_trade_count": 7,
                             "whale_trade_count": 7,
@@ -26835,7 +26869,7 @@
             "name": "league",
             "in": "query",
             "required": false,
-            "description": "One league prefix, lowercase, as the event slug starts: nba, nfl, epl, cs2. Name at most one of league, event_slug and condition_id.",
+            "description": "One league tag, lowercase (at most 32 letters, digits, hyphens or underscores, starting with a letter), such as nba, nfl, epl, cs2, cricbbl or honor-of-kings. Name at most one of league, event_slug and condition_id.",
             "schema": {
               "type": "string"
             }
@@ -28808,7 +28842,7 @@
             "name": "sport",
             "in": "query",
             "required": false,
-            "description": "Canonical sport bucket (or known league code such as nba, nfl, ucl, nhl or mlb when league is omitted, plus american-football and gridiron aliases for Football), case-insensitive, with - and _ read as a space: table-tennis and Table Tennis are the same bucket. Omit for every covered sport. A bucket this deployment does not serve returns an empty page, not an error, and the response names sport in X-Query-Unmatched; coverage.sports lists the served buckets. Darts games use sport=Darts; their league is the provider's competition name, as for tennis and cricket, such as modus super series or grand slam of darts. Rugby games use sport=Rugby; their league is the provider's league code, such as rutopft for the Top 14, and a match lists home, Draw and away moneyline legs, as a soccer 1X2 game does.",
+            "description": "Canonical sport bucket (or known league code such as nba, nfl, ucl, nhl or mlb when league is omitted, plus american-football and gridiron aliases for Football), case-insensitive, with - and _ read as a space: table-tennis and Table Tennis are the same bucket. Omit for every covered sport. A bucket this deployment does not serve returns an empty page, not an error, and the response names sport in X-Query-Unmatched; coverage.sports lists the served buckets. Darts games use sport=Darts; their league is the provider's canonical league code, as for tennis and cricket, such as pdcdarts, modus, itf, atp or cricbbl. Rugby games use sport=Rugby; their league is the provider's league code, such as rutopft for the Top 14, and a match lists home, Draw and away moneyline legs, as a soccer 1X2 game does.",
             "schema": {
               "type": "string"
             }
@@ -31303,7 +31337,15 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["object", "data", "has_more", "event_slug", "source_stale", "source_as_of", "meta"],
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "event_slug",
+                    "source_stale",
+                    "source_as_of",
+                    "meta"
+                  ],
                   "properties": {
                     "object": {
                       "type": "string",
@@ -49123,7 +49165,15 @@
         "oneOf": [
           {
             "type": "object",
-            "required": ["type", "event_id", "trader_id", "wallet", "revision", "change", "queued_at"],
+            "required": [
+              "type",
+              "event_id",
+              "trader_id",
+              "wallet",
+              "revision",
+              "change",
+              "queued_at"
+            ],
             "properties": {
               "change": {
                 "type": "string",
@@ -50231,7 +50281,15 @@
                 "anyOf": [
                   {
                     "type": "object",
-                    "required": ["status", "period", "clock", "live", "ended", "scores", "updated_at"],
+                    "required": [
+                      "status",
+                      "period",
+                      "clock",
+                      "live",
+                      "ended",
+                      "scores",
+                      "updated_at"
+                    ],
                     "properties": {
                       "clock": {
                         "type": ["string", "null"]
@@ -64073,7 +64131,12 @@
               "slug",
               "category",
               "platform",
-              "protocol_version"
+              "protocol_version",
+              "status",
+              "closed",
+              "is_resolved",
+              "outcome_yes",
+              "outcome_no"
             ],
             "properties": {
               "id": {
@@ -64100,6 +64163,27 @@
                 "type": "string",
                 "enum": ["v1", "v2"],
                 "description": "The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market an outcome's token_id is its V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2."
+              },
+              "closed": {
+                "type": "boolean",
+                "description": "Trading closed on Polymarket."
+              },
+              "is_resolved": {
+                "type": "boolean",
+                "description": "Terminal settlement outcome recorded."
+              },
+              "outcome_no": {
+                "type": ["string", "null"],
+                "description": "NO side label (outcome index 1)."
+              },
+              "outcome_yes": {
+                "type": ["string", "null"],
+                "description": "YES side label (outcome index 0)."
+              },
+              "status": {
+                "type": "string",
+                "enum": ["active", "closed"],
+                "description": "Market lifecycle status: active or closed."
               }
             }
           },
@@ -64126,7 +64210,8 @@
           "large_trade_count",
           "whale_trade_count",
           "buy_volume_usd",
-          "sell_volume_usd"
+          "sell_volume_usd",
+          "outcome_label"
         ],
         "properties": {
           "net_flow_usd": {
@@ -64154,6 +64239,10 @@
           },
           "sell_volume_usd": {
             "type": "number"
+          },
+          "outcome_label": {
+            "type": "string",
+            "description": "Backed outcome label (team name, Over/Under, or Yes/No)."
           }
         }
       },
@@ -71826,8 +71915,8 @@
           },
           "mid_kickoff_unavailable_reason": {
             "type": ["string", "null"],
-            "enum": ["no_quote", "missed", "not_pre_game", "no_scheduled_start", null],
-            "description": "no_quote and missed as for mid_15m_unavailable_reason. not_pre_game: the move was in play or its phase unknown, so it has no kickoff checkpoint. no_scheduled_start: the market had no scheduled kickoff after the move."
+            "enum": ["no_quote", "missed", "not_pre_game", "no_scheduled_start", "past_scheduled_start", null],
+            "description": "no_quote and missed as for mid_15m_unavailable_reason. not_pre_game: the move was in play or its phase unknown, so it has no kickoff checkpoint. no_scheduled_start: the market had no scheduled start recorded. past_scheduled_start: the pre-game move was detected at or after the scheduled start (delayed start), so no future scheduled-start kickoff checkpoint exists."
           }
         }
       },
