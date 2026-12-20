@@ -14,11 +14,12 @@ export type AccountIdentity = {
     /** The credential is currently valid; revoked, expired or unknown credentials are rejected. */
     credential_status: "active";
     entitlement: {
-      paid_data_access: "active" | "lapsed";
-      /** When paid data access is lapsed, the caller should renew the subscription; otherwise null. */
-      recovery_action: "renew_subscription" | null;
+      /** active while a Pro or Max plan admits data routes. payment_overdue while the plan is live but an invoice is unpaid (data routes answer 402 payment_overdue). lapsed once a subscription the account held has ended, and never_subscribed for an account that has never held one (data routes answer 402 subscription_inactive for both). Treat an unrecognized value as no paid access. */
+      paid_data_access: "active" | "payment_overdue" | "lapsed" | "never_subscribed";
+      /** What a person does at https://0xinsider.com/billing to restore paid data access: pay_invoice when payment_overdue, renew_subscription when lapsed, subscribe when never_subscribed; null while paid_data_access is active. */
+      recovery_action: "pay_invoice" | "renew_subscription" | "subscribe" | null;
     };
-    /** The plan whose features this credential can use now: pro or max. null while paid_data_access is lapsed. The plan sets the per-minute rate limit and the monthly quota; GET /api/v1/usage reports both with what is left of each. */
+    /** The plan whose features this credential can use now: pro or max. null whenever paid_data_access is not active. The plan sets the per-minute rate limit and the monthly quota; GET /api/v1/usage reports both with what is left of each. */
     plan: "pro" | "max" | null;
     /** The scopes an OAuth grant or integration key carries; null for full developer-key access. */
     scopes: string[] | null;
@@ -89,7 +90,7 @@ export type ApiDiscovery = {
   openapi_url: string;
   /** Unauthenticated API health endpoint. */
   health_url: string;
-  authentication: "Bearer API key required for data endpoints; discovery (/api/v1), health, coverage (/api/v1/coverage, and its deprecated alias /api/v1/platforms), the Pick of the Day commitment ledger (/api/v1/pick-of-the-day/ledger), and the MCP handshake (initialize, ping, tools/list on /api/v1/mcp) are public. A 401 carries WWW-Authenticate with the resource_metadata URL.";
+  authentication: "Bearer API key required for data endpoints; discovery (/api/v1), health, coverage (/api/v1/coverage, and its deprecated alias /api/v1/platforms), the Pick of the Day commitment ledger (/api/v1/pick-of-the-day/ledger and /api/v1/pick-of-the-day/ledger/{pick_id}), and the MCP handshake (initialize, ping, tools/list on /api/v1/mcp) are public. A 401 carries WWW-Authenticate with the resource_metadata URL.";
   /** RFC 9728 protected-resource metadata for the API origin: the document every V1 401 names in its WWW-Authenticate challenge (resource, bearer_methods_supported, resource_documentation). The remote MCP server has its own document at /.well-known/oauth-protected-resource/api/v1/mcp. */
   protected_resource_metadata_url: string;
   /** The complete authenticated route index: one entry per authenticated route this spec documents, in "<METHOD> <path>" form, not a representative subset. GET /api/v1 is the unauthenticated entrypoint an agent hits first, so it hands back the whole authenticated surface rather than a sample the caller would have to guess around. The example on GET /api/v1 is abridged for readability -- the live response returns all of them. Kept in lockstep with this spec by review: it is a hand-maintained const in backend/src/api_v1/discovery.rs and no automated check compares the two, so treat this spec as authoritative if they ever disagree. */
@@ -762,7 +763,7 @@ export type EdgeHunterMostHeld48hCutoff = {
   position: number;
   /** The market. It may have no card in an admission=most_held_48h response when its holder read ended without one (a split pile, no read). */
   condition_id: string;
-  /** The first ranking value: S and A graded wallets in the 0xinsider index holding either outcome, as on a row's indexed_graded_holders. */
+  /** The first ranking value: S and A graded wallets in the 0xinsider index holding either outcome, without market makers, arbitrage bots, two-sided traders or in-play traders with a pre-game loss, as on a row's indexed_graded_holders. */
   indexed_graded_holders: number;
   /** The second ranking value, as on a row's volume. null only for a market without a stored volume, which the ranking never holds: such a market counts as invalid_market. */
   volume: number | null;
@@ -854,7 +855,7 @@ export type EdgeHunterObservation = {
   rank: number;
   /** Required nullable frozen metadata context. Null only during the legacy-generation transition; selected reads require sidecar readiness and fail closed with 503 instead. */
   market_context: EdgeHunterMarketContext | null;
-  /** S and A graded wallets in the 0xinsider index holding either outcome of the market (B wallets are not counted; before late November 2026 they were), as the stored market universe last counted them. Every most-held place ranks by this count: admission=most_held_48h and most_held_48h_by_type, the default selection's most_held places and in_play slots. It can be larger or smaller than graded_holders, which counts the piled side of the provider's holder page. Null only on a row of a generation computed before this field existed. */
+  /** S and A graded wallets in the 0xinsider index holding either outcome of the market, as the stored market universe last counted them. It leaves out B wallets (counted before late November 2026) and the wallets the index marks as market makers, arbitrage bots, two-sided traders or in-play traders with a pre-game loss (counted before mid-December 2026), which graded_holders and the money leave out too. Every most-held place ranks by this count: admission=most_held_48h and most_held_48h_by_type, the default selection's most_held places and in_play slots. It can be larger or smaller than graded_holders, which counts the piled side of the provider's holder page. Null only on a row of a generation computed before this field existed. */
   indexed_graded_holders: number | null;
   /** admission=most_held_48h and most_held_48h_by_type only: the market's 1-based place in its sport's most_held_48h admission order, every market type ranked together, from the same refresh that admitted the row. The order is most indexed_graded_holders first, then most volume, then soonest game_start_time, then condition_id, skipping a market whose event (parent event first) already holds 4 markets of the order. Places 1 to 8 are the most_held_48h list; a place above 8 is the number of slots the sport would need for this market to take one, so compare it with most_held_48h_cutoffs[].position. null when the market has no place: its event already held 4 markets ranked above it, so no number of sport slots would admit it. A place stays taken by a market whose holder read ended without a card (a split pile, no read), so the cards of a most_held_48h response can skip places. On admission=most_held_48h_min_25_usd it is the place in that selection's own order, most indexed_graded_holders_min_25_usd first. Omitted on a default read and on a snapshot computed before this field. */
   most_held_48h_position?: number | null;
@@ -1368,6 +1369,7 @@ export type ExploreFacetValue = {
 export type ExploreGroup = {
   type: "group";
   event_slug: string;
+  /** The event's name: Polymarket's event title ("AFC Ajax vs. Getafe CF", "World Cup Winner"), else the event page's stored header (the outright's title, or the matchup of the provider's teams). Only when neither can be read, which takes a failed provider read, is it taken from the members' own titles, the headline market's ahead of any halftime, score or prop market's. */
   parent_title: string;
   image: string | null;
   /** Provider platform. Always polymarket, or null when the row carries no stored value. */
@@ -1375,9 +1377,9 @@ export type ExploreGroup = {
   category: string | null;
   /** Markets in the event cluster, ranked by volume with condition_id as the tie-breaker. The selected representative is retained within the 12-market cap. */
   markets: ExploreMarket[];
-  /** Event-level traded volume in shares from Polymarket when available on any grouped market, otherwise the sum of the grouped markets' volumes in shares. Null when unavailable. */
+  /** Event-level traded volume in shares from Polymarket when available on any grouped market, otherwise the sum of the grouped markets' volumes in shares. Null when unavailable. sort=volume does not order by it: a group is placed by its representative market's volume (see the sort parameter). */
   rep_volume: number | null;
-  /** Canonical key since #16304; rep_whales is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
+  /** Distinct wallets with a large trade on the group's top-volume market: the value of markets[0].large_trade_distinct_wallets. A wallet count, not a trade count; each member's large_trade_count is on its markets[] row. rep_whales is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
   rep_large_trades: number | null;
   /**
    * Deprecated spelling of rep_large_trades, emitted beside it with the same value. Sunset 2027-02-01 (#29352): removed from V1 on that date; read rep_large_trades.
@@ -1402,7 +1404,7 @@ export type ExploreMarket = {
   platform: "polymarket" | null;
   /** closed once Polymarket has closed trading or the market has resolved; active otherwise. The same rule labels a market on markets/search, markets/explore and market/{condition_id}/snapshot. */
   status: "active" | "closed";
-  /** Polymarket's traded-volume figure for the market, as last stored: cumulative taker volume in shares, each counted at its $1 settlement value, not the cash that changed hands (100 shares bought at $0.40 add 100, not 40). It can lag Polymarket's current figure. sort=volume orders by it. Null when unavailable. */
+  /** Polymarket's traded-volume figure for the market, as last stored: cumulative taker volume in shares, each counted at its $1 settlement value, not the cash that changed hands (100 shares bought at $0.40 add 100, not 40). It can lag Polymarket's current figure. sort=volume orders entries by it: a standalone entry by its market's, a group by its representative market's (see the sort parameter). Null when unavailable. */
   volume: number | null;
   liquidity: number | null;
   /** Canonical key since #16304 (Polymarket's noun is large trade); whale_trade_count is its deprecated spelling, emitted beside it with the same value until its sunset on 2027-02-01 (#29352). */
@@ -2048,7 +2050,7 @@ export type GameMarket = {
     payouts: number[] | null;
     proposed_answer: "outcome_0" | "outcome_1" | "split" | "too_early" | null;
     resolved_at: string | null;
-    result: "outcome" | "split" | null;
+    result: "outcome" | "split" | "partial" | null;
     settled: boolean | null;
     settlement_time_basis: string | null;
     status: "observed" | "not_posed" | "unavailable";
@@ -2643,6 +2645,16 @@ export type LargeTrade = {
   };
 };
 
+/** The capture rule the large-trade store applies (#38967), read from the same constants the ingest filters on. */
+export type LargeTradeCoverage = {
+  /** The smallest trade stored, in USD: 10000. A trade under it, filled from applies_from, is not stored, so no min_size returns it. */
+  min_size_usd: number;
+  /** A trade priced at or above this (0.97), filled from applies_from, is not stored. */
+  max_price: number;
+  /** When this rule took effect: 2026-07-06T00:00:00Z. Older rows were kept from about 3,000 USD at any price; see the history route for the rules by period. */
+  applies_from: string;
+};
+
 export type LargeTradeDetail = LargeTrade & {
   counterparty_analysis: CounterpartyAnalysis;
 };
@@ -3088,6 +3100,14 @@ export type MarketHolder = {
   is_bot_or_mm: boolean | null;
   /** True when the wallet is excluded from directional S/A totals (two_sided/MM/arb bot or negative-pregame in_play wallet). null on historical rosters stored before this field. */
   excluded_from_directional_money: boolean | null;
+  /** The wallet's pre-game-only edge over the price it paid in `market.category` (settled markets entered before scheduled start, `every_size`), matching what the event page prints before kickoff. Present with `category_win_rate_status` = `measured` when cleared; otherwise `pregame_category_price_edge_hold` says why. Absent on stored kickoff rosters saved before this field. */
+  pregame_category_price_edge?: PickHolderPriceEdge;
+  /** Why there is no `pregame_category_price_edge` beside a measured rate, with the rule's figures when it has them. Never sent beside `pregame_category_price_edge`. */
+  pregame_category_price_edge_hold?: PickHolderPriceEdgeHold;
+  /** The wallet's pre-game-only edge in the game or league `category_win_rate_game` names alone. Present only beside `category_win_rate_game`; otherwise `pregame_category_scope_price_edge_hold` says why. */
+  pregame_category_scope_price_edge?: PickHolderPriceEdge;
+  /** Why there is no `pregame_category_scope_price_edge` beside `category_win_rate_game`, with the rule's figures when it has them. Never sent beside `pregame_category_scope_price_edge`. */
+  pregame_category_scope_price_edge_hold?: PickHolderPriceEdgeHold;
 };
 
 export type MarketHoldersMarket = {
@@ -3258,7 +3278,7 @@ export type MarketSettledData = {
     payouts: number[] | null;
     proposed_answer: "outcome_0" | "outcome_1" | "split" | "too_early" | null;
     resolved_at: string | null;
-    result: "outcome" | "split" | null;
+    result: "outcome" | "split" | "partial" | null;
     settled: boolean | null;
     settlement_time_basis: string | null;
     status: "observed" | "not_posed" | "unavailable";
@@ -3351,7 +3371,7 @@ export type MarketSnapshot = {
     payouts: number[] | null;
     proposed_answer: "outcome_0" | "outcome_1" | "split" | "too_early" | null;
     resolved_at: string | null;
-    result: "outcome" | "split" | null;
+    result: "outcome" | "split" | "partial" | null;
     settled: boolean | null;
     settlement_time_basis: string | null;
     status: "observed" | "not_posed" | "unavailable";
@@ -3464,8 +3484,16 @@ export type MarketTopHolder = {
   is_bot?: boolean;
   /** The wallet's X handle without the @, when linked. */
   x_username?: string | null;
-  /** When this wallet's category record was recounted, sent only when that is later than the `category_records_as_of` beside the rows: a wallet's record is also recounted about an hour after its markets settle, between daily rebuilds. This row's `category_win_rate`, `category_win_record`, `category_avg_price` and price edges (`category_price_edge`, `category_scope_price_edge` and their holds) are as of this time. Absent on every other row, which is as of the payload's `category_records_as_of`. */
+  /** When this wallet's category record was recounted, sent only when that is later than the `category_records_as_of` beside the rows: a wallet's record is also recounted about an hour after its markets settle, between daily rebuilds. This row's `category_win_rate`, `category_win_record`, `category_avg_price` and price edges (`category_price_edge`, `category_scope_price_edge`, `pregame_category_price_edge`, `pregame_category_scope_price_edge` and their holds) are as of this time. Absent on every other row, which is as of the payload's `category_records_as_of`. */
   category_records_as_of?: string;
+  /** The wallet's pre-game-only edge over the price it paid in `market.category` (settled markets entered before scheduled start, `every_size`), matching what the event page prints before kickoff. Present with `category_win_rate_status` = `measured` when cleared; otherwise `pregame_category_price_edge_hold` says why. Absent on every other row. */
+  pregame_category_price_edge?: PickHolderPriceEdge;
+  /** Why there is no `pregame_category_price_edge` beside a measured rate, with the rule's figures when it has them. Never sent beside `pregame_category_price_edge`. */
+  pregame_category_price_edge_hold?: PickHolderPriceEdgeHold;
+  /** The wallet's pre-game-only edge in the game or league `category_win_rate_game` names alone. Present only beside `category_win_rate_game`; otherwise `pregame_category_scope_price_edge_hold` says why. */
+  pregame_category_scope_price_edge?: PickHolderPriceEdge;
+  /** Why there is no `pregame_category_scope_price_edge` beside `category_win_rate_game`, with the rule's figures when it has them. Never sent beside `pregame_category_scope_price_edge`. */
+  pregame_category_scope_price_edge_hold?: PickHolderPriceEdgeHold;
 };
 
 export type MarketTopHolders = {
@@ -3591,6 +3619,12 @@ export type OutcomeCandles = {
   outcome: "YES" | "NO";
   /** OHLC candles for this outcome token, ascending by bucket start. */
   candles: Candle[];
+  /** 1d and 1w only: bucket-start unix timestamp (seconds) of the newest candle in candles. Omitted when candles is empty and on 5m and 1h. */
+  series_through?: number;
+  /** 1d and 1w only when to is omitted: true on an open market whose curve ends before yesterday UTC (or has no candles yet); false when current through at least yesterday UTC or when the market is closed. */
+  stale?: boolean;
+  /** Present only beside stale=true, naming why the stored daily curve is behind. */
+  stale_reason?: "snapshot_lag";
 };
 
 export type PickHolder = {
@@ -3757,7 +3791,7 @@ export type PickOfTheDay = {
   release_at?: string;
   /** True only before the pick's stored release instant (a pre-release embargo flag); effectively always false on a served, already-published pick. To detect that the backed game has kicked off, use `game_started`. */
   is_locked?: boolean;
-  /** True once the backed game has started (kickoff <= now). When true the snapshotted pre-game price is no longer actionable. It compares the start recorded with the pick, which can briefly trail a provider reschedule that kickoff already shows. Absent for a legacy pick with no recorded start (treat as not-started). */
+  /** Clock flag: true once the pick's stored start has passed (kickoff <= now), so the snapshotted pre-game price is no longer actionable. This is a clock comparison, not a provider read of play: a postponed, delayed, or unstarted game past its start still reads true. Read `game_live` and `game_status` for provider play state. Compares the start recorded with the pick, which can briefly trail a provider reschedule that kickoff already shows. Absent for a legacy pick with no recorded start (treat as not-started). */
   game_started?: boolean;
   /** Whether the backed game is over, from the game's scoreboard. Once the game is recorded as finished it stays true, on later reads and on past days. A pick settled `win` or `loss` reads true unless the live scoreboard shows the game still in play. Tells a finished game from one still in play before `outcome` settles. Omitted when the game's state is unknown; absence is unknown, never false. */
   game_ended?: boolean;
@@ -3951,6 +3985,14 @@ export type PickOfTheDay = {
   win_profit_usd?: number;
   win_profit_usd_display?: string;
   backing_status?: "active" | "exited_pregame";
+  /** Provider-observed live flag from the game's scoreboard (same source as /api/v1/games): true while the provider reports the game in play, false when it reports the game not in play. Omitted when no scoreboard carries a live flag; absence is unknown, never false. */
+  game_live?: boolean;
+  /** Normalized provider match status from the game's scoreboard (same vocabulary as /api/v1/games status.match_status). Omitted when no scoreboard carries a status; absence is unknown. */
+  game_status?: "scheduled" | "in_progress" | "halftime" | "penalty_shootout" | "delayed" | "suspended" | "final" | "final_overtime" | "final_shootout" | "awarded" | "forfeit" | "not_necessary" | "postponed" | "cancelled" | "unknown";
+  /** True when a settled soccer pick's displayed final score includes extra time or penalties while the market resolves on 90 minutes plus stoppage time. Absent on all other picks. */
+  score_includes_extra_time?: boolean;
+  /** Short disclosure paired with score_includes_extra_time explaining that the displayed final score includes extra time while the market settled on 90-minute regulation plus stoppage time. Absent on all other picks. */
+  score_settlement_note?: string;
 };
 
 export type PickOfTheDayArchive = {
@@ -5814,6 +5856,419 @@ export type StoredPriceMove = MarketPriceMovedData & {
   outcome_after: PriceMoveOutcomeAfter;
 };
 
+/** One frame of GET /api/v1/stream: the JSON on an SSE data: line, with the frame's seq also on its id: line. seq and the event's fields sit side by side, and type names the event. published_at is when 0xinsider published the frame, except on the four pick_of_the_day_* frames, whose own published_at is the pick's: there the frame's time is envelope_published_at. A field typed as a number or a string that may be null is sent as null when the event has no value for it; a field that is not required may be left out. The stream description lists what null and an absent field mean on each frame type. */
+export type StreamFrame = {
+  change: "evidence_revised" | "confirmed";
+  event_id: string;
+  queued_at: string;
+  revision: number;
+  trader_id: number;
+  type: "FundingUpdated";
+  wallet: string;
+} | {
+  count: number;
+  newest_traded_at?: string;
+  type: "WhaleTradesInserted";
+} | {
+  trade: LargeTradeInsertedV2Data;
+  type: "LargeTradeInsertedV2";
+} | {
+  count: number;
+  type: "WhaleTradesUpdated";
+} | {
+  type: "LiveSportsUpdated";
+} | {
+  category: string | null;
+  emitted_at: string;
+  type: "SportsBoardChanged";
+} | {
+  condition_id: string;
+  emitted_at: string;
+  type: "HoldersUpdated";
+} | {
+  emitted_at: string;
+  fill_count: number;
+  latest_block_timestamp: string;
+  type: "ComboFillsIngested";
+} | {
+  category: string | null;
+  emitted_at: string;
+  type: "SharpMoneyUpdated";
+} | {
+  type: "WhaleTraderSynced";
+} | {
+  changed_fact_families: string[];
+  finalized_at: string;
+  max_observed_provider_time: string | null;
+  partial: boolean;
+  projection_version: number;
+  status: string;
+  trader_id: number;
+  type: "TraderProjectionFinalized";
+  wallet: string;
+} | {
+  count: number;
+  type: "LargePositionsUpdated";
+} | {
+  count: number;
+  type: "AlertTriggered";
+  user_id: number;
+} | {
+  count: number;
+  type: "FollowingTradeDetected";
+  user_id: number;
+} | {
+  avg_price: number | null;
+  cash_pnl: number | null;
+  condition_id: string;
+  current_value_usd: number | null;
+  emitted_at: string;
+  freshness: "fresh" | "refreshing" | "stale" | "unknown";
+  initial_value_usd: number | null;
+  last_reconciled_at: string | null;
+  money_valid: boolean;
+  outcome_index: number;
+  realized_pnl: number | null;
+  shares: number;
+  type: "PositionChanged";
+  wallet: string;
+} | {
+  condition_id: string;
+  emitted_at: string;
+  outcome_index: number;
+  shares: number;
+  type: "PositionSharesChanged";
+  wallet: string;
+} | {
+  emitted_at: string;
+  event_slug: string;
+  live_score: {
+    elapsed?: string;
+    ended: boolean;
+    event_state?: string;
+    finished_timestamp?: string;
+    game_date?: string;
+    league?: string;
+    league_logo?: string;
+    league_name?: string;
+    live?: boolean;
+    map_details_pending?: boolean;
+    map_details_read_at?: string;
+    map_details_unavailable?: boolean;
+    match_status?: "scheduled" | "in_progress" | "halftime" | "penalty_shootout" | "delayed" | "suspended" | "final" | "final_overtime" | "final_shootout" | "awarded" | "forfeit" | "not_necessary" | "postponed" | "cancelled" | {
+      unknown: string;
+    };
+    match_status_raw?: string;
+    observed_at?: string;
+    period?: string;
+    period_label?: string;
+    recent_fallback?: boolean;
+    score_quality: "full" | "partial" | "unavailable";
+    scores: ({
+      color?: string;
+      display_name?: string;
+      format?: "two_side" | "multi_set" | "esports_series";
+      full_name?: string;
+      headshot?: string;
+      headshot_revision?: number;
+      logo?: string;
+      logo_mark_dark?: boolean;
+      logo_mark_light?: boolean;
+      logo_mark_measured?: boolean;
+      map_results?: ("win" | "loss")[];
+      map_score?: string;
+      maps?: {
+        games: number;
+        tiebreak?: number;
+      }[];
+      provider_id?: number;
+      ranking?: {
+        expires_at: string;
+        observed_at: string;
+        rank: number;
+        source: "api_tennis";
+        tour: "atp" | "wta";
+      };
+      record?: string;
+      score: string;
+      sets?: {
+        games: number;
+        tiebreak?: number;
+      }[];
+      sets_won?: number;
+      side?: "home" | "away";
+      team: string;
+      tour?: string;
+    })[];
+    scores_advanced?: {
+      match_key: number;
+      provider_observed_at?: string;
+      provider_scores: string[];
+      source: "api_tennis";
+    };
+    scores_observed_at?: string;
+    series_format?: string;
+    source_at?: string;
+    source_revision: number | null;
+    started?: boolean;
+    status: string | null;
+    tennis_points?: {
+      expires_at: string;
+      games: number[];
+      match_key: number;
+      observed_at: string;
+      player_keys: number[];
+      points: string[];
+      serving_side?: "first" | "second";
+      set_games?: number[][];
+      set_number: number;
+      source: "api_tennis";
+      source_revision: number;
+    };
+    turn?: string;
+    ws_goals_unbound?: boolean;
+  };
+  type: "LiveScoreChanged";
+} | {
+  best_ask: number | null;
+  best_bid: number | null;
+  condition_id: string;
+  display_price?: {
+    basis: "midpoint" | "last_trade";
+    price: string;
+    ts: string;
+    validated_at?: string;
+  };
+  emitted_at: string;
+  last_price: number | null;
+  no_display_price?: {
+    basis: "midpoint" | "last_trade";
+    price: string;
+    ts: string;
+    validated_at?: string;
+  };
+  no_last_price: number | null;
+  source_event_at?: string;
+  type: "MarketPriceChanged";
+} | {
+  emitted_at: string;
+  event_slug: string;
+  event_volume: number;
+  observed_at: string;
+  polymarket_event_id: number;
+  type: "EventVolumeChanged";
+} | {
+  date: string;
+  direction: "upgrade" | "downgrade";
+  final_score: number;
+  new_grade: "S" | "A" | "B" | "C" | "D" | "F";
+  old_grade: "S" | "A" | "B" | "C" | "D" | "F";
+  skill_index: number;
+  trader_id: number;
+  type: "wallet_grade_changed";
+  wallet: string;
+} | {
+  condition_id: string;
+  price: number;
+  side: "yes" | "no";
+  size: number;
+  suspicion_score: number;
+  track: "whale" | "fresh_conviction" | "sliced_position";
+  trade_id: number;
+  trade_side?: "BUY" | "SELL";
+  trader_id: number;
+  type: "insider_radar_flag_raised";
+  wallet: string;
+} | {
+  abs_net_flow_usd: number;
+  condition_id: string;
+  dominant_side: "yes" | "no";
+  grade_floor: "S" | "A" | "B" | "C" | "D" | "F";
+  net_flow_usd: number;
+  type: "smart_money_flow_detected";
+  whale_trade_count: number;
+  window: string;
+} | {
+  best_ask: string;
+  best_bid: string;
+  book_depth_unavailable_reason: "no_book" | "book_changed" | "band_not_covered" | null;
+  book_depth_within_2c: {
+    ask_usd: string;
+    bid_usd: string;
+    book_observed_at: string;
+  } | null;
+  concurrent_sharp_flow: {
+    detected: boolean;
+    grade_floor: "S" | "A" | "B" | "C" | "D" | "F";
+    large_trades_in_window: number | null;
+    net_flow_usd: number;
+    ranked_large_trades: number;
+  } | null;
+  concurrent_sharp_flow_unavailable_reason: "read_failed" | null;
+  condition_id: string;
+  detected_at: string;
+  direction: "up" | "down";
+  event_slug: string | null;
+  from_price: string;
+  game_state: {
+    clock: string | null;
+    ended: boolean;
+    live: boolean | null;
+    period: string | null;
+    scores: LiveSportsScoreEntry[];
+    status: string | null;
+    updated_at: string;
+  } | null;
+  game_state_unavailable_reason: "no_event_slug" | "no_game_state" | "read_failed" | null;
+  gap_before: boolean;
+  label: string | null;
+  league: string | null;
+  level_cents: number;
+  market_slug: string | null;
+  move_cents: string;
+  observed_at: string | null;
+  outcome_index: number;
+  phase: "pre_game" | "in_play" | "unknown";
+  previous_level_cents: number;
+  source: string;
+  spread_cents: string;
+  to_price: string;
+  type: "MarketPriceMoved";
+  window_seconds: number;
+  window_start: string;
+} | {
+  condition_id: string;
+  copy_of_event_slug: string | null;
+  event_slug: string | null;
+  game_id: string | null;
+  league: string | null;
+  outcomes: string[];
+  protocol_version: "v1" | "v2";
+  settlement: {
+    expected_settlement_time: string | null;
+    observed_at: string | null;
+    oracle_status: string | null;
+    oracle_updated_at: string | null;
+    payouts: number[] | null;
+    proposed_answer: "outcome_0" | "outcome_1" | "split" | "too_early" | null;
+    resolved_at: string | null;
+    result: "outcome" | "split" | "partial" | null;
+    settled: boolean | null;
+    settlement_time_basis: string | null;
+    status: "observed" | "not_posed" | "unavailable";
+    was_disputed: boolean | null;
+    winning_outcome_index: number | null;
+  };
+  settlement_id: number;
+  sports_market_type: string | null;
+  type: "MarketSettled";
+} | {
+  backed_outcome_index: number;
+  backed_side: string;
+  category: string;
+  condition_id: string;
+  display_category: string;
+  kickoff: string | null;
+  market_slug: string | null;
+  matchup: string;
+  permalink: string;
+  pick_date: string;
+  pick_id: number;
+  pick_rank: number;
+  published_at: string;
+  rarity: "sharp" | "epic" | "legendary" | "mythic";
+  release_price: number | null;
+  required_tier: "free" | "pro" | "max";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
+  type: "pick_of_the_day_published";
+} | {
+  backed_outcome_index: number;
+  backed_side: string;
+  category: string;
+  condition_id: string;
+  display_category: string;
+  kickoff: string | null;
+  market_slug: string | null;
+  matchup: string;
+  outcome: "win" | "loss" | "void";
+  permalink: string;
+  pick_date: string;
+  pick_id: number;
+  pick_rank: number;
+  published_at: string;
+  rarity: "sharp" | "epic" | "legendary" | "mythic";
+  release_price: number | null;
+  required_tier: "free" | "pro" | "max";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  settled_at: string;
+  stake_units: number;
+  stake_units_display: string;
+  type: "pick_of_the_day_settled";
+  unit_score: number | null;
+} | {
+  backed_outcome_index: number;
+  backed_side: string;
+  category: string;
+  condition_id: string;
+  display_category: string;
+  kickoff: string | null;
+  market_slug: string | null;
+  matchup: string;
+  permalink: string;
+  pick_date: string;
+  pick_id: number;
+  pick_rank: number;
+  published_at: string;
+  rarity: "sharp" | "epic" | "legendary" | "mythic";
+  release_price: number | null;
+  required_tier: "free" | "pro" | "max";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
+  type: "pick_of_the_day_withdrawn";
+  withdrawal_reason: "provider_game_cancelled" | "published_after_kickoff";
+  withdrawn_at: string;
+} | {
+  backed_outcome_index: number;
+  backed_side: string;
+  backing_status: "active" | "exited_pregame";
+  category: string;
+  condition_id: string;
+  display_category: string;
+  exited_at: string;
+  holders_exited: number;
+  holders_remaining: number;
+  kickoff: string | null;
+  market_slug: string | null;
+  matchup: string;
+  permalink: string;
+  pick_date: string;
+  pick_id: number;
+  pick_rank: number;
+  published_at: string;
+  rarity: "sharp" | "epic" | "legendary" | "mythic";
+  release_price: number | null;
+  required_tier: "free" | "pro" | "max";
+  season: number;
+  season_label: string;
+  season_number?: number;
+  season_year: number;
+  stake_units: number;
+  stake_units_display: string;
+  type: "pick_of_the_day_backing_exited";
+};
+
 export type SuspiciousTrade = {
   /** Prefixed ID (rf_...). */
   id: string;
@@ -6264,6 +6719,7 @@ export type TraderContext = {
     resolved_decided: number | null;
     /** RFC3339 freshness of the served OPEN-position data: the trader's latest /positions snapshot, else the last completed sync. The snapshot advances ONLY open positions, so read this as the open-position freshness clock -- the resolved/closed aggregates on this same summary (markets_resolved, resolved_win_rate) advance only on a full sync. The value is the /positions snapshot instant when one exists, so it is typically at or just before the trader-level last sync on a normal sync, and can be AFTER it while the active-view loop refreshes open positions between full syncs. This clock does not establish native accounting freshness. Always present on the wire (serialized as JSON null when the trader has neither a snapshot nor a sync); never omitted. */
     as_of: string | null;
+    realized_pnl_unavailable_legs: number;
   };
   /** RFC3339 freshness of the OPEN-position-level data: when a position_summary is present this mirrors its as_of byte-for-byte (latest /positions snapshot, else last completed sync) -- the open-position freshness clock, since the snapshot advances only open positions; otherwise the trader's last completed sync, even if an unserved position snapshot exists. Null when the selected clock is unavailable; a missing breakdown does not establish position or accounting freshness. */
   data_as_of: string | null;
@@ -6740,8 +7196,10 @@ export type TraderPnlInScope = {
   realized_pnl: number | null;
   /** Additive (#37253): USD deployed into sports and esports positions (trader_product_scope_records.cost_basis), truncated to 2 decimal places when positive. Omitted when zero, on cached bodies written before this field, and on leaderboard serving rows. */
   cost_basis?: number;
-  /** Additive (#37253): return on sports and esports capital, realized_pnl divided by cost_basis, truncated to 4 decimal places when cost_basis is positive and realized_pnl is present. Omitted otherwise. */
+  /** Additive (#37253): return on sports and esports capital, realized_pnl divided by cost_basis, truncated to 4 decimal places. Sent only when the two describe the same positions (#39064): the wallet's 0xinsider record and Polymarket's own figure agree on realized P&L, both without rebates, within 1% of the record's cost. Omitted exactly when roi_unavailable is sent, and on leaderboard entries. */
   roi?: number;
+  /** Additive (#39064): why roi is omitted. no_cost_basis: the record holds less than one cent of cost, so cost_basis is omitted too. no_polymarket_pnl: Polymarket has no realized figure for the wallet to divide or to check the record against. record_differs_from_polymarket: the record's realized P&L and Polymarket's differ by more than 1% of the record's cost (over sports and esports on the polymarket_sports_esports_v1 basis, over the whole wallet on sports_esports_split_v1), so the record is missing markets or is behind, and realized_pnl over cost_basis would divide one set of positions by another; a later sync can bring roi back. Omitted when roi is sent, and on leaderboard entries, which send neither. */
+  roi_unavailable?: "no_cost_basis" | "no_polymarket_pnl" | "record_differs_from_polymarket";
   /** Sports and esports markets the wallet has traded, any status. */
   markets: number;
   /** Of those, the settled markets: the wallet closed its position by selling out, or the market resolved. Its P&L there is final. */
@@ -7505,11 +7963,12 @@ export interface OperationData {
     /** The credential is currently valid; revoked, expired or unknown credentials are rejected. */
     credential_status: "active";
     entitlement: {
-      paid_data_access: "active" | "lapsed";
-      /** When paid data access is lapsed, the caller should renew the subscription; otherwise null. */
-      recovery_action: "renew_subscription" | null;
+      /** active while a Pro or Max plan admits data routes. payment_overdue while the plan is live but an invoice is unpaid (data routes answer 402 payment_overdue). lapsed once a subscription the account held has ended, and never_subscribed for an account that has never held one (data routes answer 402 subscription_inactive for both). Treat an unrecognized value as no paid access. */
+      paid_data_access: "active" | "payment_overdue" | "lapsed" | "never_subscribed";
+      /** What a person does at https://0xinsider.com/billing to restore paid data access: pay_invoice when payment_overdue, renew_subscription when lapsed, subscribe when never_subscribed; null while paid_data_access is active. */
+      recovery_action: "pay_invoice" | "renew_subscription" | "subscribe" | null;
     };
-    /** The plan whose features this credential can use now: pro or max. null while paid_data_access is lapsed. The plan sets the per-minute rate limit and the monthly quota; GET /api/v1/usage reports both with what is left of each. */
+    /** The plan whose features this credential can use now: pro or max. null whenever paid_data_access is not active. The plan sets the per-minute rate limit and the monthly quota; GET /api/v1/usage reports both with what is left of each. */
     plan: "pro" | "max" | null;
     /** The scopes an OAuth grant or integration key carries; null for full developer-key access. */
     scopes: string[] | null;
@@ -7628,6 +8087,10 @@ export interface OperationData {
       win_profit_usd?: number;
       win_profit_usd_display?: string;
       backing_status?: "active" | "exited_pregame";
+      /** Provider-observed live flag from the game's scoreboard (same source as /api/v1/games): true while the provider reports the game in play, false when it reports the game not in play. Omitted when no scoreboard carries a live flag; absence is unknown, never false. */
+      game_live?: boolean;
+      /** Normalized provider match status from the game's scoreboard (same vocabulary as /api/v1/games status.match_status). Omitted when no scoreboard carries a status; absence is unknown. */
+      game_status?: "scheduled" | "in_progress" | "halftime" | "penalty_shootout" | "delayed" | "suspended" | "final" | "final_overtime" | "final_shootout" | "awarded" | "forfeit" | "not_necessary" | "postponed" | "cancelled" | "unknown";
     })[];
     proof_pending_picks?: ({
       is_free_selection: boolean;
@@ -7685,6 +8148,8 @@ export interface OperationData {
       stake_usd: number | null;
       title: string | null;
       won_share: number;
+      /** When the wallet last traded in this market (the page order key, newest first). settled_at can be later when the market resolved after the wallet's last trade. */
+      last_trade_at?: string;
     })[];
     name: string | null;
     next_cursor: string | null;
@@ -7774,6 +8239,7 @@ export interface OperationData {
     resolved_at: string | null;
     status: string;
     title: string | null;
+    realized_pnl_unavailable_reason: "provider_zero_after_redeem" | null;
   })[];
   getTraderPnl: TraderPnl;
   getUsage: {
@@ -7872,7 +8338,7 @@ export interface OperationData {
   listComboFills: ComboFill[];
   listFutures: ({
     category: string | null;
-    end_date: string;
+    end_date: string | null;
     event_slug: string;
     market_count: number;
     object: string;
@@ -7937,7 +8403,7 @@ export interface OperationData {
       payouts: number[] | null;
       proposed_answer: "split" | "too_early" | "outcome_0" | "outcome_1" | null;
       resolved_at: string | null;
-      result: "outcome" | "split" | null;
+      result: "outcome" | "split" | "partial" | null;
       settled: boolean | null;
       settlement_time_basis: string | null;
       status: "observed" | "not_posed" | "unavailable";
@@ -8202,7 +8668,7 @@ export interface OperationQuery {
   };
   cancelWhaleDataset: Record<string, never>;
   createMcpJsonRpcResponse: {
-    /** Choose which tools tools/list returns, separated by commas: core (default; 16 tools: account, leaderboard, one trader, games, market search, the day's picks, large and flagged trades), all (all 74 current tools without deprecated aliases), full (all 83 tools including the 9 deprecated aliases), or a group: account, combos, content, games, large_trades, markets, picks, platforms, reports, suspicious_trades, traders, webhooks. Omit the parameter for core. Only full includes deprecated alias tools. It changes tools/list only: tools/call runs every tool whatever was listed. An unknown name answers JSON-RPC error -32602 naming the valid ones. */
+    /** Choose which tools tools/list returns, separated by commas: core (default: account, leaderboard, one trader, games, market search, the day's picks, large and flagged trades), all (every current tool, without deprecated aliases), full (every tool, the deprecated aliases included), or a group: account, combos, content, games, large_trades, markets, picks, platforms, reports, suspicious_trades, traders, webhooks. Omit the parameter for core. Only full includes deprecated alias tools. It changes tools/list only: tools/call runs every tool whatever was listed. An unknown name answers JSON-RPC error -32602 naming the valid ones. */
     toolsets?: string;
   };
   createWebhook: Record<string, never>;
@@ -8215,7 +8681,7 @@ export interface OperationQuery {
     status?: "active" | "closed" | "all";
     /** Filter by source platform. Explore is Polymarket-only; polymarket is the only supported value and the parameter is accepted for backward-compatibility but does not change the result set. */
     platform?: "polymarket";
-    /** Sort order for the discovery feed. `large_trades` ranks by large-trade activity; `whales` is its deprecated spelling and selects the same order until its sunset on 2027-02-01 (#29352); from then it answers 400 bad_request. */
+    /** Sort order for the discovery feed. Every entry is placed by one market, its representative: a standalone entry by its own market, a group by its highest-ranked market under the sort among those with at least one large trade (large_trade_count above 0). A group lists members without a large trade, but they never place it. `volume` ranks by the representative's volume, highest first: for a group, the highest volume among its markets with large_trade_count above 0, which is markets[0].volume unless a higher-volume member has no large trade. It is not rep_volume, the event's total. `large_trades` ranks by large-trade activity; `whales` is its deprecated spelling and selects the same order until its sunset on 2027-02-01 (#29352); from then it answers 400 bad_request. */
     sort?: "trending" | "hot" | "expiring" | "large_trades" | "whales" | "volume" | "newest";
     /** Opaque pagination cursor from the previous response. */
     cursor?: string;
@@ -8266,7 +8732,7 @@ export interface OperationQuery {
     category?: string;
     /** Required for view=observations; wider_holder, in_play or emerging_pile. Rejected for board and signals. wider_holder covers pregame markets that view=signals does not list at its widest selection (horizon_hours=48, min_grade=A, no selector), so until kickoff a market is in at most one of the two views. view=signals judges each holder by the wallet's current grade when it reads the holders, not the grade it had when it traded. A market view=signals lists leaves wider_holder as primary_slate_candidate, and is a wider_holder candidate again in the first refresh after view=signals stops listing it; signals_as_of names the view=signals snapshot each refresh read. Each refresh evaluates at most 8 markets per sport and cohort, wider_holder by soonest kickoff (most graded holders first among equal kickoffs) and in_play by most graded holders, so a market among a sport's 8 soonest stays evaluated until its game starts. wider_holder also evaluates up to 8 more markets per sport that kick off within 24 hours, most graded holders first, so the most-held markets appear up to a day before kickoff. Each of these keeps its place in later refreshes until its game starts while its holder page still shows a card or could not be read, so a more-held market waits for a free place instead of displacing it. Each row's admitted_by names its place, most_held or soonest_kickoff. The rest count in coverage.capacity_limited_markets. Emerging pile is a wider-holder projection with sharp_pct in [0.75,0.85), complete holder scans and future kickoff, not an independent population or arrival history. */
     cohort?: "wider_holder" | "in_play" | "emerging_pile";
-    /** Opt-in admission rule for view=observations with cohort=wider_holder; rejected for every other view and cohort. most_held_48h returns the most-held selection instead of the default one: per sport, up to 8 wider_holder markets kicking off within 48 hours, most indexed_graded_holders first, then most volume, then soonest kickoff, at most 4 per event. indexed_graded_holders, on every row, counts the S and A wallets in the 0xinsider index holding either outcome; graded_holders counts the piled side of the provider's holder page and can be larger or smaller, so check the selection against indexed_graded_holders. rank orders the admitted rows by directional_rank_score, as in the default selection, not by either count. It is recomputed every refresh and keeps no place, so a more-held market displaces a less-held one; markets view=signals lists stay excluded. Every row carries admitted_by most_held_48h, including a market the default selection also evaluates, and the response echoes admission. funnel, coverage, degraded and degradation_reasons describe this selection: a wider_holder candidate it did not take counts as capacity_limited, and one it skips counts as provider_excluded. It skips every market of a game the provider marks postponed, cancelled, suspended or final, its exact-score, half-time and other side events included, and a market of the game's main event at a Yes price of 0.02 or lower, or 0.98 or higher. Its markets that no default place covers are read at most once per 10 minutes, one with no holder page to serve right after every default market with none, so a row can rest on a holder page up to 15 minutes old, or up to 30 minutes for a market more than an hour before kickoff that has not traded since that page (holder_snapshot_at). most_held_48h_by_type requires market_types and runs the same rule within each named type: per sport and market_context.market_type, up to 8 markets (4 per event), most indexed_graded_holders first, then volume, then soonest kickoff, so a type whose markets hold fewer wallets than team-win markets still gets its own places. Its rows carry admitted_by most_held_48h_by_type, and departures lists its own cards that left. most_held_48h ranks every market type in one queue per sport with no type weighted or dropped before ranking, ties broken by soonest kickoff and then condition_id; market_types narrows its rows only after admission. Both values add most_held_48h_position to each row, the market's place in that queue, and most_held_48h_cutoffs, each sport's last most_held_48h market and its ranking values, so a most_held_48h_by_type row shows how far it was from a most_held_48h slot. Its markets no other selection read take turns with the most_held_48h ones in that same order, at most once per 10 minutes. A market type not asked for in the last 30 minutes answers 503 read_model_warming with Retry-After 45 s while the next refresh computes it. most_held_48h_min_25_usd runs the most_held_48h rule counting only the graded holders whose position in the market is worth $25 or more: per sport, up to 8 markets (4 per event), most indexed_graded_holders_min_25_usd first, then most volume, then soonest kickoff, so a market held by many small positions no longer outranks one held by fewer, larger ones. Each row carries indexed_graded_holders_min_25_usd, the count it was ranked by, and admitted_by most_held_48h_min_25_usd; most_held_48h_position, most_held_48h_cutoffs and departures are that selection's own. most_held_48h and most_held_48h_by_type do not change. Its markets no other selection read take their turns after the other two selections', at most once per 10 minutes. A sport, or the all-sports scope, not asked for in the last 30 minutes answers 503 read_model_warming with Retry-After 45 s while the next refresh computes it. Omit for the default selection. Cursors and ETags bind it. */
+    /** Opt-in admission rule for view=observations with cohort=wider_holder; rejected for every other view and cohort. most_held_48h returns the most-held selection instead of the default one: per sport, up to 8 wider_holder markets kicking off within 48 hours, most indexed_graded_holders first, then most volume, then soonest kickoff, at most 4 per event. indexed_graded_holders, on every row, counts the S and A wallets in the 0xinsider index holding either outcome, leaving out market makers, arbitrage bots, two-sided traders and in-play traders with a pre-game loss; graded_holders counts the piled side of the provider's holder page and can be larger or smaller, so check the selection against indexed_graded_holders. rank orders the admitted rows by directional_rank_score, as in the default selection, not by either count. It is recomputed every refresh and keeps no place, so a more-held market displaces a less-held one; markets view=signals lists stay excluded. Every row carries admitted_by most_held_48h, including a market the default selection also evaluates, and the response echoes admission. funnel, coverage, degraded and degradation_reasons describe this selection: a wider_holder candidate it did not take counts as capacity_limited, and one it skips counts as provider_excluded. It skips every market of a game the provider marks postponed, cancelled, suspended or final, its exact-score, half-time and other side events included, and a market of the game's main event at a Yes price of 0.02 or lower, or 0.98 or higher. Its markets that no default place covers are read at most once per 10 minutes, one with no holder page to serve right after every default market with none, so a row can rest on a holder page up to 15 minutes old, or up to 30 minutes for a market more than an hour before kickoff that has not traded since that page (holder_snapshot_at). most_held_48h_by_type requires market_types and runs the same rule within each named type: per sport and market_context.market_type, up to 8 markets (4 per event), most indexed_graded_holders first, then volume, then soonest kickoff, so a type whose markets hold fewer wallets than team-win markets still gets its own places. Its rows carry admitted_by most_held_48h_by_type, and departures lists its own cards that left. most_held_48h ranks every market type in one queue per sport with no type weighted or dropped before ranking, ties broken by soonest kickoff and then condition_id; market_types narrows its rows only after admission. Both values add most_held_48h_position to each row, the market's place in that queue, and most_held_48h_cutoffs, each sport's last most_held_48h market and its ranking values, so a most_held_48h_by_type row shows how far it was from a most_held_48h slot. Its markets no other selection read take turns with the most_held_48h ones in that same order, at most once per 10 minutes. A market type not asked for in the last 30 minutes answers 503 read_model_warming with Retry-After 45 s while the next refresh computes it. most_held_48h_min_25_usd runs the most_held_48h rule counting only the graded holders whose position in the market is worth $25 or more: per sport, up to 8 markets (4 per event), most indexed_graded_holders_min_25_usd first, then most volume, then soonest kickoff, so a market held by many small positions no longer outranks one held by fewer, larger ones. Each row carries indexed_graded_holders_min_25_usd, the count it was ranked by, and admitted_by most_held_48h_min_25_usd; most_held_48h_position, most_held_48h_cutoffs and departures are that selection's own. most_held_48h and most_held_48h_by_type do not change. Its markets no other selection read take their turns after the other two selections', at most once per 10 minutes. A sport, or the all-sports scope, not asked for in the last 30 minutes answers 503 read_model_warming with Retry-After 45 s while the next refresh computes it. Omit for the default selection. Cursors and ETags bind it. */
     admission?: "most_held_48h" | "most_held_48h_by_type" | "most_held_48h_min_25_usd";
     /** view=observations with cohort=wider_holder and an admission only; rejected otherwise. An RFC 3339 time within the last 48 hours: the response adds place_exits, the selection's place stays that ended before kickoff at or after it, each with its reason, readable after the game starts. Pass the snapshot_as_of of your previous read. Rejected with leagues or series_slugs, which a stay does not record, and when the window holds more than 1000 exits; then pass a later time or one category. */
     place_exits_since?: string;
@@ -8306,7 +8772,7 @@ export interface OperationQuery {
     min_grade?: "S" | "A" | "B" | "C" | "D" | "F";
     /** Only trades whose grade_at_trade, the grade the wallet held when the trade filled, is at this grade or better (S best). Only a trade whose grade at the fill is graded passes, so a trade before 2026-09-19T23:00Z, or one made while the wallet's grade was changing, never does. The same basis as min_grade_at_trade on GET /api/v1/large-trades, GET /api/v1/stream and webhook trade_filters. Bound to the cursor: switching between min_grade and min_grade_at_trade is a filter change and answers cursor_expired. Sending it with min_grade, or an invalid grade, returns HTTP 400. */
     min_grade_at_trade?: "S" | "A" | "B" | "C" | "D" | "F";
-    /** Only trades of at least this USD amount. Decimal and scientific query spellings normalize exactly to cents, rounding half away from zero; maximum 1e15 USD. Pass the dataset continuation decimal string unchanged to preserve the bound. Bound to the cursor. */
+    /** Only trades of at least this USD amount. Decimal and scientific query spellings normalize exactly to cents, rounding half away from zero; maximum 1e15 USD. Pass the dataset continuation decimal string unchanged to preserve the bound. Bound to the cursor. Every trade stored from 2026-07-06 is already 10,000 USD or more (the coverage object on GET /api/v1/large-trades), so a value under 10000 changes only earlier trades. */
     min_size?: number | string;
     /** Backward-compatible alias for expand. Repeatable: trade. */
     "expand[]"?: "trade"[];
@@ -8413,7 +8879,7 @@ export interface OperationQuery {
   getPickOfTheDay: {
     /** A product day (America/New_York) in YYYY-MM-DD format, on or before today. Omit it, or send today, for the current read. A past day with no published pick returns 404 not_found with error.param=date; a date after today, or a value that is not a date, returns 400 bad_request with error.param=date. */
     date?: string;
-    /** full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context, backing_status and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, backing_status, entry grant and pre-game holder-change counts (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, protocol_version, pick_outcome_label, sports_market_type, outcome, backed_price, current_price, stake_usd, return_usd, unit_score, top_grade, holder_count, share_grades, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_ended, backing_status, entry_authorization, after_release_summary), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view. */
+    /** full (default) is the whole recorded set: every pick with its thesis, and its holders, lead backer, sports context, backing_status and entry_authorization when recorded, and the top-level copy of the first pick. summary returns pick_date, pick_count, the disclaimer once, and each entitled pick's identity, side, frozen and current pre-game price, result, return, grade, backing_status, entry grant and pre-game holder-change counts (pick_id, publication_order, is_free_selection, matchup, category, display_category, event_slug, polymarket_url, token_id, protocol_version, pick_outcome_label, sports_market_type, outcome, backed_price, current_price, stake_usd, return_usd, unit_score, top_grade, holder_count, share_grades, backed_side_share, sharp_positioned_usd, clv_status, clv_pct, release_at, kickoff, game_started, game_live, game_status, game_ended, backing_status, entry_authorization, after_release_summary), with the same scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. The locked-only state=none body is the same in both views. Any other value returns 400 bad_request with error.param=view. */
     view?: "full" | "summary";
     /** One entitled published pick, by its stable decimal-string pick_id. Without date it reads the pick on its own product day, whatever day published it, under the same tier rule as date with pick_id. The body carries that pick once, as picks[0], beside state, pick_date and pick_count=1. It leaves out the top-level copy of the first pick that a set read without pick_id repeats, and scheduled_picks, proof_pending_picks, locked_picks and more_picks_until. With date, the pick must be one of that day's. A pick_id that is not among the day's entitled published picks (its own day without date, or the date sent) returns 404 not_found with error.param=pick_id, as does one that no served pick has (unknown, skipped or withdrawn); one whose holder proof is not readable yet returns 503 read_model_warming with Retry-After; a value that is not a positive canonical decimal returns 400 bad_request with error.param=pick_id. */
     pick_id?: string;
@@ -8462,7 +8928,7 @@ export interface OperationQuery {
     within?: "scope" | "category";
     /** Markets per page, 1 to 200, default 50. An integer outside that range is clamped into it, and X-Effective-Query reports the limit applied; a value that is not an integer returns 400 invalid_query. */
     limit?: number;
-    /** The next_cursor of the previous page: the markets after it, newest first. A value this list did not return in that form returns 400 bad_request with error.param=cursor. */
+    /** The next_cursor of the previous page: continues the scan ordered by last_trade_at descending (newest trade first; settled_at can be later). A page can hold fewer than limit markets, or none, while has_more is true; follow next_cursor until has_more is false. A value this list did not return in that form returns 400 bad_request with error.param=cursor. */
     cursor?: string;
   };
   getPlatforms: Record<string, never>;
@@ -8511,7 +8977,7 @@ export interface OperationQuery {
     last_event_id?: string;
     /** Alias for last_event_id. Numeric cluster-shared sequence id to resume after; non-numeric or absent attaches live with no replay. A future or expired id emits resync. */
     seq?: string;
-    /** Optional per-connection subscribe-time filter. Comma-separated list of frame wire types (the SSE 'type' discriminator, e.g. WhaleTradesInserted,wallet_grade_changed); a frame passes only when its type is in the set. An unknown token returns HTTP 400 naming the offending value. An empty/all-whitespace value is treated as absent (no constraint). Applied to BOTH the replay window and live frames, and always AFTER the per-subscriber privacy gate, so it can never widen visibility beyond what the key may already see. Combines with condition_id and min_grade as a logical AND; an absent param adds no constraint. */
+    /** Optional per-connection subscribe-time filter. Comma-separated list of frame wire types (the SSE 'type' discriminator, e.g. WhaleTradesInserted,wallet_grade_changed: the type values of the StreamFrame schema, plus the aliases LargeTradesInserted, TraderSynced, suspicious_trade_flagged and sharp_money_flow_detected); a frame passes only when its type is in the set. An unknown token returns HTTP 400 naming the offending value. An empty/all-whitespace value is treated as absent (no constraint). Applied to BOTH the replay window and live frames, and always AFTER the per-subscriber privacy gate, so it can never widen visibility beyond what the key may already see. Combines with condition_id and min_grade as a logical AND; an absent param adds no constraint. */
     event?: string;
     /** Optional per-connection subscribe-time filter. Raw provider condition_id or mkt_-prefixed market id (normalized the same way the other v1 market endpoints normalize). A frame passes only when it carries a matching condition_id field; frames that carry no condition_id (e.g. whale-pulse events) are EXCLUDED while this is set. An empty value after normalization returns HTTP 400. Combines with event and min_grade as a logical AND; an absent param adds no constraint. */
     condition_id?: string;
@@ -8521,7 +8987,7 @@ export interface OperationQuery {
     min_grade_at_trade?: "S" | "A" | "B" | "C" | "D" | "F";
     /** Filter LargeTradeInsertedV2 frames to this Polymarket wallet. Other event types have no wallet and are excluded when set. Applied to live and retained Redis frames after privacy checks. */
     wallet?: string;
-    /** Filter LargeTradeInsertedV2 frames to trades at or above this USD notional. Positive decimal with at most six places; other event types are excluded when set. */
+    /** Filter LargeTradeInsertedV2 frames to trades at or above this USD notional. Positive decimal with at most six places; other event types are excluded when set. Every large trade is already 10,000 USD or more (the coverage object on GET /api/v1/large-trades), so a value under 10000 filters out no trade frame. */
     min_size?: string;
     /** Filter MarketPriceMoved frames to these event slug league prefixes (comma-separated, case-insensitive, e.g. nba,epl). Other event types are excluded when set. */
     league?: string;
@@ -8548,7 +9014,7 @@ export interface OperationQuery {
     from?: string;
     /** Exclusive RFC3339 upper bound on the trade time. Defaults to now; must be after from, and at most 366 days after it. */
     to?: string;
-    /** Minimum trade size in USD. The capture floor was 3,000 USD before 2026-07-06 and 10,000 USD from then (1,000 USD in earnings markets), so 10000 gives one size rule across the whole archive. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered. */
+    /** Minimum trade size in USD. The capture floor was 3,000 USD before 2026-07-06 and 10,000 USD from then (the response's coverage object), so the default of 5000 and any value under 10000 change only trades filled before 2026-07-06, and 10000 gives one size rule across the whole archive. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered. */
     min_size?: number;
     /** Filter by market category (case-insensitive). A canonical bucket name (e.g. Basketball) matches every provider member that folds into it (NBA, WNBA, NCAAB); a raw provider value also resolves to its bucket. Sports and esports only (#27430): a category outside them returns 400 bad_request with param category and names the accepted buckets. The word sports, in any casing, matches every sport but Esports, the provider's catch-all Sports category (cycling, lacrosse) included: use esports for Esports alone, or omit category for both (#32657). */
     category?: string;
@@ -8739,7 +9205,7 @@ export interface OperationQuery {
     limit?: number;
     /** Pagination cursor from previous response's next_cursor. Prefix: wth_. URL-encode when replaying as a query parameter. */
     cursor?: string;
-    /** Minimum trade size in USD. The capture floor was 3,000 USD before 2026-07-06 and 10,000 USD from then (1,000 USD in earnings markets), so 10000 gives one size rule across the whole archive. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered. */
+    /** Minimum trade size in USD. The capture floor was 3,000 USD before 2026-07-06 and 10,000 USD from then (the response's coverage object), so the default of 5000 and any value under 10000 change only trades filled before 2026-07-06, and 10000 gives one size rule across the whole archive. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered. */
     min_size?: number;
     /** Exact raw provider condition_id. Unknown markets return an empty list. */
     condition_id?: string;
@@ -8773,7 +9239,7 @@ export interface OperationQuery {
     limit?: number;
     /** Pagination cursor from previous response's next_cursor. */
     cursor?: string;
-    /** Minimum trade size in USD. */
+    /** Minimum trade size in USD. From 2026-07-06 every stored trade is 10,000 USD or more and priced below 0.97 (the response's coverage object), so the default of 5000 and any value under 10000 return no more recent trades; they reach only trades filled before that date, which were kept from about 3,000 USD. Pass 10000 for one size rule across every page. */
     min_size?: number;
     /** Filter by market category (case-insensitive). A canonical bucket name (e.g. Basketball) matches every provider member that folds into it (NBA, WNBA, NCAAB); a raw provider value also resolves to its bucket. Sports and esports only (#27430): a category outside them returns 400 bad_request with param category and names the accepted buckets. The word sports, in any casing, matches every sport but Esports, the provider's catch-all Sports category (cycling, lacrosse) included: use esports for Esports alone, or omit category for both (#32657). */
     category?: string;
@@ -9050,7 +9516,7 @@ export interface OperationQuery {
     limit?: number;
     /** Pagination cursor from previous response's next_cursor. Prefix: wth_. URL-encode when replaying as a query parameter. */
     cursor?: string;
-    /** Minimum trade size in USD. */
+    /** Minimum trade size in USD. The capture floor was 3,000 USD before 2026-07-06 and 10,000 USD from then (the response's coverage object), so the default of 5000 and any value under 10000 change only trades filled before 2026-07-06, and 10000 gives one size rule across the whole archive. From 2026-09-23 a fill must also be at least 0.1% of its market's recorded traded volume (Polymarket's own share count), where a positive volume is recorded for the market; a market without one keeps the fill, and rows written before that date were not re-filtered. */
     min_size?: number;
     /** Exact raw provider condition_id. Unknown markets return an empty list. */
     condition_id?: string;
@@ -9084,7 +9550,7 @@ export interface OperationQuery {
     limit?: number;
     /** Pagination cursor from previous response's next_cursor. */
     cursor?: string;
-    /** Minimum trade size in USD. */
+    /** Minimum trade size in USD. From 2026-07-06 every stored trade is 10,000 USD or more and priced below 0.97 (the response's coverage object), so the default of 5000 and any value under 10000 return no more recent trades; they reach only trades filled before that date, which were kept from about 3,000 USD. Pass 10000 for one size rule across every page. */
     min_size?: number;
     /** Filter by market category (case-insensitive). A canonical bucket name (e.g. Basketball) matches every provider member that folds into it (NBA, WNBA, NCAAB); a raw provider value also resolves to its bucket. Sports and esports only (#27430): a category outside them returns 400 bad_request with param category and names the accepted buckets. The word sports, in any casing, matches every sport but Esports, the provider's catch-all Sports category (cycling, lacrosse) included: use esports for Esports alone, or omit category for both (#32657). */
     category?: string;
@@ -9294,7 +9760,7 @@ export interface OperationPath {
   getAccountIdentity: Record<string, never>;
   getApiDiscovery: Record<string, never>;
   getCategoryLeaderboard: {
-    /** The category slug, for example soccer, basketball, tennis or esports, as GET /api/v1/leaderboard/categories lists it lowercased. Matched case-insensitively. */
+    /** The category slug, for example soccer, basketball, tennis or esports, as GET /api/v1/leaderboard/categories lists it lowercased. Matched case-insensitively. A league or title alias such as nba, epl or cs2, or a league slug GET /api/v1/leaderboard/leagues lists such as lol or premier-league, reads its sport's board. */
     slug: string;
   };
   getClv: Record<string, never>;
@@ -9393,7 +9859,7 @@ export interface OperationPath {
   getReports: Record<string, never>;
   getResolutionReport: Record<string, never>;
   getSportLeaderboard: {
-    /** The sport slug, for example soccer, basketball, football or esports. Matched case-insensitively. A league or title alias such as nba, epl or cs2 reads its sport's board, and the body's sport is that board's slug; pass league for one league's board. */
+    /** The sport slug, for example soccer, basketball, football or esports. Matched case-insensitively. A league or title alias such as nba, epl or cs2, or a league slug GET /api/v1/leaderboard/leagues lists such as lol or premier-league, reads its sport's board, and the body's sport is that board's slug; pass league for one league's board. */
     sport: string;
   };
   getStream: Record<string, never>;
@@ -9709,7 +10175,7 @@ export interface OperationBody {
     to: string;
     /** Raw provider condition id or mkt_-prefixed id. */
     condition_id?: string;
-    /** USD minimum, normalized to cents like replay. */
+    /** USD minimum, normalized to cents like replay. Every trade stored from 2026-07-06 is already 10,000 USD or more, so a value under 10000 changes only earlier trades. */
     min_size?: number;
   };
   updateWebhook: UpdateWebhookRequest;
@@ -10143,7 +10609,7 @@ export interface OperationResponse {
     has_more: boolean;
     /** The game the rows were read for, lowercased. */
     event_slug: string;
-    /** true when the rows are the game's last complete read, served while its refresh runs. Read again in a few seconds for the live rows. */
+    /** true when the rows are the game's last complete read, served because its refresh is running late: on a Protocol V2 game, once that read is more than 29 seconds old. false on a V2 game means a read made in the last 29 seconds, which a refresh may be replacing. Read again in a few seconds for the refreshed rows. */
     source_stale: boolean;
     /** RFC 3339 timestamp dating the underlying source copy the rows came from. Tracks the live stream stamp for stream-covered games, or Polymarket's origin answer time computed from CloudFront Date and Age headers (up to 300 seconds old) for Protocol V2 games read through Data API v2. null when neither a fresh stream stamp nor a dated seed is available. */
     source_as_of: string | null;
@@ -10183,6 +10649,8 @@ export interface OperationResponse {
     data: OperationData["listLargeTradeHistory"];
     /** Writer-backed age and coverage for this page; it is part of the representation and the ETag, while transport cache facts remain in meta. */
     data_quality: DataQuality;
+    /** What the large-trade store holds (#38967). Every trade filled from applies_from is at least min_size_usd and priced below max_price; a smaller or dearer Polymarket trade is out of scope, not missing. */
+    coverage: LargeTradeCoverage;
     has_more: boolean;
     next_cursor?: string;
     /** Total matching rows when the read model exposes a count; the key is absent when it does not. */
@@ -10194,6 +10662,8 @@ export interface OperationResponse {
     data: OperationData["listLargeTrades"];
     /** Writer-backed age and coverage for this page; it is part of the representation and the ETag, while transport cache facts remain in meta. */
     data_quality: DataQuality;
+    /** What the large-trade store holds (#38967). Every trade filled from applies_from is at least min_size_usd and priced below max_price; a smaller or dearer Polymarket trade is out of scope, not missing. */
+    coverage: LargeTradeCoverage;
     has_more: boolean;
     next_cursor?: string;
     /** Total matching rows when the read model exposes a count; absent (or null) when it does not. */
@@ -10392,6 +10862,8 @@ export interface OperationResponse {
     data: OperationData["listWhaleTradeHistory"];
     /** Writer-backed age and coverage for this page; it is part of the representation and the ETag, while transport cache facts remain in meta. */
     data_quality: DataQuality;
+    /** What the large-trade store holds (#38967). Every trade filled from applies_from is at least min_size_usd and priced below max_price; a smaller or dearer Polymarket trade is out of scope, not missing. */
+    coverage: LargeTradeCoverage;
     has_more: boolean;
     next_cursor?: string;
     /** Total matching rows when the read model exposes a count; absent (or null) when it does not. */
@@ -10403,6 +10875,8 @@ export interface OperationResponse {
     data: OperationData["listWhaleTrades"];
     /** Writer-backed age and coverage for this page; it is part of the representation and the ETag, while transport cache facts remain in meta. */
     data_quality: DataQuality;
+    /** What the large-trade store holds (#38967). Every trade filled from applies_from is at least min_size_usd and priced below max_price; a smaller or dearer Polymarket trade is out of scope, not missing. */
+    coverage: LargeTradeCoverage;
     has_more: boolean;
     next_cursor?: string;
     /** Total matching rows when the read model exposes a count; the key is absent when it does not. */

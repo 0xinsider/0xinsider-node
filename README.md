@@ -215,6 +215,10 @@ clv.data.measured.stake_weighted_clv_cents; // number | null
 
 SDK 0.68.0 adds `getClv(params)` (#34558): the closing line value of one price against a market's stored close, the close `getMarketClose` reads. Pass `condition_id`, `outcome` (0 or 1) and either `price` (a Polymarket fill, 0 to 1) or `odds` with `format` (`american` or `decimal`); `side: "sell"` grades a price received, and `placed_at` at or after kickoff answers `in_play`. When `status` is `measured`, `clv` carries `points` (percentage points), `price_pct`, `ev_at_close_pct` and, for a price entry, `cents`; otherwise every figure is null, never 0. New types: `Clv`, `ClvOutcome`.
 
+SDK 0.176.0 types a `listFutures` row's `end_date` as `string | null` (#38959): the list now counts open markets Polymarket gives no end date, and an event with none reads `null` and comes after the dated events. Besides winners, awards and outrights, the list holds season-long props Polymarket files under a sport, such as an NFL halftime show; no field tells them apart (#39071).
+
+SDK 0.175.0 widens `getAccountIdentity()`'s entitlement (#39058): `paid_data_access` adds `"payment_overdue"` and `"never_subscribed"` beside `"active"` and `"lapsed"`, and `recovery_action` adds `"pay_invoice"` and `"subscribe"` beside `"renew_subscription"`. `lapsed` now means only that a subscription the account held has ended; an account that never subscribed, or that owes an invoice, read `lapsed` before. A `switch` over either field needs the new cases.
+
 SDK 0.174.0 types every convenience method's result as the envelope alone, so `data` is never null under `strict` (#39039). `getTrader()`, `getMarketFlow()`, `getPickOfTheDayLedgerEntry()`, `edgeHunter.get()`, `edgeHunter.signals()`, `edgeHunter.observations()` and the other reads that are not a `...Conditional` method were typed as the envelope or the `304` result, whose `data` is `null`, although only a caller that sends `If-None-Match` can get a `304`, and the default Edge Hunter board never answers one. Such a method now throws an `OxinsiderApiError` with `status` 304 and `code` `"not_modified"` on a `304`, as the list methods already did; its `requestId` is the response's `X-Request-ID` and its `meta?.etag` the `ETag`. **Breaking** for a caller that sends `If-None-Match` to one of them: send it through `call()` or a `...Conditional` method (`edgeHunter.getConditional()` for Edge Hunter), which still return the typed `not_modified` result. New exported types `EdgeHunterBoardEnvelope`, `EdgeHunterSignalsEnvelope` and `EdgeHunterObservationsEnvelope` name what the three Edge Hunter methods return.
 
 ```ts
@@ -236,7 +240,7 @@ const first = nba.data[0];
 if (first) await client.listGameMarkets(first.event_slug);
 ```
 
-SDK 0.147.0 adds `getTraderCopyTest(address, params)` (#37269): replays one wallet's Polymarket sports and esports large buys (`$5,000+`, `side = 0`) since `coverage_from` (`2026-12-01`) against the live top-of-book asks recorded 60 and 300 seconds after each fill, before and after the market's taker fee (`fee_rate * p * (1 - p)` per share). Pass optional `window` (`7d`, `30d`, `90d`), `delay` (`60` or `300`), `category`, `phase` (`all`, `pregame`, `in_play`), and `side_rule` (`all_buys` or `first_buy_per_market`). Returns `TraderCopyTest` with `buys`, `edge_points`, `interval_95`, `status` (`measured` at `30` settled follow-quoted buys, `not_enough_buys`, `no_coverage`, or `unknown_wallet`), `min_buys`, and `examples`.
+SDK 0.147.0 adds `getTraderCopyTest(address, params)` (#37269): replays one wallet's Polymarket sports and esports large buys (`$10,000+`, `side = 0`) since `coverage_from` (`2026-12-01`) against the live top-of-book asks recorded 60 and 300 seconds after each fill, before and after the market's taker fee (`fee_rate * p * (1 - p)` per share). Pass optional `window` (`7d`, `30d`, `90d`), `delay` (`60` or `300`), `category`, `phase` (`all`, `pregame`, `in_play`), and `side_rule` (`all_buys` or `first_buy_per_market`). Returns `TraderCopyTest` with `buys`, `edge_points`, `interval_95`, `status` (`measured` at `30` settled follow-quoted buys, `not_enough_buys`, `no_coverage`, or `unknown_wallet`), `min_buys`, and `examples`.
 
 ```ts
 const graded = await client.getClv({
@@ -290,6 +294,13 @@ one.data[0]?.protocol_version; // "v1" | "v2"
 ```
 
 A webhook handler reads the same field: `event.data.protocol_version` on a `MarketSettledEvent`.
+
+SDK 0.178.0 types `coverage` on the `listLargeTrades()` and `listLargeTradeHistory()` envelopes (#38967): what the large-trade store holds. Every trade filled from `coverage.applies_from` (`2026-07-06T00:00:00Z`) is at least `coverage.min_size_usd` (`10000`) and priced below `coverage.max_price` (`0.97`), so a smaller Polymarket trade is out of scope, not missing. `min_size` still defaults to `5000` and is applied as sent: under `10000` it changes only trades filled before that date, which were kept from about 3,000 USD.
+
+```ts
+const page = await client.listLargeTrades();
+page.coverage.min_size_usd; // 10000
+```
 
 SDK 0.82.0 types the wallet's age on every large trade (#34674): `trader.first_trade_at`, the wallet's first trade 0xinsider recorded, and `trader.is_new_wallet`, true when that trade is under 30 days old. Both are `null` until the wallet has a recorded trade. `listLargeTradeHistory({ new_wallets: true })` keeps only those wallets, the site's New wallets view, over the last 30 days:
 
@@ -531,7 +542,10 @@ An operation with path parameters or a request body needs its options argument: 
 `getAccountIdentity()` remains available to a valid credential after paid data
 access lapses and returns `credential_status`,
 `entitlement.paid_data_access`, `entitlement.recovery_action` and `plan`
-(`"pro"`, `"max"`, or `null` while access is lapsed). Call `getUsage()` for the
+(`"pro"`, `"max"`, or `null` without paid access). `paid_data_access` is
+`"active"`, `"payment_overdue"`, `"lapsed"` (a subscription ended) or
+`"never_subscribed"`, and `recovery_action` is `"pay_invoice"`,
+`"renew_subscription"`, `"subscribe"` or `null` to match. Call `getUsage()` for the
 rate-limit, daily-usage and monthly-quota state, whose limits the plan sets;
 paid data routes still return `402 subscription_required` until access is
 renewed.

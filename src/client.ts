@@ -2682,10 +2682,10 @@ export class OxinsiderApiClient {
    * endpoint honours no `Idempotency-Key`.
    *
    * @example
-   * // Defaults to the 16 core tools.
+   * // Defaults to the core toolset.
    * const listed = await client.mcp({ method: "tools/list", id: 1 });
    * listed.response?.result;
-   * // Expand to all 74 current tools, or pass "full" for all 83 including deprecated aliases.
+   * // Expand to every current tool, or pass "full" to add the deprecated aliases.
    * const all = await client.mcp({ method: "tools/list", id: 2 }, { toolsets: "all" });
    */
   async mcp(
@@ -3326,7 +3326,7 @@ export class OxinsiderApiClient {
 
   /**
    * Prospective follower copy test over one wallet's large buys (#37269):
-   * replays Polymarket sports and esports large buys (`5,000 USD+`, `side = 0`)
+   * replays Polymarket sports and esports large buys (`10,000 USD+`, `side = 0`)
    * since `coverage_from` (`2026-12-01`) against the `+60s` and `+300s` asks
    * recorded in `large_trade_follow_quotes`, net of Polymarket's taker fee.
    */
@@ -3470,6 +3470,14 @@ export class OxinsiderApiClient {
     return this.list("getCategoryLeaderboard", { ...options, path: { slug }, query: params });
   }
 
+  /**
+   * Recent large trades on Polymarket sports and esports markets, newest
+   * first. The envelope's `coverage` says what is stored (#38967): from
+   * `coverage.applies_from` (2026-07-06) every trade is at least
+   * `coverage.min_size_usd` (10,000 USD) and priced below `coverage.max_price`
+   * (0.97), so a smaller trade is out of scope, not missing. `min_size`
+   * defaults to 5,000 and only raises that floor on recent trades.
+   */
   listLargeTrades(params: LargeTradeListParams = {}, options: ConvenienceOptions = {}) {
     return this.list("listLargeTrades", { ...options, query: params });
   }
@@ -3488,6 +3496,13 @@ export class OxinsiderApiClient {
     return this.call("listLargeTrades", { ...options, query: params });
   }
 
+  /**
+   * Large-trade archive replay, newest first. Capture rules changed over the
+   * archive: trades filled before 2026-07-06 were kept from about 3,000 USD,
+   * later ones from the floor `coverage` states (10,000 USD, priced below
+   * 0.97). `min_size` defaults to 5,000, which filters only the older rows;
+   * pass `10000` for one size rule across the whole range (#38967).
+   */
   listLargeTradeHistory(
     params: LargeTradeHistoryParams = {},
     options: ConvenienceOptions = {},
@@ -3542,11 +3557,13 @@ export class OxinsiderApiClient {
   }
 
   /**
-   * List live sports futures events: season and tournament winners, awards
-   * and league outrights, the sports markets with no kickoff that `listGames`
-   * never lists. One row per Polymarket event, ordered by `end_date`, then
-   * `event_slug`, with its `sport`, provider `category`, live
-   * `market_count`, latest `end_date` and summed Polymarket `volume`.
+   * List live sports futures events: the open sports markets with no kickoff
+   * that `listGames` never lists. Most are season and tournament winners,
+   * awards and league outrights; the rest are season-long props Polymarket
+   * files under a sport, such as a halftime show. One row per Polymarket
+   * event, ordered by `end_date`, then `event_slug` (a `null` end date last),
+   * with its `sport`, provider `category`, live `market_count`, latest
+   * `end_date` and summed Polymarket `volume`.
    * `sport` matches the sport bucket or the provider category (`"NBA"`,
    * `"Basketball"`). Read one event's markets with
    * `listGameMarkets(event_slug)`. The list is a snapshot rebuilt every
@@ -3684,9 +3701,11 @@ export class OxinsiderApiClient {
    * `If-None-Match`; it returns the typed `not_modified` result instead.
    * `source_as_of` dates the underlying source copy (the live stream stamp, or
    * Polymarket's origin answer time from CloudFront Date/Age headers — up to
-   * 300 s old on Protocol V2 games). `source_stale` is `true` while the game's
-   * refresh runs. A 503 `read_model_warming` means the first read is still
-   * running.
+   * 300 s old on Protocol V2 games). `source_stale` is `true` only when the
+   * rows are the game's last saved read served because its refresh is running
+   * late (over 29 s old on a Protocol V2 game); `false` on a V2 game means a
+   * read from the last 29 s, which a refresh may still be replacing. A 503
+   * `read_model_warming` means the first read is still running.
    */
   listGameTrades(
     eventSlug: OperationPath["listGameTrades"]["event_slug"],
