@@ -3096,7 +3096,7 @@ export type MarketHolder = {
   is_bot?: boolean;
   /** The wallet's X handle without the @, when linked. */
   x_username?: string | null;
-  /** True when the wallet faces the $5,000 automated/MM directional floor (markets_traded >= 10,000 or two_sided/market_maker/arbitrage_bot). null on rosters stored before this field. */
+  /** True when the wallet faces the $100 automated/MM directional floor (markets_traded >= 10,000 or two_sided/market_maker/arbitrage_bot; confirmed MM/arb/two_sided are excluded at all sizes by excluded_from_directional_money). null on rosters stored before this field. */
   is_bot_or_mm: boolean | null;
   /** True when the wallet is excluded from directional S/A totals (two_sided/MM/arb bot or negative-pregame in_play wallet). null on historical rosters stored before this field. */
   excluded_from_directional_money: boolean | null;
@@ -3158,7 +3158,7 @@ export type MarketHoldersSideGradeUsd = {
   b: number;
 };
 
-/** Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count the directional S and A wallets, the graded money; the per-grade splits (yes_grades, no_grades, yes_grade_usd, no_grade_usd) keep the full S/A/B census. Directional leaves out an S or A row with `excluded_from_directional_money` true (a two-sided, market-making or arbitrage account, or an in-play specialist with a losing pre-game record), a wallet whose `other_outcome_shares` exceed its net `shares`, and, on an open market or an `as_of=kickoff` roster, a wallet with `is_bot_or_mm` true holding under $5,000. So yes_count can be less than yes_grades.s + yes_grades.a, and yes_usd less than yes_grade_usd.s + yes_grade_usd.a; neither is ever more (#36945, November 2026, before which every total counted B; #38205, #38256, #38837). A stored kickoff roster's totals are recomputed on the same basis. */
+/** Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count the directional S and A wallets, the graded money; the per-grade splits (yes_grades, no_grades, yes_grade_usd, no_grade_usd) keep the full S/A/B census. Directional leaves out an S or A row with `excluded_from_directional_money` true (a two-sided, market-making or arbitrage account, or an in-play specialist with a losing pre-game record), a wallet whose `other_outcome_shares` exceed its net `shares`, and, on an open market or an `as_of=kickoff` roster, a wallet with `is_bot_or_mm` true holding under $100. So yes_count can be less than yes_grades.s + yes_grades.a, and yes_usd less than yes_grade_usd.s + yes_grade_usd.a; neither is ever more (#36945, November 2026, before which every total counted B; #38205, #38256, #38837, #39390). A stored kickoff roster's totals are recomputed on the same basis. */
 export type MarketHoldersTotals = {
   /** Distinct directional S and A wallets with net exposure; a two-sided wallet counts once. B wallets are in yes_grades.b and no_grades.b. */
   graded_count: number;
