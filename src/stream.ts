@@ -1618,14 +1618,20 @@ export function parseSseFrame(raw: string): ParsedSseFrame | null {
   const len = raw.length;
   let lineStart = 0;
   while (lineStart <= len) {
-    const nl = raw.indexOf("\n", lineStart);
-    const nextStart = nl === -1 ? len + 1 : nl + 1;
-    const lineEnd =
-      nl !== -1 && nl > lineStart && raw.charCodeAt(nl - 1) === 13
-        ? nl - 1
-        : nl === -1
-          ? len
-          : nl;
+    let lineEnd = lineStart;
+    while (lineEnd < len) {
+      const ch = raw.charCodeAt(lineEnd);
+      if (ch === 10 || ch === 13) break;
+      lineEnd += 1;
+    }
+    const nextStart =
+      lineEnd === len
+        ? len + 1
+        : raw.charCodeAt(lineEnd) === 13 &&
+            lineEnd + 1 < len &&
+            raw.charCodeAt(lineEnd + 1) === 10
+          ? lineEnd + 2
+          : lineEnd + 1;
 
     // Skip blank or comment lines (for example ": keep-alive") without slicing.
     if (lineStart < lineEnd && raw.charCodeAt(lineStart) !== 58) {
@@ -1656,8 +1662,18 @@ export function parseSseFrame(raw: string): ParsedSseFrame | null {
           sawField = true;
           break;
         case "id": {
-          const n = Number(value);
-          if (Number.isFinite(n)) id = n;
+          // Per WHATWG SSE: ignore `id` lines containing NUL, and treat an empty
+          // or whitespace-only `id:` value as clearing the event id rather than
+          // coercing `Number("") === 0` into sequence 0.
+          if (!value.includes("\0")) {
+            const trimmed = value.trim();
+            if (trimmed === "") {
+              id = undefined;
+            } else {
+              const n = Number(trimmed);
+              id = Number.isFinite(n) ? n : undefined;
+            }
+          }
           sawField = true;
           break;
         }
@@ -1717,46 +1733,48 @@ function utf8ByteLength(str: string, start = 0, end = str.length): number {
 }
 
 /**
- * Find the next SSE frame boundary (blank line) at or after `frameStart`,
- * scanning newlines from `searchFrom` (#37151). Handles `\r\n\r\n`, `\r\n\n`,
- * and `\n\n`.
+ * Find the next SSE frame boundary (two consecutive SSE line endings: `\r\n`,
+ * `\n`, or `\r`) at or after `frameStart`, scanning from `searchFrom` (#37151).
  */
 function nextFrameBoundary(
   buffer: string,
   frameStart = 0,
   searchFrom = frameStart,
 ): { index: number; length: number } {
-  // Three terminator shapes, not two (#9682). A producer that ends FIELD lines
-  // with CRLF but the blank separator line with a bare LF yields "\r\n\n",
-  // which a two-way scan cuts at "\n\n" -- one byte late, leaving a trailing
-  // "\r" on the last field. `parseSseFrame` cannot strip a "\r" from a line
-  // with no newline after it, which turned `event: resync` into
-  // `event: "resync\r"` and made the exact `=== "resync"` routing check fail:
-  // the resume marker the cursor protocol depends on was silently delivered as
-  // a malformed envelope. Scanning forward by LF finds the earliest boundary
-  // in O(frame_length) without full-buffer CRLF scans (#37151), while
-  // preferring the longest terminator starting at `i - 1` ("\r\n\r\n" len 4,
-  // then "\r\n\n" len 3) before "\n\n" (len 2) at `i`.
   const len = buffer.length;
-  let pos = searchFrom;
+  let pos = Math.max(frameStart, searchFrom);
+  // If `searchFrom` landed on the `\n` of a `\r\n` inside the current frame,
+  // step back one character so the leading `\r\n` is measured whole (#9682).
+  if (
+    pos > frameStart &&
+    pos < len &&
+    buffer.charCodeAt(pos) === 10 &&
+    buffer.charCodeAt(pos - 1) === 13
+  ) {
+    pos -= 1;
+  }
   while (pos < len) {
-    const i = buffer.indexOf("\n", pos);
-    if (i === -1) break;
-    if (i > frameStart && buffer.charCodeAt(i - 1) === 13) {
-      if (
-        i + 2 < len &&
-        buffer.charCodeAt(i + 1) === 13 &&
-        buffer.charCodeAt(i + 2) === 10
-      ) {
-        return { index: i - 1, length: 4 };
-      }
-      if (i + 1 < len && buffer.charCodeAt(i + 1) === 10) {
-        return { index: i - 1, length: 3 };
-      }
-    } else if (i + 1 < len && buffer.charCodeAt(i + 1) === 10) {
-      return { index: i, length: 2 };
+    const ch = buffer.charCodeAt(pos);
+    if (ch !== 10 && ch !== 13) {
+      pos += 1;
+      continue;
     }
-    pos = i + 1;
+    const mid =
+      ch === 13 && pos + 1 < len && buffer.charCodeAt(pos + 1) === 10
+        ? pos + 2
+        : pos + 1;
+    if (mid < len) {
+      const next = buffer.charCodeAt(mid);
+      if (next === 10) {
+        return { index: pos, length: mid + 1 - pos };
+      }
+      if (next === 13) {
+        const end =
+          mid + 1 < len && buffer.charCodeAt(mid + 1) === 10 ? mid + 2 : mid + 1;
+        return { index: pos, length: end - pos };
+      }
+    }
+    pos = mid;
   }
   return { index: -1, length: 0 };
 }
