@@ -4553,7 +4553,14 @@ export function interpolatePath(
     if (value === undefined) {
       throw new Error(`Missing path parameter: ${name}`);
     }
-    return encodeURIComponent(String(value));
+    if (typeof value === "number" && !Number.isFinite(value)) {
+      throw new Error(`Invalid path parameter ${name}: must be a finite number`);
+    }
+    const raw = typeof value === "string" ? value.trim() : String(value);
+    if (raw === "" || raw === "." || raw === "..") {
+      throw new Error(`Invalid path parameter ${name}: must be a non-empty single path segment`);
+    }
+    return encodeURIComponent(raw);
   });
 }
 
