@@ -109,7 +109,7 @@ export function computeSignature(
  * log, not be mistaken for a forged delivery.
  */
 export function verifySignature(input: VerifySignatureInput): boolean {
-  if (!input.secret) {
+  if (typeof input.secret !== "string" || !input.secret) {
     throw new Error("verifySignature requires a non-empty signing secret");
   }
 
@@ -129,6 +129,12 @@ export function verifySignature(input: VerifySignatureInput): boolean {
   // time would make `Math.abs(now - ts) > tolerance` false and silently skip the
   // replay-window check, so reject outright rather than verify on the HMAC alone.
   if (!Number.isFinite(now)) {
+    return false;
+  }
+  if (typeof input.signature !== "string" || input.signature.length === 0) {
+    return false;
+  }
+  if (typeof input.body !== "string" && !(input.body instanceof Uint8Array)) {
     return false;
   }
   let rawTimestamp: string;

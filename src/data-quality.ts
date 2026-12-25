@@ -90,7 +90,12 @@ export function assessDataQuality(
       ? Date.now()
       : typeof options.now === "number"
         ? options.now
-        : options.now.getTime();
+        : options.now instanceof Date
+          ? options.now.getTime()
+          : Number.NaN;
+  if (!Number.isFinite(nowMs)) {
+    throw new RangeError("assessDataQuality: now must be a finite timestamp or valid Date");
+  }
 
   const byName = new Map(block.field_groups.map((entry) => [entry.group, entry]));
   const judged: DataQualityGroup[] = [];
