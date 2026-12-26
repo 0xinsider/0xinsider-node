@@ -40,6 +40,7 @@ import type {
   OperationPath,
   OperationQuery,
   OperationResponse,
+  PickOfTheDay,
   ResponseMeta,
   EdgeHunterBoardResponse,
   EdgeHunterSignalsResponse,
@@ -1787,23 +1788,7 @@ export type EdgeHunterCollection<P extends EdgeHunterAdvancedParams> = P extends
   : Exclude<EdgeHunterObservationsResult, ApiNotModifiedResponse>;
 
 /** Public wallet facts associated with a recorded pick. */
-export interface PickQualifyingExpert {
-  address: string;
-  name?: string | null;
-  grade?: string | null;
-  /** Category of the recorded wallet statistics. */
-  canonical_category: string;
-  /** Recorded profitability fraction, when available. */
-  win_rate: number | null;
-  /** Recorded resolved-market count, when available. */
-  n_resolved: number | null;
-  /** Recorded position value in USD. */
-  position_usd: number;
-  /** Recorded opposite-outcome position value in USD, when available. */
-  opposite_position_usd?: number | null;
-  /** Recorded statistics timestamp. */
-  stats_computed_at: string;
-}
+export type PickQualifyingExpert = NonNullable<PickOfTheDay["qualifying_expert"]>;
 
 /**
  * Tennis tour a competitor belongs to. Only `atp` and `wta` name a gender: the
@@ -4412,9 +4397,12 @@ export class OxinsiderApiClient {
 
   /**
    * Fetch the Pick of the Day track-record breakdown the stats page shows
-   * (single-object envelope). Supports `view` (`"full"` | `"summary"`) and
-   * `sections`; passing `ConvenienceOptions` as the first argument remains
-   * supported.
+   * (single-object envelope). Supports `view` (`"full"` | `"summary"`),
+   * `sections`, and `season`; passing `ConvenienceOptions` as the first
+   * argument remains supported.
+   *
+   * @param params Optional query parameters (`params.view`, `params.sections`, and `params.season`: `"all"`, `"current"`, or a positive season number).
+   * @param options Optional request transport options.
    */
   getPickOfTheDayStats(
     params?: PickOfTheDayStatsParams,
