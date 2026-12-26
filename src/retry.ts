@@ -59,7 +59,7 @@ export function parseRetryAfter(
   header: string | null | undefined,
   nowMs: number = Date.now(),
 ): number | null {
-  if (header === null || header === undefined) return null;
+  if (!Number.isFinite(nowMs) || header === null || header === undefined) return null;
   const text = header.trim();
   if (text === "") return null;
   // `Number("")` is 0 and `Number(" 5 ")` is 5, so the trim above and the
@@ -100,7 +100,7 @@ export function parseRetryAfterStrict(
   header: string | null | undefined,
   nowMs: number = Date.now(),
 ): number | null {
-  if (header === null || header === undefined) return null;
+  if (!Number.isFinite(nowMs) || header === null || header === undefined) return null;
   const value = header.trim();
   if (/^\d+$/.test(value)) {
     const seconds = Number(value);
