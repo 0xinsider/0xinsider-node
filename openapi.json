@@ -23158,7 +23158,7 @@
       "post": {
         "operationId": "batchGetMarketFlow",
         "summary": "Batch market flow",
-        "description": "Returns each market's flow and top positions for 1-25 raw provider condition_id values. Results preserve request order, duplicate inputs return duplicate rows, and each item is charged one batch item unit before execution. Do not pass prefixed mkt_ IDs; use market.condition_id from search or explore.",
+        "description": "Returns each market's flow and top positions for 1-25 raw provider condition_id or mkt_-prefixed market.id values. Results preserve request order, duplicate inputs return duplicate rows, and each item is charged one batch item unit before execution.",
         "tags": ["Markets"],
         "requestBody": {
           "description": "Batch market-flow request. Supply 1-25 condition IDs and an optional shared timeframe.",
@@ -24055,7 +24055,7 @@
         "operationId": "batchGetMarketIntel",
         "summary": "Batch market intelligence",
         "deprecated": true,
-        "description": "Deprecated since #16312: use POST /api/v1/markets/flow/batch, which returns the same items under object market_flow_batch. This path stays live until its sunset on 2027-02-01 (#29351), keeps object market_intel_batch, and answers with Deprecation, Sunset and successor Link headers; from that date it answers 410 Gone with error.code endpoint_retired. Returns each market's flow and top positions for 1-25 raw provider condition_id values. Results preserve request order, duplicate inputs return duplicate rows, and each item is charged one batch item unit before execution. Do not pass prefixed mkt_ IDs; use market.condition_id from search or explore.",
+        "description": "Deprecated since #16312: use POST /api/v1/markets/flow/batch, which returns the same items under object market_flow_batch. This path stays live until its sunset on 2027-02-01 (#29351), keeps object market_intel_batch, and answers with Deprecation, Sunset and successor Link headers; from that date it answers 410 Gone with error.code endpoint_retired. Returns each market's flow and top positions for 1-25 raw provider condition_id or mkt_-prefixed market.id values. Results preserve request order, duplicate inputs return duplicate rows, and each item is charged one batch item unit before execution.",
         "tags": ["Markets"],
         "requestBody": {
           "description": "Batch market-intelligence request. Supply 1-25 condition IDs and an optional shared timeframe.",
