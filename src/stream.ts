@@ -371,6 +371,31 @@ function assertMaxFrameBytes(value: number): number {
   return value;
 }
 
+function normalizeLastEventId(
+  value: number | string | undefined,
+  label = "lastEventId",
+): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new RangeError(
+        `${label} must be a non-negative safe integer, got ${String(value)}`,
+      );
+    }
+    return value;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) {
+      const parsed = Number(trimmed);
+      if (Number.isSafeInteger(parsed)) return parsed;
+    }
+  }
+  throw new RangeError(
+    `${label} must be a non-negative safe integer, got ${JSON.stringify(value)}`,
+  );
+}
+
 /** Validate transport options before a reconnect can spend an attempt. */
 function streamConnectionOptions(options: StreamOptions) {
   const maxFrameBytes = assertMaxFrameBytes(
@@ -395,11 +420,12 @@ function streamConnectionOptions(options: StreamOptions) {
       openTimeoutMs < 1 ||
       openTimeoutMs > 2_147_483_647)
   ) {
-    throw new Error(
+    throw new RangeError(
       `openTimeoutMs must be an integer from 1 to 2147483647 ms or null, got ${String(openTimeoutMs)}`,
     );
   }
-  return { maxFrameBytes, maxErrorBodyBytes, openTimeoutMs };
+  const lastEventId = normalizeLastEventId(options.lastEventId, "lastEventId");
+  return { maxFrameBytes, maxErrorBodyBytes, openTimeoutMs, lastEventId };
 }
 
 /** Clear only the owned opening timer; caller cancellation lives until disposal. */
@@ -625,7 +651,7 @@ async function* streamConnection(
   options: StreamOptions,
   onEstablished?: () => void,
 ): AsyncGenerator<StreamEvent, void, undefined> {
-  const { maxFrameBytes, maxErrorBodyBytes, openTimeoutMs } =
+  const { maxFrameBytes, maxErrorBodyBytes, openTimeoutMs, lastEventId } =
     streamConnectionOptions(options);
   const apiKey = client.getApiKey();
   // The sandbox takes no credential; it answers the stream route with a 400
@@ -638,8 +664,8 @@ async function* streamConnection(
   const url = buildStreamUrl(client, options);
   const headers = new Headers({ accept: "text/event-stream" });
   if (apiKey) headers.set("authorization", `Bearer ${apiKey}`);
-  if (options.lastEventId !== undefined) {
-    headers.set("last-event-id", String(options.lastEventId));
+  if (lastEventId !== undefined) {
+    headers.set("last-event-id", String(lastEventId));
   }
 
   const connection = streamConnectionSignal(openTimeoutMs, options.signal);
@@ -933,8 +959,11 @@ export class StreamRetryDeferredError extends Error {
     cause: unknown,
   ) {
     const retryAt = new Date(Date.now() + retryAfterMs);
+    const retryAtLabel = Number.isNaN(retryAt.getTime())
+      ? "the requested cooldown"
+      : retryAt.toISOString();
     super(
-      `0xinsider stream requested a retry after ${String(Math.round(retryAfterMs / 1000))} s, past the in-process ceiling; reconnect after ${retryAt.toISOString()}${lastSeq === undefined ? "" : ` with lastEventId ${String(lastSeq)}`}`,
+      `0xinsider stream requested a retry after ${String(Math.round(retryAfterMs / 1000))} s, past the in-process ceiling; reconnect after ${retryAtLabel}${lastSeq === undefined ? "" : ` with lastEventId ${String(lastSeq)}`}`,
       { cause },
     );
     this.name = "StreamRetryDeferredError";
@@ -1084,7 +1113,10 @@ export async function* streamFeedResilient(
   }
   const signal = streamOptions.signal;
   const cursor: { seq?: number | undefined } = streamOptions.cursor ?? {};
-  const initialLastEventId = streamOptions.lastEventId;
+  if (cursor.seq !== undefined) {
+    cursor.seq = normalizeLastEventId(cursor.seq, "cursor.seq");
+  }
+  const initialLastEventId = connectionOptions.lastEventId;
   let attempt = 0;
 
   for (;;) {
@@ -1129,7 +1161,7 @@ export async function* streamFeedResilient(
       attempt = 0;
     }
 
-    const lastSeq = cursor.seq ?? toSeq(initialLastEventId);
+    const lastSeq = cursor.seq ?? initialLastEventId;
     // A server-requested wait past the ceiling is deferred to the caller
     // BEFORE it counts as a reconnect: the server said when, and burning the
     // short reconnect budget on a wait we will not hold would be spending it
@@ -1151,12 +1183,6 @@ export async function* streamFeedResilient(
       return;
     }
   }
-}
-
-function toSeq(value: number | string | undefined): number | undefined {
-  if (value === undefined) return undefined;
-  const seq = Number(value);
-  return Number.isFinite(seq) ? seq : undefined;
 }
 
 /**
@@ -1452,11 +1478,18 @@ export async function consumeStreamCheckpointed(
   // meaning: this consumer mirrors every frame into it and never reads it
   // back as a resume point.
   const received = streamOptions.cursor;
-  const initialLastEventId = toSeq(streamOptions.lastEventId);
+  const initialLastEventId = normalizeLastEventId(
+    streamOptions.lastEventId,
+    "lastEventId",
+  );
+  const initialCheckpointSeq = normalizeLastEventId(
+    checkpoint.seq,
+    "checkpoint.seq",
+  );
   // Where the next connection resumes. It starts at the acknowledged
   // checkpoint (or the caller's `lastEventId`) and only ever moves to a
   // sequence whose processing completed.
-  let resumeAfter = checkpoint.seq ?? initialLastEventId;
+  let resumeAfter = initialCheckpointSeq ?? initialLastEventId;
   let failingSeq: number | undefined;
   let failures = 0;
 

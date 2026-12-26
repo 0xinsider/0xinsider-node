@@ -28,6 +28,7 @@ import { errorFromResponse, ExportIntegrityError, OxinsiderApiError,
   ResponseBodyReadError,
 } from "./errors.js";
 import {
+  MAX_TIMER_DELAY_MS,
   RETRY_AFTER_CEILING_MS,
   retryAfterSeconds,
   sleepUnlessAborted,
@@ -1172,6 +1173,31 @@ function assertRetryCount(value: number, source: string): number {
   return value;
 }
 
+function assertTimeoutMs(value: number | null, source = "timeoutMs"): number | null {
+  if (value === null) return null;
+  if (!Number.isInteger(value) || value < 1 || value > MAX_TIMER_DELAY_MS) {
+    throw new RangeError(
+      `${source} must be an integer from 1 to ${String(MAX_TIMER_DELAY_MS)} ms or null, got ${String(value)}`,
+    );
+  }
+  return value;
+}
+
+function normalizeApiKey(raw: string | undefined): string | undefined {
+  if (raw === undefined) return undefined;
+  if (typeof raw !== "string") {
+    throw new TypeError("apiKey must be a string when provided.");
+  }
+  const trimmed = raw.trim();
+  if (trimmed === "") return undefined;
+  if (/[\s\p{Cc}]/u.test(trimmed)) {
+    throw new Error(
+      "apiKey must not contain whitespace or ASCII control characters.",
+    );
+  }
+  return trimmed;
+}
+
 /**
  * Milliseconds to wait before retry `attempt` (0-based), or `null` when the
  * server asked for a wait a retry loop should not hold. The ceiling check
@@ -1271,9 +1297,11 @@ interface RequestSignal {
 function composeRequestSignal(
   timeoutMs: number | null,
   caller?: AbortSignal,
+  source = "timeoutMs",
 ): RequestSignal {
+  const validatedTimeout = assertTimeoutMs(timeoutMs, source);
   const timeout =
-    timeoutMs === null ? undefined : AbortSignal.timeout(timeoutMs);
+    validatedTimeout === null ? undefined : AbortSignal.timeout(validatedTimeout);
   if (!timeout) return { signal: caller };
   if (!caller) return { signal: timeout, timeout };
   return { signal: AbortSignal.any([caller, timeout]), timeout };
@@ -2147,7 +2175,7 @@ function presignExpiry(
   if (!signedAt || !lifetimeSeconds) return null;
   const parsed = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(signedAt);
   const seconds = Number(lifetimeSeconds);
-  if (!parsed || !Number.isFinite(seconds)) return null;
+  if (!parsed || !Number.isFinite(seconds) || seconds < 0) return null;
   const [, year, month, day, hour, minute, second] = parsed;
   const signed = Date.UTC(
     Number(year),
@@ -2157,7 +2185,8 @@ function presignExpiry(
     Number(minute),
     Number(second),
   );
-  return new Date(signed + seconds * 1000).toISOString();
+  const expiry = new Date(signed + seconds * 1000);
+  return Number.isNaN(expiry.getTime()) ? null : expiry.toISOString();
 }
 
 /** Decode a percent-encoded RFC 5987 value, keeping the raw text if malformed. */
@@ -2508,16 +2537,19 @@ export class OxinsiderApiClient {
       options.baseUrl ?? (this.sandbox ? SANDBOX_BASE_URL : DEFAULT_BASE_URL),
     );
     this.baseUrl = normalizeBaseUrl(base);
-    if (this.sandbox && options.apiKey?.startsWith(LIVE_KEY_PREFIX)) {
+    const apiKey = normalizeApiKey(options.apiKey);
+    if (this.sandbox && apiKey?.startsWith(LIVE_KEY_PREFIX)) {
       // The sandbox needs no credential and ignores a live key, so the only
       // effect of sending one is a secret on the wire for nothing.
       throw new Error(
         "Refusing to send a live API key (oxi_sk_live_*) to the sandbox: omit apiKey, or pass a sandbox key (oxi_sk_test_*) from POST /api/v1/agents/register.",
       );
     }
-    this.apiKey = options.apiKey;
-    this.timeoutMs =
-      options.timeoutMs === undefined ? DEFAULT_TIMEOUT_MS : options.timeoutMs;
+    this.apiKey = apiKey;
+    this.timeoutMs = assertTimeoutMs(
+      options.timeoutMs === undefined ? DEFAULT_TIMEOUT_MS : options.timeoutMs,
+      "timeoutMs",
+    );
     this.maxRetries = assertRetryCount(
       options.maxRetries ?? DEFAULT_MAX_RETRIES,
       "maxRetries",
@@ -2987,7 +3019,11 @@ export class OxinsiderApiClient {
     verification: ExportVerification | undefined,
     statusError: (status: number) => InvalidResponseError,
   ): Promise<TraderExportDownload> {
-    const signal = composeRequestSignal(options.downloadTimeoutMs ?? null, options.signal);
+    const signal = composeRequestSignal(
+      options.downloadTimeoutMs ?? null,
+      options.signal,
+      "downloadTimeoutMs",
+    );
     const owner = new ExportBodyOwner();
     try {
       // A signed object URL authorizes itself; never forward API headers.
@@ -3076,7 +3112,9 @@ export class OxinsiderApiClient {
   ): Promise<T> {
     const operationId = operation.operationId;
     const timeoutMs =
-      options.timeoutMs === undefined ? this.timeoutMs : options.timeoutMs;
+      options.timeoutMs === undefined
+        ? this.timeoutMs
+        : assertTimeoutMs(options.timeoutMs, "timeoutMs");
     const maxRetries =
       options.maxRetries === undefined
         ? this.maxRetries
@@ -4486,6 +4524,11 @@ export class OxinsiderApiClient {
       headers.set("authorization", `Bearer ${this.apiKey}`);
     }
     if (options.idempotencyKey !== undefined) {
+      if (/\p{Cc}/u.test(options.idempotencyKey)) {
+        throw new Error(
+          "Idempotency-Key must not contain ASCII control characters.",
+        );
+      }
       headers.set("idempotency-key", options.idempotencyKey);
     }
     // Validate the effective value after the explicit option has overridden
@@ -4493,6 +4536,11 @@ export class OxinsiderApiClient {
     // a blank header is treated as no durable replay key (#19748).
     const idempotencyKey = headers.get("idempotency-key");
     if (idempotencyKey !== null) {
+      if (/\p{Cc}/u.test(idempotencyKey)) {
+        throw new Error(
+          "Idempotency-Key must not contain ASCII control characters.",
+        );
+      }
       const key = idempotencyKey.trim();
       if (key.length === 0 || new TextEncoder().encode(key).byteLength > 255) {
         throw new Error(
