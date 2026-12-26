@@ -795,10 +795,14 @@ async function* streamConnection(
         const rawFrame = buffer.slice(cursor, sepIndex.index);
         cursor = sepIndex.index + sepIndex.length;
 
-        const parsed = parseSseFrame(rawFrame);
+        const parsed = parseSseFrame(rawFrame, lastSeq);
         if (parsed) {
           const frame = decodeStreamFrame(parsed, lastSeq);
           if (frame.kind === "resync") {
+            if (frame.seq !== null) {
+              lastSeq = frame.seq;
+              if (options.cursor) options.cursor.seq = frame.seq;
+            }
             options.onResync?.(frame.marker);
           } else {
             lastSeq = frame.seq;
@@ -1641,9 +1645,13 @@ export interface ParsedSseFrame {
 }
 
 /** Parse one SSE frame (without the trailing blank line). */
-export function parseSseFrame(raw: string): ParsedSseFrame | null {
+export function parseSseFrame(
+  raw: string,
+  lastSeq?: number,
+): ParsedSseFrame | null {
   let event: string | undefined;
   let id: number | undefined;
+  let invalidId = false;
   let data = "";
   let dataLines = 0;
   let sawField = false;
@@ -1697,14 +1705,25 @@ export function parseSseFrame(raw: string): ParsedSseFrame | null {
         case "id": {
           // Per WHATWG SSE: ignore `id` lines containing NUL, and treat an empty
           // or whitespace-only `id:` value as clearing the event id rather than
-          // coercing `Number("") === 0` into sequence 0.
+          // coercing `Number("") === 0` into sequence 0. Non-empty ids must match
+          // the canonical non-negative safe integer sequence grammar.
           if (!value.includes("\0")) {
             const trimmed = value.trim();
             if (trimmed === "") {
               id = undefined;
-            } else {
+              invalidId = false;
+            } else if (/^\d+$/.test(trimmed)) {
               const n = Number(trimmed);
-              id = Number.isFinite(n) ? n : undefined;
+              if (Number.isSafeInteger(n)) {
+                id = n;
+                invalidId = false;
+              } else {
+                id = undefined;
+                invalidId = true;
+              }
+            } else {
+              id = undefined;
+              invalidId = true;
             }
           }
           sawField = true;
@@ -1726,6 +1745,13 @@ export function parseSseFrame(raw: string): ParsedSseFrame | null {
 
   if (!sawField) {
     return null;
+  }
+  if (invalidId) {
+    throw new StreamProtocolError("unusable_sequence", {
+      lastSeq,
+      event,
+      bytes: utf8ByteLength(data),
+    });
   }
   return { event, id, data };
 }
@@ -1824,6 +1850,10 @@ function frameErrorDetail(
   };
 }
 
+function isUsableStreamSeq(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
 /**
  * Turn one parsed SSE frame into a `StreamEvent`, or throw
  * `StreamProtocolError` (#16248). `lastSeq` is only carried onto the error.
@@ -1857,6 +1887,12 @@ export function decodeStreamFrame(
         frameErrorDetail(parsed, lastSeq),
       );
     }
+    if (parsed.id !== undefined && !isUsableStreamSeq(parsed.id)) {
+      throw new StreamProtocolError(
+        "unusable_sequence",
+        frameErrorDetail(parsed, lastSeq),
+      );
+    }
     return {
       kind: "resync",
       seq: parsed.id ?? null,
@@ -1875,11 +1911,14 @@ export function decodeStreamFrame(
       frameErrorDetail(parsed, lastSeq),
     );
   }
-  const seq =
-    typeof payload["seq"] === "number" && Number.isFinite(payload["seq"])
-      ? payload["seq"]
-      : parsed.id;
-  if (seq === undefined || !Number.isFinite(seq)) {
+  if (parsed.id !== undefined && !isUsableStreamSeq(parsed.id)) {
+    throw new StreamProtocolError(
+      "unusable_sequence",
+      frameErrorDetail(parsed, lastSeq),
+    );
+  }
+  const seq = payload["seq"] !== undefined ? payload["seq"] : parsed.id;
+  if (!isUsableStreamSeq(seq)) {
     throw new StreamProtocolError(
       "unusable_sequence",
       frameErrorDetail(parsed, lastSeq),

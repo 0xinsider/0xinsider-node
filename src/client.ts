@@ -2154,7 +2154,10 @@ function presignedTarget(location: string): TraderExportDownloadTarget {
       null,
     );
   }
-  if (url.protocol !== "https:" && !isLoopbackHost(url.hostname)) {
+  if (
+    url.protocol !== "https:" &&
+    !(url.protocol === "http:" && isLoopbackHost(url.hostname))
+  ) {
     throw new InvalidResponseError(
       302,
       `Refusing to follow the export download redirect to ${url.origin}: it must use https: (http: is accepted only for a loopback host).`,
@@ -2310,10 +2313,38 @@ export type SportLeaderboardParams = Omit<OperationQuery["getSportLeaderboard"],
   executionMode?: LeaderboardExecutionModeInput;
 };
 
+const NON_EMPTY_ARRAY_QUERY_KEYS: ReadonlySet<string> = new Set([
+  "wallet",
+  "wallet[]",
+  "execution_mode",
+  "execution_mode[]",
+  "executionMode",
+  "condition_ids",
+  "condition_ids[]",
+  "stat",
+  "stat[]",
+  "sports",
+  "sports[]",
+  "leagues",
+  "leagues[]",
+  "market_types",
+  "market_types[]",
+  "event_slugs",
+  "event_slugs[]",
+  "series_slugs",
+  "series_slugs[]",
+]);
+
 function normalizeExecutionModeQuery<
   T extends { execution_mode?: LeaderboardExecutionModeInput; executionMode?: LeaderboardExecutionModeInput },
 >(params: T): Omit<T, "execution_mode" | "executionMode"> & { execution_mode?: ExecutionModeKind[] } {
   const { execution_mode, executionMode, ...rest } = params;
+  if (Array.isArray(execution_mode) && execution_mode.length === 0) {
+    throw new TypeError("execution_mode filter must not be an empty array");
+  }
+  if (Array.isArray(executionMode) && executionMode.length === 0) {
+    throw new TypeError("executionMode filter must not be an empty array");
+  }
   if (execution_mode === undefined && executionMode === undefined) {
     return rest;
   }
@@ -2738,11 +2769,28 @@ export class OxinsiderApiClient {
       toolsets === undefined
         ? undefined
         : { toolsets: typeof toolsets === "string" ? toolsets : toolsets.join(",") };
-    const headers: Record<string, string> = { ...options.headers };
+    const headers: Record<string, string> = {};
+    for (const [key, value] of Object.entries(options.headers ?? {})) {
+      const lower = key.toLowerCase();
+      if (lower === "mcp-session-id" || lower === "mcp-protocol-version") {
+        if (/\p{Cc}/u.test(value)) {
+          throw new Error(`${key} must not contain control characters.`);
+        }
+        headers[lower] = value;
+      } else {
+        headers[key] = value;
+      }
+    }
     if (sessionId !== undefined) {
+      if (/\p{Cc}/u.test(sessionId)) {
+        throw new Error("Mcp-Session-Id must not contain control characters.");
+      }
       headers["mcp-session-id"] = sessionId;
     }
     if (protocolVersion !== undefined) {
+      if (/\p{Cc}/u.test(protocolVersion)) {
+        throw new Error("MCP-Protocol-Version must not contain control characters.");
+      }
       headers["mcp-protocol-version"] = protocolVersion;
     }
     // Set after the spread: an explicit `jsonrpc: undefined` would otherwise
@@ -4500,6 +4548,16 @@ export class OxinsiderApiClient {
         continue;
       }
       if (Array.isArray(value)) {
+        if (
+          value.length === 0 &&
+          (NON_EMPTY_ARRAY_QUERY_KEYS.has(key) ||
+            (operation.operationId === "getPickOfTheDayStats" &&
+              (key === "sections" || key === "sections[]")))
+        ) {
+          throw new TypeError(
+            `${operation.operationId} ${key} filter must not be an empty array`,
+          );
+        }
         for (const item of value) {
           url.searchParams.append(key, String(item));
         }
