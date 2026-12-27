@@ -961,7 +961,7 @@ export type EdgeHunterObservationsResponse = {
   selection?: EdgeHunterSelection;
   /** Echoes the opt-in admission rule a request named; omitted on a default read. When present, data, funnel, coverage, degraded and degradation_reasons describe that selection, not the default one. */
   admission?: "most_held_48h" | "most_held_48h_by_type" | "most_held_48h_min_25_usd";
-  /** cohort=wider_holder only, for the default selection and for each admission, each selection its own: markets that had a wider_holder card in an earlier snapshot of the same selection, have none in this one, and have not kicked off. Newest departed_at first. An entry stays until the game_start_time it carries passes, and leaves as soon as the market has a card again; while it stays, its reason changes only while it reports an unfinished read or when view=signals starts or stops listing the market (see reason), and a later departure of the same market is a new entry. Filtered by the same category and selectors as data, and identical on every page of one snapshot. At most 336 entries; when more are open, the oldest departures leave first. An empty array means no card of this selection is departed. Omitted on in_play and emerging_pile, and on a snapshot that could not establish its departures, never reported as an empty array. Tracking that restarts after its record is lost starts empty. */
+  /** cohort=wider_holder only, for the default selection and for each admission, each selection its own: markets that had a wider_holder card in an earlier snapshot of the same selection, have none in this one, and have not kicked off. Newest departed_at first. An entry stays until the game_start_time it carries passes, and leaves as soon as the market has a card again; while it stays, its reason changes only while it reports an unfinished read or when view=signals starts or stops listing the market (see reason), and a later departure of the same market is a new entry. Filtered by the same category and selectors as data, and identical on every page of one snapshot. At most 360 entries; when more are open, the oldest departures leave first. An empty array means no card of this selection is departed. Omitted on in_play and emerging_pile, and on a snapshot that could not establish its departures, never reported as an empty array. Tracking that restarts after its record is lost starts empty. */
   departures?: EdgeHunterObservationDeparture[];
   /** The ranked_at of the view=signals snapshot whose listed markets this snapshot excluded from wider_holder as primary_slate_candidate. The refresh that computed this snapshot read it as it started, so it can be one refresh older than the view=signals snapshot a reader sees at the same moment. null when no view=signals snapshot could be read: that refresh excluded no market, and the funnel counts no primary_slate_candidate. Omitted on an unmappable legacy category, which reads no generation. */
   signals_as_of?: string | null;
@@ -1027,7 +1027,7 @@ export type EdgeHunterRankedSignal = {
   /** Polymarket CLOB token id (ERC1155 asset id, decimal string) for the PILED outcome; null when unavailable. */
   token_id: string | null;
   /** Canonical sport bucket (e.g. Basketball, Tennis); null when the raw category has no canonical mapping. */
-  category: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball" | null;
+  category: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball" | "Sports" | null;
   /** Raw provider category as stored (e.g. NBA, EPL). */
   raw_category: string | null;
   title: string | null;
@@ -1106,7 +1106,7 @@ export type EdgeHunterRow = {
   condition_id: string;
   event_slug: string | null;
   title: string | null;
-  category: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball" | null;
+  category: "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball" | "Sports" | null;
   raw_category: string | null;
   game_start_time: string | null;
   /** Cumulative provider taker volume in shares, not cash in USD. Null when unavailable. */
@@ -1126,7 +1126,7 @@ export type EdgeHunterSelection = {
   kind?: "sports" | "esports";
   /** Resolved legacy canonical bucket or non_sport for an unmappable category. */
   category?: string;
-  /** Canonical sport buckets, including Esports and Table Tennis, matched case-insensitively. Unknown names and league aliases such as NFL are rejected in sports; use category for legacy bucket aliases or leagues for exact league selection. Omission covers every sport admitted by the selected view. */
+  /** Canonical sport buckets (including Esports, Table Tennis, and the Sports umbrella) and covered umbrella sports (Rugby, Darts, Volleyball, Handball, Power Slap, Lacrosse, AFL, AFLW), matched case-insensitively with - and _ normalized to space. Unknown names and league aliases such as NFL are rejected in sports; use category for legacy bucket aliases or leagues for exact league selection. Omission covers every sport admitted by the selected view. */
   sports?: string[];
   /** Normalized machine/provider league identities, such as nfl, cfb, nba, epl, cs2, lol, dota2 or valorant. Known wire/tag aliases normalize; other provider keys match exact lowercase identity. This is separate from category: category=NFL selects Football, while leagues=nfl selects NFL only. Read market_context.league for authoritative values. */
   leagues?: string[];
@@ -1228,7 +1228,7 @@ export type EdgeHunterSignalsResponseMeta = {
   category_skill_enriched_base_payload_hash?: string;
 };
 
-export type EdgeHunterSport = "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball";
+export type EdgeHunterSport = "Basketball" | "Football" | "Baseball" | "Hockey" | "MMA" | "Boxing" | "Soccer" | "Cricket" | "Golf" | "Tennis" | "Esports" | "Racing" | "Table Tennis" | "Pickleball" | "Sports";
 
 /** Independent sports-board supply plus stored-universe terminal accounting for one canonical sport. */
 export type EdgeHunterSportFunnelReport = {
@@ -8769,7 +8769,7 @@ export interface OperationQuery {
     horizon_hours?: number;
     /** All views: sports excludes the Esports bucket; esports selects only Esports. Omit for both. Combines with other selections using AND. Selected reads echo normalized selection and require frozen metadata readiness. */
     kind?: "sports" | "esports";
-    /** Canonical sport buckets, including Esports and Table Tennis, matched case-insensitively. Unknown names and league aliases such as NFL are rejected in sports; use category for legacy bucket aliases or leagues for exact league selection. Omission covers every sport admitted by the selected view. All views. Repeat this query key or put comma-separated values inside a value. Values normalize, sort and deduplicate; at most 100 supplied values before deduplication. Values within this axis match OR; different selected axes match AND. An empty selection is invalid. Filtering precedes the board cap or advanced pagination and is bound to advanced cursors and ETags. */
+    /** Canonical sport buckets (including Esports, Table Tennis, and the Sports umbrella) and covered umbrella sports (Rugby, Darts, Volleyball, Handball, Power Slap, Lacrosse, AFL, AFLW), matched case-insensitively with - and _ normalized to space. Unknown names and league aliases such as NFL are rejected in sports; use category for legacy bucket aliases or leagues for exact league selection. Omission covers every sport admitted by the selected view. All views. Repeat this query key or put comma-separated values inside a value. Values normalize, sort and deduplicate; at most 100 supplied values before deduplication. Values within this axis match OR; different selected axes match AND. An empty selection is invalid. Filtering precedes the board cap or advanced pagination and is bound to advanced cursors and ETags. */
     sports?: string[];
     /** Normalized machine/provider league identities, such as nfl, cfb, nba, epl, cs2, lol, dota2 or valorant. Known wire/tag aliases normalize; other provider keys match exact lowercase identity. This is separate from category: category=NFL selects Football, while leagues=nfl selects NFL only. Read market_context.league for authoritative values. All views. Repeat this query key or put comma-separated values inside a value. Values normalize, sort and deduplicate; at most 100 supplied values before deduplication. Values within this axis match OR; different selected axes match AND. An empty selection is invalid. Filtering precedes the board cap or advanced pagination and is bound to advanced cursors and ETags. */
     leagues?: string[];
