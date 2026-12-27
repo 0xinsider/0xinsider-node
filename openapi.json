@@ -47025,7 +47025,7 @@
             "required": false,
             "style": "form",
             "explode": true,
-            "description": "Canonical sport buckets, including Esports and Table Tennis, matched case-insensitively. Unknown names and league aliases such as NFL are rejected in sports; use category for legacy bucket aliases or leagues for exact league selection. Omission covers every sport admitted by the selected view. All views. Repeat this query key or put comma-separated values inside a value. Values normalize, sort and deduplicate; at most 100 supplied values before deduplication. Values within this axis match OR; different selected axes match AND. An empty selection is invalid. Filtering precedes the board cap or advanced pagination and is bound to advanced cursors and ETags.",
+            "description": "Canonical sport buckets (including Esports, Table Tennis, and the Sports umbrella) and covered umbrella sports (Rugby, Darts, Volleyball, Handball, Power Slap, Lacrosse, AFL, AFLW), matched case-insensitively with - and _ normalized to space. Unknown names and league aliases such as NFL are rejected in sports; use category for legacy bucket aliases or leagues for exact league selection. Omission covers every sport admitted by the selected view. All views. Repeat this query key or put comma-separated values inside a value. Values normalize, sort and deduplicate; at most 100 supplied values before deduplication. Values within this axis match OR; different selected axes match AND. An empty selection is invalid. Filtering precedes the board cap or advanced pagination and is bound to advanced cursors and ETags.",
             "schema": {
               "type": "array",
               "minItems": 1,
@@ -70378,6 +70378,7 @@
               "Racing",
               "Table Tennis",
               "Pickleball",
+              "Sports",
               null
             ]
           },
@@ -70641,6 +70642,7 @@
               "Racing",
               "Table Tennis",
               "Pickleball",
+              "Sports",
               null
             ]
           },
@@ -71188,7 +71190,8 @@
           "Esports",
           "Racing",
           "Table Tennis",
-          "Pickleball"
+          "Pickleball",
+          "Sports"
         ]
       },
       "EdgeHunterSportFunnelReport": {
@@ -71545,8 +71548,8 @@
             "items": {
               "$ref": "#/components/schemas/EdgeHunterObservationDeparture"
             },
-            "maxItems": 336,
-            "description": "cohort=wider_holder only, for the default selection and for each admission, each selection its own: markets that had a wider_holder card in an earlier snapshot of the same selection, have none in this one, and have not kicked off. Newest departed_at first. An entry stays until the game_start_time it carries passes, and leaves as soon as the market has a card again; while it stays, its reason changes only while it reports an unfinished read or when view=signals starts or stops listing the market (see reason), and a later departure of the same market is a new entry. Filtered by the same category and selectors as data, and identical on every page of one snapshot. At most 336 entries; when more are open, the oldest departures leave first. An empty array means no card of this selection is departed. Omitted on in_play and emerging_pile, and on a snapshot that could not establish its departures, never reported as an empty array. Tracking that restarts after its record is lost starts empty."
+            "maxItems": 360,
+            "description": "cohort=wider_holder only, for the default selection and for each admission, each selection its own: markets that had a wider_holder card in an earlier snapshot of the same selection, have none in this one, and have not kicked off. Newest departed_at first. An entry stays until the game_start_time it carries passes, and leaves as soon as the market has a card again; while it stays, its reason changes only while it reports an unfinished read or when view=signals starts or stops listing the market (see reason), and a later departure of the same market is a new entry. Filtered by the same category and selectors as data, and identical on every page of one snapshot. At most 360 entries; when more are open, the oldest departures leave first. An empty array means no card of this selection is departed. Omitted on in_play and emerging_pile, and on a snapshot that could not establish its departures, never reported as an empty array. Tracking that restarts after its record is lost starts empty."
           },
           "signals_as_of": {
             "type": ["string", "null"],
@@ -71780,7 +71783,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Canonical sport buckets, including Esports and Table Tennis, matched case-insensitively. Unknown names and league aliases such as NFL are rejected in sports; use category for legacy bucket aliases or leagues for exact league selection. Omission covers every sport admitted by the selected view."
+            "description": "Canonical sport buckets (including Esports, Table Tennis, and the Sports umbrella) and covered umbrella sports (Rugby, Darts, Volleyball, Handball, Power Slap, Lacrosse, AFL, AFLW), matched case-insensitively with - and _ normalized to space. Unknown names and league aliases such as NFL are rejected in sports; use category for legacy bucket aliases or leagues for exact league selection. Omission covers every sport admitted by the selected view."
           },
           "leagues": {
             "type": "array",
