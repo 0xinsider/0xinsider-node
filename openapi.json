@@ -19511,7 +19511,7 @@
       "get": {
         "operationId": "listSmartMoneyFlows",
         "summary": "List ranked sharp-money flows (deprecated alias)",
-        "description": "Ranks sports and esports markets (#27306) by absolute net S and A grade large-trade flow over a requested timeframe (#36564, #36883), excluding $0.00 ties and stripping equal three-leg 1X2 complete-set NO buys. Use this discovery endpoint to answer where sharp money is flowing before drilling into a specific market with /api/v1/market/{condition_id}/flow. Pagination is anchored by an opaque cursor carrying the first-page as_of timestamp, normalized effective filters, ranking revision and aggregate collection revision; a changed filter or collection returns `cursor_expired` so callers request the first page again. Deprecated alias of GET /api/v1/markets/sharp-money-flows, kept live until its sunset on 2027-02-01 (#29351); every response carries `Deprecation: @1783276950` (RFC 9745, 2026-07-05T18:42:30Z) and a `Link` to the successor (`rel=\"successor-version\"`) and to the versioning policy (`rel=\"deprecation\"`). `Sunset: Mon, 01 Feb 2027 00:00:00 GMT` (RFC 8594) names that date, after which the path answers 410 Gone with error.code endpoint_retired.",
+        "description": "Ranks sports and esports markets (#27306) by absolute net directional S and A grade large-trade flow over a requested timeframe (#36564, #36883, #39538), excluding automated accounts flagged excluded_from_directional_money (two-sided market makers, arbitrage bots, and in-play specialists with negative pre-game profit and loss), excluding $0.00 ties, and stripping equal three-leg 1X2 complete-set NO buys. Use this discovery endpoint to answer where sharp money is flowing before drilling into a specific market with /api/v1/market/{condition_id}/flow. Pagination is anchored by an opaque cursor carrying the first-page as_of timestamp, normalized effective filters, ranking revision and aggregate collection revision; a changed filter or collection returns `cursor_expired` so callers request the first page again. Deprecated alias of GET /api/v1/markets/sharp-money-flows, kept live until its sunset on 2027-02-01 (#29351); every response carries `Deprecation: @1783276950` (RFC 9745, 2026-07-05T18:42:30Z) and a `Link` to the successor (`rel=\"successor-version\"`) and to the versioning policy (`rel=\"deprecation\"`). `Sunset: Mon, 01 Feb 2027 00:00:00 GMT` (RFC 8594) names that date, after which the path answers 410 Gone with error.code endpoint_retired.",
         "tags": ["Markets"],
         "parameters": [
           {
@@ -19984,7 +19984,7 @@
       "get": {
         "operationId": "listSharpMoneyFlows",
         "summary": "List ranked sharp-money flows",
-        "description": "Canonical path for ranked sharp-money flows; /api/v1/markets/smart-money-flows remains live as a deprecated byte-identical alias of it. Ranks sports and esports markets (#27306) by absolute net S and A grade large-trade flow over a requested timeframe (#36564, #36883), excluding $0.00 ties and stripping equal three-leg 1X2 complete-set NO buys. Use this discovery endpoint to answer where sharp money is flowing before drilling into a specific market with /api/v1/market/{condition_id}/flow. Pagination is anchored by an opaque cursor carrying the first-page as_of timestamp, normalized effective filters, ranking revision and aggregate collection revision; a changed filter or collection returns `cursor_expired` so callers request the first page again.",
+        "description": "Canonical path for ranked sharp-money flows; /api/v1/markets/smart-money-flows remains live as a deprecated byte-identical alias of it. Ranks sports and esports markets (#27306) by absolute net directional S and A grade large-trade flow over a requested timeframe (#36564, #36883, #39538), excluding automated accounts flagged excluded_from_directional_money (two-sided market makers, arbitrage bots, and in-play specialists with negative pre-game profit and loss), excluding $0.00 ties, and stripping equal three-leg 1X2 complete-set NO buys. Use this discovery endpoint to answer where sharp money is flowing before drilling into a specific market with /api/v1/market/{condition_id}/flow. Pagination is anchored by an opaque cursor carrying the first-page as_of timestamp, normalized effective filters, ranking revision and aggregate collection revision; a changed filter or collection returns `cursor_expired` so callers request the first page again.",
         "tags": ["Markets"],
         "parameters": [
           {
@@ -22363,7 +22363,7 @@
       "get": {
         "operationId": "getMarketFlow",
         "summary": "Get a market's flow and top positions",
-        "description": "Canonical since #16312; GET /api/v1/market/{condition_id}/intel is its deprecated alias and serves the same body under object market_intel. One market's S and A graded flow and top positions (#36883): the signed flow of S and A large trades in the window (net_flow_usd and its YES, NO or NEUTRAL direction), the large-trade count, gross buy and sell volumes, and up to five S and A open net positions worth at least $25 at the stored mark. Equal three-leg 1X2 complete-set NO buys are stripped from flow, buy volume and the count, as on /api/v1/markets/sharp-money-flows (#36917).",
+        "description": "Canonical since #16312; GET /api/v1/market/{condition_id}/intel is its deprecated alias and serves the same body under object market_intel. One market's directional S and A graded flow and top positions (#36883, #39533, #39538): the signed flow of directional S and A large trades in the window (net_flow_usd, its YES, NO or NEUTRAL direction, and its resolved outcome_label), excluding automated accounts flagged excluded_from_directional_money, the large-trade count, gross buy and sell volumes, and up to five counted directional S and A open net positions worth at least $25 at the current mark ($100 on unresolved markets for automated wallets). Equal three-leg 1X2 complete-set NO buys are stripped from flow, buy volume and the count, as on /api/v1/markets/sharp-money-flows (#36917).",
         "tags": ["Markets"],
         "parameters": [
           {
@@ -22439,11 +22439,14 @@
                           "title": "Will the Sacramento Kings win the 2025 NBA Finals?",
                           "slug": "will-the-sacramento-kings-win-the-2025-nba-finals",
                           "category": "NBA",
-                          "platform": "polymarket"
+                          "platform": "polymarket",
+                          "outcome_yes": "Yes",
+                          "outcome_no": "No"
                         },
                         "sharp_money": {
                           "net_flow_usd": 0,
                           "direction": "NEUTRAL",
+                          "outcome_label": null,
                           "token_id": null,
                           "large_trade_count": 0,
                           "whale_trade_count": 0,
@@ -22455,6 +22458,7 @@
                         "smart_money": {
                           "net_flow_usd": 0,
                           "direction": "NEUTRAL",
+                          "outcome_label": null,
                           "token_id": null,
                           "large_trade_count": 0,
                           "whale_trade_count": 0,
@@ -22845,11 +22849,14 @@
                           "title": "Will the Sacramento Kings win the 2025 NBA Finals?",
                           "slug": "will-the-sacramento-kings-win-the-2025-nba-finals",
                           "category": "NBA",
-                          "platform": "polymarket"
+                          "platform": "polymarket",
+                          "outcome_yes": "Yes",
+                          "outcome_no": "No"
                         },
                         "sharp_money": {
                           "net_flow_usd": 0,
                           "direction": "NEUTRAL",
+                          "outcome_label": null,
                           "token_id": null,
                           "large_trade_count": 0,
                           "whale_trade_count": 0,
@@ -22861,6 +22868,7 @@
                         "smart_money": {
                           "net_flow_usd": 0,
                           "direction": "NEUTRAL",
+                          "outcome_label": null,
                           "token_id": null,
                           "large_trade_count": 0,
                           "whale_trade_count": 0,
@@ -23306,11 +23314,14 @@
                               "title": "Will the Sacramento Kings win the 2025 NBA Finals?",
                               "slug": "will-the-sacramento-kings-win-the-2025-nba-finals",
                               "category": "NBA",
-                              "platform": "polymarket"
+                              "platform": "polymarket",
+                              "outcome_yes": "Yes",
+                              "outcome_no": "No"
                             },
                             "sharp_money": {
                               "net_flow_usd": 0,
                               "direction": "NEUTRAL",
+                              "outcome_label": null,
                               "token_id": null,
                               "large_trade_count": 0,
                               "whale_trade_count": 0,
@@ -23322,6 +23333,7 @@
                             "smart_money": {
                               "net_flow_usd": 0,
                               "direction": "NEUTRAL",
+                              "outcome_label": null,
                               "token_id": null,
                               "large_trade_count": 0,
                               "whale_trade_count": 0,
@@ -24219,11 +24231,14 @@
                               "title": "Will the Sacramento Kings win the 2025 NBA Finals?",
                               "slug": "will-the-sacramento-kings-win-the-2025-nba-finals",
                               "category": "NBA",
-                              "platform": "polymarket"
+                              "platform": "polymarket",
+                              "outcome_yes": "Yes",
+                              "outcome_no": "No"
                             },
                             "sharp_money": {
                               "net_flow_usd": 0,
                               "direction": "NEUTRAL",
+                              "outcome_label": null,
                               "token_id": null,
                               "large_trade_count": 0,
                               "whale_trade_count": 0,
@@ -24235,6 +24250,7 @@
                             "smart_money": {
                               "net_flow_usd": 0,
                               "direction": "NEUTRAL",
+                              "outcome_label": null,
                               "token_id": null,
                               "large_trade_count": 0,
                               "whale_trade_count": 0,
@@ -55064,7 +55080,7 @@
             ]
           },
           "at_kickoff": {
-            "description": "The split as the site last recorded it before the game started (before its scheduled start and before it was reported live), valued at the prices of that moment, while lifecycle is in_play, ended or settled, so outcomes[].pct keeps meaning now. as_of is when that state was recorded. For a game postponed or cancelled after its scheduled start it is still the split before that time. A game that started before the money counted only S and A grade wallets keeps the split it had then, B grade wallets included. money_grades names the grades its total_usd, trader_count, each outcome's usd and its verdict count: [\"S\", \"A\"], or [\"S\", \"A\", \"B\"] on a split recorded before B grade wallets' money stopped counting. no_lean_reason is too_few_wallets on a split the three-wallet floor decided (#37343), else null. null on every other lifecycle and when no state with graded money was recorded before the game started.",
+            "description": "The split as the site last recorded it before the game started (before its scheduled start and before it was reported live), valued at the prices of that moment, while lifecycle is in_play, ended or settled, so outcomes[].pct keeps meaning now. as_of is when that state was recorded. For a game postponed or cancelled after its scheduled start it is still the split before that time. On a three-way (1X2) game recorded at generation 4 or later (#37336, #39538), total_usd and outcomes[].usd hold direct Yes backing while no_total_usd and outcomes[].no_usd hold direct No positions against each outcome (null on two-way games and pre-generation-4 1X2 snapshots). A game that started before the money counted only S and A grade wallets keeps the split it had then, B grade wallets included. money_grades names the grades its total_usd, no_total_usd, trader_count, each outcome's usd and no_usd, and its verdict count: [\"S\", \"A\"], or [\"S\", \"A\", \"B\"] on a split recorded before B grade wallets' money stopped counting. no_lean_reason is too_few_wallets on a split the three-wallet floor decided (#37343), else null. null on every other lifecycle and when no state with graded money was recorded before the game started.",
             "anyOf": [
               {
                 "type": "object",
@@ -55075,7 +55091,8 @@
                   "trader_count",
                   "outcomes",
                   "money_grades",
-                  "no_lean_reason"
+                  "no_lean_reason",
+                  "no_total_usd"
                 ],
                 "properties": {
                   "as_of": {
@@ -55086,7 +55103,7 @@
                     "type": "array",
                     "items": {
                       "type": "object",
-                      "required": ["side", "label", "usd", "pct", "is_leader"],
+                      "required": ["side", "label", "usd", "pct", "is_leader", "no_usd"],
                       "properties": {
                         "is_leader": {
                           "type": "boolean"
@@ -55110,6 +55127,10 @@
                         },
                         "usd": {
                           "type": "number"
+                        },
+                        "no_usd": {
+                          "type": ["number", "null"],
+                          "description": "Direct No USD of money_grades held against this outcome on a three-way (1X2) game at as_of, at full precision (#37336, #39538); null on two-way games and on three-way snapshots recorded before generation 4."
                         }
                       }
                     }
@@ -55140,6 +55161,10 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "no_total_usd": {
+                    "type": ["number", "null"],
+                    "description": "Direct No USD of money_grades held against outcomes on a three-way (1X2) game at as_of, at full precision (#37336, #39538); outcomes[].no_usd sums to it. null on two-way games and on three-way snapshots recorded before generation 4."
                   }
                 }
               },
@@ -63655,7 +63680,7 @@
           "yes_grade_usd",
           "no_grade_usd"
         ],
-        "description": "Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count the directional S and A wallets, the graded money; the per-grade splits (yes_grades, no_grades, yes_grade_usd, no_grade_usd) keep the full S/A/B census. Directional leaves out an S or A row with `excluded_from_directional_money` true (a two-sided, market-making or arbitrage account, or an in-play specialist with a losing pre-game record), a wallet whose `other_outcome_shares` exceed its net `shares`, and, on an open market or an `as_of=kickoff` roster, a wallet with `is_bot_or_mm` true holding under $100. So yes_count can be less than yes_grades.s + yes_grades.a, and yes_usd less than yes_grade_usd.s + yes_grade_usd.a; neither is ever more (#36945, November 2026, before which every total counted B; #38205, #38256, #38837, #39390). A stored kickoff roster's totals are recomputed on the same basis.",
+        "description": "Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count the directional S and A wallets, the graded money; the per-grade splits (yes_grades, no_grades, yes_grade_usd, no_grade_usd) keep the full S/A/B census. Directional leaves out an S or A row with `excluded_from_directional_money` true (a two-sided, market-making or arbitrage account, or an in-play specialist with a losing pre-game record), a wallet whose `other_outcome_shares` exceed its net `shares`, and, on an open market or an `as_of=kickoff` roster, any position holding under $25 (`MIN_COUNTED_POSITION_USD`, #39538) or a wallet with `is_bot_or_mm` true holding under $100 (#39390). So yes_count can be less than yes_grades.s + yes_grades.a, and yes_usd less than yes_grade_usd.s + yes_grade_usd.a; neither is ever more (#36945, November 2026, before which every total counted B; #38205, #38256, #38837, #39390, #39538). A stored kickoff roster's totals are recomputed on the same basis.",
         "properties": {
           "graded_count": {
             "type": "integer",
@@ -63979,7 +64004,9 @@
               "slug",
               "category",
               "platform",
-              "protocol_version"
+              "protocol_version",
+              "outcome_yes",
+              "outcome_no"
             ],
             "properties": {
               "id": {
@@ -64006,12 +64033,20 @@
                 "type": "string",
                 "enum": ["v1", "v2"],
                 "description": "The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market every token_id this object names is a V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2."
+              },
+              "outcome_no": {
+                "type": ["string", "null"],
+                "description": "NO side label (outcome index 1), such as the opposing team name on a moneyline or Under on a total."
+              },
+              "outcome_yes": {
+                "type": ["string", "null"],
+                "description": "YES side label (outcome index 0), such as a team name on a moneyline or Over on a total."
               }
             }
           },
           "sharp_money": {
             "$ref": "#/components/schemas/MarketFlowSharpMoney",
-            "description": "Outcome-aware flow from S and A graded large trades in the window (#36564, #36883). BUY YES and SELL NO add net exposure; BUY NO and SELL YES subtract it. Gross buy/sell volumes count both outcomes across S and A large trades. Top positions list up to five S and A open net positions worth at least $25 at the stored mark. Direction uses rounded net: positive is YES, negative is NO, and zero is NEUTRAL with a null token_id. Canonical; smart_money is a deprecated byte-identical alias."
+            "description": "Outcome-aware flow from directional S and A graded large trades in the window (#36564, #36883, #39538), excluding automated accounts flagged excluded_from_directional_money. BUY YES and SELL NO add net exposure; BUY NO and SELL YES subtract it. Gross buy/sell volumes count both outcomes across directional S and A large trades. Top positions list up to five counted directional S and A open net positions worth at least $25 at the current mark ($100 on unresolved markets for automated wallets). Direction uses rounded net: positive is YES, negative is NO, and zero is NEUTRAL with a null token_id and outcome_label. Canonical; smart_money is a deprecated byte-identical alias."
           },
           "smart_money": {
             "$ref": "#/components/schemas/MarketFlowSharpMoney",
@@ -64035,7 +64070,8 @@
           "buy_volume_usd",
           "sell_volume_usd",
           "top_positions",
-          "oldest_snapshot_as_of"
+          "oldest_snapshot_as_of",
+          "outcome_label"
         ],
         "properties": {
           "net_flow_usd": {
@@ -64115,6 +64151,10 @@
             "type": ["string", "null"],
             "format": "date-time",
             "description": "Timestamp of the oldest position snapshot behind top_positions: the live holder scan time when a cached complete scan answered the market, or the minimum reconciled/sync clock over the published positions otherwise. Null when the roster is empty or carries no snapshot clock. It does not date net_flow_usd, the volumes or the trade counts, which come from large-trade event times."
+          },
+          "outcome_label": {
+            "type": ["string", "null"],
+            "description": "Backed outcome label (team name, Over/Under, or Yes/No); null when direction is NEUTRAL (#39538)."
           }
         }
       },
@@ -69403,7 +69443,8 @@
             "format": "uri"
           },
           "outcome_label": {
-            "type": ["string", "null"]
+            "type": ["string", "null"],
+            "description": "Backed outcome label (team name, Over/Under, or Yes/No); null when direction is NEUTRAL (#39538)."
           },
           "image": {
             "type": ["string", "null"]
@@ -71915,7 +71956,14 @@
           },
           "mid_kickoff_unavailable_reason": {
             "type": ["string", "null"],
-            "enum": ["no_quote", "missed", "not_pre_game", "no_scheduled_start", "past_scheduled_start", null],
+            "enum": [
+              "no_quote",
+              "missed",
+              "not_pre_game",
+              "no_scheduled_start",
+              "past_scheduled_start",
+              null
+            ],
             "description": "no_quote and missed as for mid_15m_unavailable_reason. not_pre_game: the move was in play or its phase unknown, so it has no kickoff checkpoint. no_scheduled_start: the market had no scheduled start recorded. past_scheduled_start: the pre-game move was detected at or after the scheduled start (delayed start), so no future scheduled-start kickoff checkpoint exists."
           }
         }
