@@ -460,6 +460,7 @@ export type ComboLegMarket = {
   event_slug: string | null;
   /** The leg's event on Polymarket, carrying the 0xinsider tags: `https://polymarket.com/event/<event_slug>?via=0xinsider&r=0xinsidercom`. Present whenever `event_slug` is. */
   polymarket_url?: string;
+  /** Backed outcome label (team name, Over/Under, or Yes/No); null when direction is NEUTRAL (#39538). */
   outcome_label: string | null;
   image: string | null;
   category: string | null;
@@ -2196,7 +2197,7 @@ export type GameSharpMoney = {
   trader_count: number | null;
   unallocated_usd: number | null;
   verdict: GameSharpMoneyVerdict | null;
-  /** The split as the site last recorded it before the game started (before its scheduled start and before it was reported live), valued at the prices of that moment, while lifecycle is in_play, ended or settled, so outcomes[].pct keeps meaning now. as_of is when that state was recorded. For a game postponed or cancelled after its scheduled start it is still the split before that time. A game that started before the money counted only S and A grade wallets keeps the split it had then, B grade wallets included. money_grades names the grades its total_usd, trader_count, each outcome's usd and its verdict count: ["S", "A"], or ["S", "A", "B"] on a split recorded before B grade wallets' money stopped counting. no_lean_reason is too_few_wallets on a split the three-wallet floor decided (#37343), else null. null on every other lifecycle and when no state with graded money was recorded before the game started. */
+  /** The split as the site last recorded it before the game started (before its scheduled start and before it was reported live), valued at the prices of that moment, while lifecycle is in_play, ended or settled, so outcomes[].pct keeps meaning now. as_of is when that state was recorded. For a game postponed or cancelled after its scheduled start it is still the split before that time. On a three-way (1X2) game recorded at generation 4 or later (#37336, #39538), total_usd and outcomes[].usd hold direct Yes backing while no_total_usd and outcomes[].no_usd hold direct No positions against each outcome (null on two-way games and pre-generation-4 1X2 snapshots). A game that started before the money counted only S and A grade wallets keeps the split it had then, B grade wallets included. money_grades names the grades its total_usd, no_total_usd, trader_count, each outcome's usd and no_usd, and its verdict count: ["S", "A"], or ["S", "A", "B"] on a split recorded before B grade wallets' money stopped counting. no_lean_reason is too_few_wallets on a split the three-wallet floor decided (#37343), else null. null on every other lifecycle and when no state with graded money was recorded before the game started. */
   at_kickoff: {
     as_of: string;
     outcomes: ({
@@ -2205,12 +2206,16 @@ export type GameSharpMoney = {
       pct: number;
       side: "home" | "draw" | "away" | null;
       usd: number;
+      /** Direct No USD of money_grades held against this outcome on a three-way (1X2) game at as_of, at full precision (#37336, #39538); null on two-way games and on three-way snapshots recorded before generation 4. */
+      no_usd: number | null;
     })[];
     total_usd: number;
     trader_count: number;
     verdict: GameSharpMoneyVerdict;
     money_grades: ("S" | "A" | "B" | "C" | "D" | "F")[];
     no_lean_reason: "aligned" | "divided" | "too_few_wallets" | null;
+    /** Direct No USD of money_grades held against outcomes on a three-way (1X2) game at as_of, at full precision (#37336, #39538); outcomes[].no_usd sums to it. null on two-way games and on three-way snapshots recorded before generation 4. */
+    no_total_usd: number | null;
   } | null;
   /** Net in-play buys by S and A grade wallets on a game's moneyline since its start (#36857), by side, in dollars, while lifecycle is in_play. Each wallet's in-play sells offset its in-play buys on the same outcome (floored at zero, valued at that wallet's average in-play buy price), counting wallets with at least $25 net bought. since is the earlier of scheduled_at and the first live score, so a scheduled_at later than the real start does not start the window late. On a 1X2 it has three outcomes and counts net buys of each outcome's YES shares only: a NO buy is money against one outcome, so it is not counted, except that a wallet's NO shares bought on an outcome offset its YES shares bought there. On a two-outcome game, equal shares a wallet bought of both sides cancel. The verdict requires payout-share agreement (leans requires the dollar leader to also lead the runner-up in net shares bought by at least 25 percentage points; otherwise split), and a leans or all_on side needs at least three counted buyers on the game, at least two counted buyers on that side whenever the other sides hold at least $25 across one or more buyers, and no buyer holding more than half of that side's dollars while the other sides hold at least $500 across strictly more counted buyers (otherwise split; no_lean_reason is too_few_wallets when the buys named a side and fewer than three buyers counted, #37343, else null); it makes no price claim: in play, buys follow the score, so read avg_buy_price. as_of is when the trades were read. A read that found no qualifying net buy since the start carries bought_usd 0, verdict no_sharp_money and every pct 0. null claims nothing: outside in_play, or with no reading available. */
   since_start: {
@@ -2994,8 +2999,12 @@ export type MarketFlow = {
     platform: "polymarket" | null;
     /** The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market every token_id this object names is a V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2. */
     protocol_version: "v1" | "v2";
+    /** NO side label (outcome index 1), such as the opposing team name on a moneyline or Under on a total. */
+    outcome_no: string | null;
+    /** YES side label (outcome index 0), such as a team name on a moneyline or Over on a total. */
+    outcome_yes: string | null;
   };
-  /** Outcome-aware flow from S and A graded large trades in the window (#36564, #36883). BUY YES and SELL NO add net exposure; BUY NO and SELL YES subtract it. Gross buy/sell volumes count both outcomes across S and A large trades. Top positions list up to five S and A open net positions worth at least $25 at the stored mark. Direction uses rounded net: positive is YES, negative is NO, and zero is NEUTRAL with a null token_id. Canonical; smart_money is a deprecated byte-identical alias. */
+  /** Outcome-aware flow from directional S and A graded large trades in the window (#36564, #36883, #39538), excluding automated accounts flagged excluded_from_directional_money. BUY YES and SELL NO add net exposure; BUY NO and SELL YES subtract it. Gross buy/sell volumes count both outcomes across directional S and A large trades. Top positions list up to five counted directional S and A open net positions worth at least $25 at the current mark ($100 on unresolved markets for automated wallets). Direction uses rounded net: positive is YES, negative is NO, and zero is NEUTRAL with a null token_id and outcome_label. Canonical; smart_money is a deprecated byte-identical alias. */
   sharp_money: MarketFlowSharpMoney;
   /**
    * Deprecated alias of sharp_money; byte-identical. Sunset 2027-02-01 (#29352): removed from V1 on that date; read sharp_money.
@@ -3035,6 +3044,8 @@ export type MarketFlowSharpMoney = {
   })[];
   /** Timestamp of the oldest position snapshot behind top_positions: the live holder scan time when a cached complete scan answered the market, or the minimum reconciled/sync clock over the published positions otherwise. Null when the roster is empty or carries no snapshot clock. It does not date net_flow_usd, the volumes or the trade counts, which come from large-trade event times. */
   oldest_snapshot_as_of: string | null;
+  /** Backed outcome label (team name, Over/Under, or Yes/No); null when direction is NEUTRAL (#39538). */
+  outcome_label: string | null;
 };
 
 export type MarketHolder = {
@@ -3158,7 +3169,7 @@ export type MarketHoldersSideGradeUsd = {
   b: number;
 };
 
-/** Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count the directional S and A wallets, the graded money; the per-grade splits (yes_grades, no_grades, yes_grade_usd, no_grade_usd) keep the full S/A/B census. Directional leaves out an S or A row with `excluded_from_directional_money` true (a two-sided, market-making or arbitrage account, or an in-play specialist with a losing pre-game record), a wallet whose `other_outcome_shares` exceed its net `shares`, and, on an open market or an `as_of=kickoff` roster, a wallet with `is_bot_or_mm` true holding under $100. So yes_count can be less than yes_grades.s + yes_grades.a, and yes_usd less than yes_grade_usd.s + yes_grade_usd.a; neither is ever more (#36945, November 2026, before which every total counted B; #38205, #38256, #38837, #39390). A stored kickoff roster's totals are recomputed on the same basis. */
+/** Roster totals BEFORE any `outcome` or `min_grade` filter, so a page always knows the whole market it was cut from. The counts, shares and dollars count the directional S and A wallets, the graded money; the per-grade splits (yes_grades, no_grades, yes_grade_usd, no_grade_usd) keep the full S/A/B census. Directional leaves out an S or A row with `excluded_from_directional_money` true (a two-sided, market-making or arbitrage account, or an in-play specialist with a losing pre-game record), a wallet whose `other_outcome_shares` exceed its net `shares`, and, on an open market or an `as_of=kickoff` roster, any position holding under $25 (`MIN_COUNTED_POSITION_USD`, #39538) or a wallet with `is_bot_or_mm` true holding under $100 (#39390). So yes_count can be less than yes_grades.s + yes_grades.a, and yes_usd less than yes_grade_usd.s + yes_grade_usd.a; neither is ever more (#36945, November 2026, before which every total counted B; #38205, #38256, #38837, #39390, #39538). A stored kickoff roster's totals are recomputed on the same basis. */
 export type MarketHoldersTotals = {
   /** Distinct directional S and A wallets with net exposure; a two-sided wallet counts once. B wallets are in yes_grades.b and no_grades.b. */
   graded_count: number;
