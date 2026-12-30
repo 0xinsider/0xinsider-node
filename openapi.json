@@ -9163,7 +9163,7 @@
         "operationId": "listPositions",
         "summary": "List current positions (positions-board feed)",
         "x-snapshot-consistency": "With consistency=snapshot and at least one wallet, the server freezes at most 500 matching rows and 2 MB of position data for up to five minutes. One snapshot per API key is retained; a new first-page snapshot replaces the prior one. A missing, replaced, or expired snapshot returns cursor_expired and the client starts at page one. Snapshot consistency does not imply complete provider coverage.",
-        "description": "Returns the current positions-board feed backed by the wallet_positions mirror. Ordered by current_value_usd DESC with deterministic (wallet, condition_id, outcome_index) tiebreakers. Pre-reconcile rows (current_value_usd IS NULL) are excluded. Positions on resolved markets are excluded: a position leaves the feed when its market resolves, so a condition_id read of a resolved market returns no rows. A wallet's sports and esports markets, settled included, with cost and realized P&L, are GET /api/v1/trader/{address}/markets. Positions on markets outside sports and esports are excluded on every read, the board and wallet reads included. Cursor-paginated. Every filter pushes into SQL. Deep cursor pages cost the same as the first page: the value bounds and the cursor are index conditions, so a page never rescans the feed from the top. With wallet, the same feed is read for one wallet or a book of up to 25 wallets from each wallet's own ordered index range, so the pages are every binary open position on sports and esports markets that each wallet's last complete read of its positions from Polymarket found, and the cost is the page, never the board. A position a wallet opened or changed after that read can be missing, or show that read's shares, until the wallet's next read; on a wallet read the positions group of data_quality says so: stale with no max_age_s, as_of that read and owner `wallet_position_subjects.last_provider_pass_at|last_complete_snapshot_at` when a named wallet traded after its read; partial when a named wallet has no complete read yet, or unavailable when none has one and the page is empty, since an empty page then does not mean the wallet holds nothing. min_size defaults to 100 on the board read, so a request with no wallet and no min_size drops positions valued under 100 USD; with wallet it defaults to 0 instead. Send min_size=0 to include every reconciled position. What a wallet read does not return: positions with shares at 0 (closed), positions on resolved markets (redeemable or already redeemed), positions on markets outside sports and esports, rows the reconciler has not valued yet (current_value_usd IS NULL), and non-binary outcomes; per-row last_reconciled_at and freshness say how old each valuation is. Each row also carries additive `exact` source atoms as decimal strings with unit, scale and basis metadata; parse those values with decimal-safe arithmetic and do not reconstruct them from the display-safe numeric fields. The response adds a top-level `data_quality` object beside `data`, with positions, trader, and market groups owned by `wallet_positions.last_reconciled_at|updated_at`, `traders.last_synced`, and `market_canonical.last_refreshed_at`. On a wallet read, the positions group is owned by `wallet_position_subjects.last_provider_pass_at|last_complete_snapshot_at`, the named wallets' last complete reads, whenever those reads decide it: the verdicts above, and on an empty page whose wallets all have a read and none traded since, fresh with as_of the oldest read. Its stored clocks are part of the ETag; `meta` continues to hold transport cache facts.",
+        "description": "Returns the current positions-board feed backed by the wallet_positions mirror. Ordered by current_value_usd DESC with deterministic (wallet, condition_id, outcome_index) tiebreakers. Pre-reconcile rows (current_value_usd IS NULL) are excluded. Positions on resolved markets are excluded: a position leaves the feed when its market resolves, so a condition_id read of a resolved market returns no rows. A wallet's sports and esports markets, settled included, with cost and realized P&L, are GET /api/v1/trader/{address}/markets. Positions on markets outside sports and esports are excluded on every read, the board and wallet reads included. Cursor-paginated. Every filter pushes into SQL. Deep cursor pages cost the same as the first page: the value bounds and the cursor are index conditions, so a page never rescans the feed from the top. With wallet, the same feed is read for one wallet or a book of up to 25 wallets from each wallet's own ordered index range, so the pages are every binary open position on sports and esports markets that each wallet's last complete read of its positions from Polymarket found, and the cost is the page, never the board. A position a wallet opened or changed after that read can be missing, or show that read's shares, until the wallet's next read; on a wallet read the positions group of data_quality says so: stale with no max_age_s, as_of that read and owner `wallet_position_subjects.last_provider_pass_at|last_complete_snapshot_at` when a named wallet traded after its read; partial when a named wallet has no complete read yet, or unavailable when none has one and the page is empty, since an empty page then does not mean the wallet holds nothing. min_size defaults to 100 on the board read, so a request with no wallet and no min_size drops positions valued under 100 USD; with wallet it defaults to 0 instead. Send min_size=0 to include every reconciled position. What a wallet read does not return: positions with shares at 0 (closed), positions on resolved markets (redeemable or already redeemed), positions on markets outside sports and esports, rows the reconciler has not valued yet (current_value_usd IS NULL), and non-binary outcomes; per-row last_reconciled_at and freshness say how old share reconciliation is, while additive valuation_price reports the uniform coherent binary price (price, exact_price, source, basis, observed_at, complementary_derived, degraded) used to mark current_value_usd and cash_pnl so YES and NO outcomes of a binary market sum to 1 (#39685). Each row also carries additive `exact` source atoms as decimal strings with unit, scale and basis metadata; parse those values with decimal-safe arithmetic and do not reconstruct them from the display-safe numeric fields. The response adds a top-level `data_quality` object beside `data`, with positions, trader, market, and prices groups owned by `wallet_positions.last_reconciled_at|updated_at`, `traders.last_synced`, `market_canonical.last_refreshed_at`, and `clob_display_price.observed_at` (with `prices` reporting stale on retained quotes or partial on wide-spread, fallback, or raw-inconsistent pair reconciliations). On a wallet read, the positions group is owned by `wallet_position_subjects.last_provider_pass_at|last_complete_snapshot_at`, the named wallets' last complete reads, whenever those reads decide it: the verdicts above, and on an empty page whose wallets all have a read and none traded since, fresh with as_of the oldest read. Its stored clocks are part of the ETag; `meta` continues to hold transport cache facts.",
         "tags": ["Positions"],
         "parameters": [
           {
@@ -9377,6 +9377,12 @@
                           {
                             "group": "market",
                             "owner": "market_canonical.last_refreshed_at",
+                            "status": "unknown",
+                            "reason": "this page has no positions, so this group has no time to report"
+                          },
+                          {
+                            "group": "prices",
+                            "owner": "clob_display_price.observed_at",
                             "status": "unknown",
                             "reason": "this page has no positions, so this group has no time to report"
                           }
@@ -9660,6 +9666,12 @@
                 {
                   "group": "market",
                   "owner": "market_canonical.last_refreshed_at",
+                  "status": "unknown",
+                  "reason": "this page has no positions, so this group has no time to report"
+                },
+                {
+                  "group": "prices",
+                  "owner": "clob_display_price.observed_at",
                   "status": "unknown",
                   "reason": "this page has no positions, so this group has no time to report"
                 }
@@ -61880,6 +61892,46 @@
                 "type": "string",
                 "enum": ["v1", "v2"],
                 "description": "The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market an outcome's token_id is its V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2."
+              }
+            }
+          },
+          "valuation_price": {
+            "type": "object",
+            "required": ["price", "exact_price", "source", "basis", "complementary_derived", "degraded"],
+            "properties": {
+              "basis": {
+                "type": "string",
+                "enum": ["midpoint", "last_trade", "position_mark", "stored_value"]
+              },
+              "complementary_derived": {
+                "type": "boolean"
+              },
+              "degraded": {
+                "type": "boolean"
+              },
+              "exact_price": {
+                "type": "string"
+              },
+              "observed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "price": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "clob_websocket",
+                  "clob_rest_fetched",
+                  "clob_rest_cached",
+                  "clob_rest_retained",
+                  "clob_socket_retained",
+                  "clob_socket_handover",
+                  "polymarket_position_mark",
+                  "outcome_mark_fallback",
+                  "stored_value"
+                ]
               }
             }
           }

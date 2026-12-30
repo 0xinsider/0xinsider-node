@@ -5310,6 +5310,15 @@ export type Position = {
     /** The Polymarket protocol the market trades on, Gamma's market version: v1 (CTF, ConditionalTokens) or v2 (Protocol V2). Read from the condition id, the same value GET /api/v1/markets/settled serves. On a v2 market an outcome's token_id is its V2 position id: sign its orders for ExchangeV3 and read its balance as CONDITIONAL-V2. */
     protocol_version: "v1" | "v2";
   };
+  valuation_price?: {
+    basis: "midpoint" | "last_trade" | "position_mark" | "stored_value";
+    complementary_derived: boolean;
+    degraded: boolean;
+    exact_price: string;
+    observed_at?: string;
+    price: number;
+    source: "clob_websocket" | "clob_rest_fetched" | "clob_rest_cached" | "clob_rest_retained" | "clob_socket_retained" | "clob_socket_handover" | "polymarket_position_mark" | "outcome_mark_fallback" | "stored_value";
+  };
 };
 
 /** Lossless position atoms from `wallet_positions`. `shares` and `current_value_usd` are required when this object is present; other source values are omitted when the mirror has no verified value. */
