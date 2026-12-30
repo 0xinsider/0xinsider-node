@@ -59,6 +59,8 @@ export type AgentRegistration = {
     pricing_url: string;
     /** The authentication walkthrough for agents. */
     auth_guide_url: string;
+    checkout_url: string;
+    mpp_endpoints: string[];
   };
 };
 
@@ -90,7 +92,7 @@ export type ApiDiscovery = {
   openapi_url: string;
   /** Unauthenticated API health endpoint. */
   health_url: string;
-  authentication: "Bearer API key required for data endpoints; discovery (/api/v1), health, coverage (/api/v1/coverage, and its deprecated alias /api/v1/platforms), the Pick of the Day commitment ledger (/api/v1/pick-of-the-day/ledger and /api/v1/pick-of-the-day/ledger/{pick_id}), and the MCP handshake (initialize, ping, tools/list on /api/v1/mcp) are public. A 401 carries WWW-Authenticate with the resource_metadata URL.";
+  authentication: "Bearer API key required for data endpoints; discovery (/api/v1), health, coverage (/api/v1/coverage, and its deprecated alias /api/v1/platforms), the Pick of the Day commitment ledger (/api/v1/pick-of-the-day/ledger and /api/v1/pick-of-the-day/ledger/{pick_id}), agent Stripe Checkout (/api/v1/checkout*), Stripe MPP HTTP 402 pay-per-call routes (/api/v1/mpp/*), and the MCP handshake (initialize, ping, tools/list on /api/v1/mcp) are public. A 401 carries WWW-Authenticate with the resource_metadata URL.";
   /** RFC 9728 protected-resource metadata for the API origin: the document every V1 401 names in its WWW-Authenticate challenge (resource, bearer_methods_supported, resource_documentation). The remote MCP server has its own document at /.well-known/oauth-protected-resource/api/v1/mcp. */
   protected_resource_metadata_url: string;
   /** The complete authenticated route index: one entry per authenticated route this spec documents, in "<METHOD> <path>" form, not a representative subset. GET /api/v1 is the unauthenticated entrypoint an agent hits first, so it hands back the whole authenticated surface rather than a sample the caller would have to guess around. The example on GET /api/v1 is abridged for readability -- the live response returns all of them. Kept in lockstep with this spec by review: it is a hand-maintained const in backend/src/api_v1/discovery.rs and no automated check compares the two, so treat this spec as authoritative if they ever disagree. */
@@ -3620,6 +3622,15 @@ export type McpJsonRpcError = {
     /** Optional JSON-serializable error data. */
     data?: Record<string, unknown> | unknown[] | string | number | boolean | null;
   };
+};
+
+export type MppProblemDetails = {
+  challenge_id?: string;
+  detail: string;
+  hint?: string;
+  status: number;
+  title: string;
+  type: string;
 };
 
 /** One outcome token's bucketed candle series. */
@@ -7963,6 +7974,33 @@ export interface OperationData {
     };
     filters: WhaleDatasetFilters;
   };
+  claimAgentCheckout: {
+    api_base_url: string;
+    api_key: string;
+    claimed_at: string;
+    credential_kind: string;
+    expires_at?: string;
+    key_prefix: string;
+    mcp_url: string;
+    plan: string;
+    scopes?: string[];
+    session_id: string;
+    tier: string;
+  };
+  createAgentCheckout: {
+    amount_cents: number;
+    checkout_url: string;
+    claim_token: string;
+    claim_url: string;
+    currency: string;
+    expires_at?: string;
+    next_steps: string[];
+    plan: string;
+    session_id: string;
+    status: string;
+    status_url: string;
+    tier: string;
+  };
   createMcpJsonRpcResponse: {
     jsonrpc: "2.0";
     id: string | number | null;
@@ -7995,6 +8033,17 @@ export interface OperationData {
     plan: "pro" | "max" | null;
     /** The scopes an OAuth grant or integration key carries; null for full developer-key access. */
     scopes: string[] | null;
+  };
+  getAgentCheckoutStatus: {
+    checkout_url?: string;
+    claim_url: string;
+    claimed_at?: string;
+    expires_at?: string;
+    payment_status: string;
+    plan: string;
+    session_id: string;
+    status: string;
+    tier: string;
   };
   getApiDiscovery: ApiDiscovery;
   getCategoryLeaderboard: CategoryLeader[];
@@ -8566,6 +8615,9 @@ export interface OperationData {
   listWhaleTradeCounterpartyMakers: CounterpartyMakerPage;
   listWhaleTradeHistory: LargeTrade[];
   listWhaleTrades: LargeTrade[];
+  mppGetTrader: Trader;
+  mppListGames: Game[];
+  mppListLargeTrades: LargeTrade[];
   prepareWebhookSecret: WebhookEndpoint;
   redeliverWebhookDelivery: WebhookDelivery;
   registerAgent: AgentRegistration;
@@ -8690,6 +8742,8 @@ export interface OperationQuery {
     job_id: number;
   };
   cancelWhaleDataset: Record<string, never>;
+  claimAgentCheckout: Record<string, never>;
+  createAgentCheckout: Record<string, never>;
   createMcpJsonRpcResponse: {
     /** Choose which tools tools/list returns, separated by commas: core (default: account, leaderboard, one trader, games, market search, the day's picks, large and flagged trades), all (every current tool, without deprecated aliases), full (every tool, the deprecated aliases included), or a group: account, combos, content, games, large_trades, markets, picks, platforms, reports, suspicious_trades, traders, webhooks. Omit the parameter for core. Only full includes deprecated alias tools. It changes tools/list only: tools/call runs every tool whatever was listed. An unknown name answers JSON-RPC error -32602 naming the valid ones. */
     toolsets?: string;
@@ -8714,6 +8768,7 @@ export interface OperationQuery {
     q?: string;
   };
   getAccountIdentity: Record<string, never>;
+  getAgentCheckoutStatus: Record<string, never>;
   getApiDiscovery: Record<string, never>;
   getCategoryLeaderboard: {
     /** Keep wallets that traded in the category within this window. all (the default) keeps every ranked wallet. */
@@ -9600,6 +9655,68 @@ export interface OperationQuery {
     /** v1 keeps the large trades on markets that trade on Polymarket's CTF exchanges, v2 the ones on Protocol V2 (ExchangeV3), read from each trade's condition_id. Omitted keeps both. Combines with every other filter, since and cursor included; with condition_id or event_slug it keeps that market's or game's trades on the protocol, so a market on the other protocol answers an empty list. Any other value returns 400 bad_request with error.param protocol_version. */
     protocol_version?: "v1" | "v2";
   };
+  mppGetTrader: {
+    /** Backward-compatible alias for expand. Repeatable: strategy, categories, trust, breakdowns. */
+    "expand[]"?: ("strategy" | "categories" | "quant_metrics" | "trust" | "breakdowns")[];
+    /** Include heavy fields and trust metadata. Repeatable: strategy, categories, trust, breakdowns. */
+    expand?: ("strategy" | "categories" | "quant_metrics" | "trust" | "breakdowns")[];
+    /** Opt into a whole-response freshness ceiling in seconds. */
+    max_age_s?: number;
+  };
+  mppListGames: {
+    /** Canonical sport bucket or known league code. */
+    sport?: string;
+    /** Alias for sport. */
+    category?: string;
+    /** League tag as listed in coverage.leagues. */
+    league?: string;
+    /** Keep only games in this state. */
+    status?: "scheduled" | "live" | "paused" | "ended" | "postponed" | "cancelled" | "suspended" | "delayed" | "unknown";
+    /** RFC 3339 lower bound on kickoff time. */
+    starts_after?: string;
+    /** RFC 3339 upper bound on kickoff time. */
+    starts_before?: string;
+    /** Catalog window: all (default) or now. */
+    window?: "all" | "now";
+    /** Filter by Polymarket protocol version (v1 or v2). */
+    protocol_version?: "v1" | "v2";
+    /** Page size. Out-of-range values are clamped to 1..100. */
+    limit?: number;
+    /** Opaque gms_v2_ cursor from next_cursor. */
+    cursor?: string;
+    /** Backward-compatible alias for expand. Repeatable: sharp_money, settlement. */
+    "expand[]"?: ("sharp_money" | "settlement")[];
+    /** Optional expansions: sharp_money, settlement. */
+    expand?: ("sharp_money" | "settlement")[];
+  };
+  mppListLargeTrades: {
+    /** Maximum number of recent large trades to return. Out-of-range values are clamped to 1..100. */
+    limit?: number;
+    /** Pagination cursor from previous response's next_cursor. */
+    cursor?: string;
+    /** Minimum trade size in USD. */
+    min_size?: number;
+    /** Filter by sports or esports market category (case-insensitive). */
+    category?: string;
+    /** Minimum trader grade now (trader.grade). */
+    min_grade?: "S" | "A" | "B" | "C" | "D" | "F";
+    /** Minimum grade the trader held when the trade filled (trader.grade_at_trade). */
+    min_grade_at_trade?: "S" | "A" | "B" | "C" | "D" | "F";
+    /** When true, return only trades flagged by the unusual-activity check. */
+    suspicious_only?: boolean;
+    /** Minimum fraction (0..1) of the market's traded volume represented by the trade. */
+    min_market_volume_share?: number;
+    /** Order of the returned page: recent (default) or market_volume_share. */
+    sort?: "recent" | "market_volume_share";
+    /** Return only trades recorded after this large-trade ID (wt_<n>). */
+    since?: string;
+    /** Filter to one market's exact provider condition_id. */
+    condition_id?: string;
+    /** Filter to one game's event_slug. */
+    event_slug?: string;
+    /** Filter by Polymarket protocol version (v1 or v2). */
+    protocol_version?: "v1" | "v2";
+  };
   prepareWebhookSecret: Record<string, never>;
   redeliverWebhookDelivery: Record<string, never>;
   registerAgent: Record<string, never>;
@@ -9646,12 +9763,15 @@ export const OPERATION_QUERY_PARAMETERS = {
   batchGetTraders: [],
   cancelTraderExport: ["job_id"],
   cancelWhaleDataset: [],
+  claimAgentCheckout: [],
+  createAgentCheckout: [],
   createMcpJsonRpcResponse: ["toolsets"],
   createWebhook: [],
   createWebhookVerificationAttempt: [],
   deleteWebhook: [],
   exploreMarkets: ["category", "status", "platform", "sort", "cursor", "limit", "q"],
   getAccountIdentity: [],
+  getAgentCheckoutStatus: [],
   getApiDiscovery: [],
   getCategoryLeaderboard: ["active_within", "min_events", "limit", "cursor"],
   getClv: ["condition_id", "outcome", "price", "odds", "format", "side", "placed_at"],
@@ -9742,6 +9862,9 @@ export const OPERATION_QUERY_PARAMETERS = {
   listWhaleTradeCounterpartyMakers: ["snapshot_id", "cursor", "limit"],
   listWhaleTradeHistory: ["limit", "cursor", "min_size", "condition_id", "trader", "category", "min_grade", "min_grade_at_trade", "suspicious_only", "platform", "from", "to", "min_market_volume_share", "new_wallets", "sort", "event_slug"],
   listWhaleTrades: ["limit", "cursor", "min_size", "category", "min_grade", "min_grade_at_trade", "suspicious_only", "min_market_volume_share", "sort", "since", "condition_id", "event_slug", "protocol_version"],
+  mppGetTrader: ["expand", "max_age_s"],
+  mppListGames: ["sport", "category", "league", "status", "starts_after", "starts_before", "window", "protocol_version", "limit", "cursor", "expand"],
+  mppListLargeTrades: ["limit", "cursor", "min_size", "category", "min_grade", "min_grade_at_trade", "suspicious_only", "min_market_volume_share", "sort", "since", "condition_id", "event_slug", "protocol_version"],
   prepareWebhookSecret: [],
   redeliverWebhookDelivery: [],
   registerAgent: [],
@@ -9773,6 +9896,11 @@ export interface OperationPath {
     /** Dataset job ID returned by submit; another owner or a trader export returns 404. */
     job_id: number;
   };
+  claimAgentCheckout: {
+    /** Stripe Checkout Session ID (cs_...) returned by POST /api/v1/checkout. */
+    session_id: string;
+  };
+  createAgentCheckout: Record<string, never>;
   createMcpJsonRpcResponse: Record<string, never>;
   createWebhook: Record<string, never>;
   createWebhookVerificationAttempt: {
@@ -9785,6 +9913,10 @@ export interface OperationPath {
   };
   exploreMarkets: Record<string, never>;
   getAccountIdentity: Record<string, never>;
+  getAgentCheckoutStatus: {
+    /** Stripe Checkout Session ID (cs_...) returned by POST /api/v1/checkout. */
+    session_id: string;
+  };
   getApiDiscovery: Record<string, never>;
   getCategoryLeaderboard: {
     /** The category slug, for example soccer, basketball, tennis or esports, as GET /api/v1/leaderboard/categories lists it lowercased. Matched case-insensitively. A league or title alias such as nba, epl or cs2, or a league slug GET /api/v1/leaderboard/leagues lists such as lol or premier-league, reads its sport's board. */
@@ -10021,6 +10153,12 @@ export interface OperationPath {
   };
   listWhaleTradeHistory: Record<string, never>;
   listWhaleTrades: Record<string, never>;
+  mppGetTrader: {
+    /** Ethereum wallet address (0x...), known trader username, or trd_-prefixed trader ID emitted by this API. */
+    address: string;
+  };
+  mppListGames: Record<string, never>;
+  mppListLargeTrades: Record<string, never>;
   prepareWebhookSecret: {
     /** Webhook endpoint id owned by the authenticated API key user. */
     id: number;
@@ -10084,6 +10222,21 @@ export interface OperationBody {
   };
   cancelTraderExport: never;
   cancelWhaleDataset: never;
+  claimAgentCheckout: never;
+  createAgentCheckout: {
+    /** Subscription tier: pro (default) or max. */
+    tier?: "pro" | "max";
+    /** Billing cadence: monthly (default) or weekly. */
+    plan?: "weekly" | "monthly";
+    /** Optional customer email pre-filled into Stripe Checkout. */
+    email?: string;
+    /** Optional label for the live API credential minted on claim. */
+    key_name?: string;
+    /** Optional same-origin HTTPS URL on https://0xinsider.com after payment succeeds. */
+    success_url?: string;
+    /** Optional same-origin HTTPS URL on https://0xinsider.com if checkout is cancelled. */
+    cancel_url?: string;
+  };
   createMcpJsonRpcResponse: {
     /** JSON-RPC protocol version; this server accepts 2.0. */
     jsonrpc: "2.0";
@@ -10099,6 +10252,7 @@ export interface OperationBody {
   deleteWebhook: never;
   exploreMarkets: never;
   getAccountIdentity: never;
+  getAgentCheckoutStatus: never;
   getApiDiscovery: never;
   getCategoryLeaderboard: never;
   getClv: never;
@@ -10189,6 +10343,9 @@ export interface OperationBody {
   listWhaleTradeCounterpartyMakers: never;
   listWhaleTradeHistory: never;
   listWhaleTrades: never;
+  mppGetTrader: never;
+  mppListGames: never;
+  mppListLargeTrades: never;
   prepareWebhookSecret: never;
   redeliverWebhookDelivery: never;
   registerAgent: never;
@@ -10242,6 +10399,16 @@ export interface OperationResponse {
   };
   cancelTraderExport: TraderExportJob;
   cancelWhaleDataset: WhaleDatasetJob;
+  claimAgentCheckout: {
+    data: OperationData["claimAgentCheckout"];
+    meta: ResponseMeta;
+    object: string;
+  };
+  createAgentCheckout: {
+    data: OperationData["createAgentCheckout"];
+    meta: ResponseMeta;
+    object: string;
+  };
   createMcpJsonRpcResponse: {
     jsonrpc: "2.0";
     id: string | number | null;
@@ -10283,6 +10450,11 @@ export interface OperationResponse {
     fresh_for_seconds?: number;
   };
   getAccountIdentity: AccountIdentity;
+  getAgentCheckoutStatus: {
+    data: OperationData["getAgentCheckoutStatus"];
+    meta: ResponseMeta;
+    object: string;
+  };
   getApiDiscovery: {
     object: "api_discovery";
     data: OperationData["getApiDiscovery"];
@@ -10909,6 +11081,30 @@ export interface OperationResponse {
     /** Total matching rows when the read model exposes a count; the key is absent when it does not. */
     total?: number;
     meta: ResponseMeta;
+  };
+  mppGetTrader: {
+    data: OperationData["mppGetTrader"];
+    meta: ResponseMeta;
+    object: string;
+  };
+  mppListGames: {
+    as_of: string;
+    coverage: GamesCoverage;
+    data: OperationData["mppListGames"];
+    has_more: boolean;
+    meta: ResponseMeta;
+    next_cursor?: string;
+    object: string;
+  };
+  mppListLargeTrades: {
+    coverage: LargeTradeCoverage;
+    data: OperationData["mppListLargeTrades"];
+    data_quality: DataQuality;
+    has_more: boolean;
+    meta: ResponseMeta;
+    next_cursor?: string;
+    object: string;
+    total?: number;
   };
   prepareWebhookSecret: {
     object: "webhook";
