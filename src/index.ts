@@ -503,6 +503,7 @@ export type {
   MarketWalletNet,
   MarketWalletsInOut,
   McpJsonRpcError,
+  MppProblemDetails,
   OperationBody,
   OperationData,
   OperationPath,

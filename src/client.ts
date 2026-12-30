@@ -777,6 +777,42 @@ export const API_CLIENT_OPERATIONS = [
     // that must work before a caller has any credential.
     auth: "none",
   },
+  {
+    method: "POST",
+    path: "/api/v1/checkout",
+    operationId: "createAgentCheckout",
+    auth: "none",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/checkout/{session_id}",
+    operationId: "getAgentCheckoutStatus",
+    auth: "none",
+  },
+  {
+    method: "POST",
+    path: "/api/v1/checkout/{session_id}/claim",
+    operationId: "claimAgentCheckout",
+    auth: "none",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/mpp/large-trades",
+    operationId: "mppListLargeTrades",
+    auth: "none",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/mpp/games",
+    operationId: "mppListGames",
+    auth: "none",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/mpp/trader/{address}",
+    operationId: "mppGetTrader",
+    auth: "none",
+  },
 ] as const satisfies readonly ApiClientOperation[];
 
 export type ApiOperationId =
@@ -951,6 +987,7 @@ export const UNSUPPORTED_OPERATIONS = [
  * a challenge to your URL each time; `submitTraderExport` starts a job).
  */
 export const IDEMPOTENT_WRITE_OPERATIONS = [
+  "createAgentCheckout",
   "createWebhookVerificationAttempt",
   "createWebhook",
   "updateWebhook",
