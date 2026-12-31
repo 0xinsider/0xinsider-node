@@ -10235,8 +10235,8 @@ export interface OperationBody {
   createAgentCheckout: {
     /** Subscription tier: pro (default) or max. */
     tier?: "pro" | "max";
-    /** Billing cadence: monthly (default) or weekly. */
-    plan?: "weekly" | "monthly";
+    /** Billing cadence: monthly (default). Weekly billing is retired and returns 409 conflict. */
+    plan?: "monthly";
     /** Optional customer email pre-filled into Stripe Checkout. */
     email?: string;
     /** Optional label for the live API credential minted on claim. */
