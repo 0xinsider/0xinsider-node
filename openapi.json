@@ -584,7 +584,7 @@
       "post": {
         "operationId": "createAgentCheckout",
         "summary": "Create a Stripe Checkout session for an agent subscription",
-        "description": "Public, no account required. Opens a hosted Stripe Checkout Session for a Pro ($30/week or $99/month) or Max ($125/week or $399/month) subscription and returns checkout_url plus a one-time 256-bit claim_token (oxi_chk_...). Send checkout_url to the human operator to pay in USD via Stripe Checkout, poll GET /api/v1/checkout/{session_id} with Authorization: Bearer <claim_token> (or X-Claim-Token) until status is paid, then call POST /api/v1/checkout/{session_id}/claim once to atomically mint a live API credential. Supports optional Idempotency-Key (8-128 visible ASCII chars) for safe retries. Responses carry Cache-Control: private, no-store.",
+        "description": "Public, no account required. Opens a hosted Stripe Checkout Session for a Pro ($99/month) or Max ($399/month) subscription and returns checkout_url plus a one-time 256-bit claim_token (oxi_chk_...). Send checkout_url to the human operator to pay in USD via Stripe Checkout, poll GET /api/v1/checkout/{session_id} with Authorization: Bearer <claim_token> (or X-Claim-Token) until status is paid, then call POST /api/v1/checkout/{session_id}/claim once to atomically mint a live API credential. Supports optional Idempotency-Key (8-128 visible ASCII chars) for safe retries. Responses carry Cache-Control: private, no-store.",
         "tags": ["Payments"],
         "security": [],
         "parameters": [
@@ -626,9 +626,9 @@
                   },
                   "plan": {
                     "type": "string",
-                    "enum": ["weekly", "monthly"],
+                    "enum": ["monthly"],
                     "default": "monthly",
-                    "description": "Billing cadence: monthly (default) or weekly."
+                    "description": "Billing cadence: monthly (default). Weekly billing is retired and returns 409 conflict."
                   },
                   "email": {
                     "type": "string",
@@ -806,6 +806,16 @@
           },
           "408": {
             "description": "The handler did not answer inside the server's 30-second timeout. error.code is request_timeout. On GET and HEAD the response carries Retry-After and error.retry_at; on a mutation it carries neither, because the request may have completed on the server: check its state before repeating it, and reuse its Idempotency-Key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Weekly billing is retired for new checkouts; choose monthly billing.",
             "content": {
               "application/json": {
                 "schema": {
