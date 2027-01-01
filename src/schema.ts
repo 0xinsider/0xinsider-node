@@ -4714,6 +4714,7 @@ export type PickOfTheDaySeasonInfo = {
   season_label: string;
   season_year: number;
   starts_on: string;
+  status: "current" | "final";
 };
 
 export type PickOfTheDaySeasonRecord = {
@@ -4750,6 +4751,7 @@ export type PickOfTheDaySeasonRecord = {
   priced_in_pct?: number;
   small_sample: boolean;
   staked_display: string;
+  status: "current" | "final";
 };
 
 /** `pick_of_the_day_settled` webhook data, also the `pick_of_the_day_settled` frame on GET /api/v1/stream: a published Pick of the Day selection transitioned from pending to win, loss or void. Delivered to active Pro and Max subscribers across all slots. */
@@ -9005,7 +9007,7 @@ export interface OperationQuery {
     sections?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "rarity_performance" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
     /** Backward-compatible bracket alias for sections, for clients that emit array keys. Repeatable and comma-separated, with the same names. */
     "sections[]"?: ("hit_rate" | "series" | "market_expectations" | "outcome_stats" | "ask_comparison" | "days" | "categories" | "sports" | "tiers" | "rarities" | "rarity_performance" | "months" | "price_bands" | "market_types" | "total_sides" | "streaks" | "records" | "voids" | "seasons" | "drop_rates")[];
-    /** Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes every section to that season while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season. */
+    /** Season scope: current (default, active product-day season), all (all seasons combined), or a positive season number (1 for Season I, 2 for Season II). Scopes every section to that season while seasons[] keeps every season summary with status (current or final). Invalid values return 400 bad_request with error.param=season. */
     season?: string;
   };
   getPickOfTheDayWalletMarkets: {

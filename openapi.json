@@ -16052,7 +16052,8 @@
                           "season_year": 2026,
                           "season_label": "Season I",
                           "starts_on": "2026-06-24",
-                          "ends_on": "2026-12-31"
+                          "ends_on": "2027-01-02",
+                          "status": "current"
                         },
                         "seasons": [
                           {
@@ -16060,7 +16061,8 @@
                             "season_year": 2026,
                             "season_label": "Season I",
                             "starts_on": "2026-06-24",
-                            "ends_on": "2026-12-31",
+                            "ends_on": "2027-01-02",
+                            "status": "current",
                             "picks": 2,
                             "wins": 1,
                             "losses": 0,
@@ -16422,7 +16424,7 @@
             "name": "season",
             "in": "query",
             "required": false,
-            "description": "Season scope: all (default, all seasons combined), current (active product-day season), or a positive season number (1 for Season I, 2 for Season II). Scopes every section to that season while seasons[] keeps every season summary. Invalid values return 400 bad_request with error.param=season.",
+            "description": "Season scope: current (default, active product-day season), all (all seasons combined), or a positive season number (1 for Season I, 2 for Season II). Scopes every section to that season while seasons[] keeps every season summary with status (current or final). Invalid values return 400 bad_request with error.param=season.",
             "schema": {
               "type": "string"
             }
@@ -16517,7 +16519,16 @@
                           "season_year": 2026,
                           "season_label": "Season I",
                           "starts_on": "2026-06-24",
-                          "ends_on": "2026-12-31"
+                          "ends_on": "2027-01-02",
+                          "status": "current"
+                        },
+                        "season": {
+                          "season": 1,
+                          "season_year": 2026,
+                          "season_label": "Season I",
+                          "starts_on": "2026-06-24",
+                          "ends_on": "2027-01-02",
+                          "status": "current"
                         },
                         "seasons": [
                           {
@@ -16525,7 +16536,8 @@
                             "season_year": 2026,
                             "season_label": "Season I",
                             "starts_on": "2026-06-24",
-                            "ends_on": "2026-12-31",
+                            "ends_on": "2027-01-02",
+                            "status": "current",
                             "picks": 867,
                             "wins": 508,
                             "losses": 352,
@@ -73982,7 +73994,7 @@
       },
       "PickOfTheDaySeasonInfo": {
         "type": "object",
-        "required": ["season", "season_year", "season_label", "starts_on", "ends_on"],
+        "required": ["season", "season_year", "season_label", "starts_on", "ends_on", "status"],
         "properties": {
           "ends_on": {
             "type": "string",
@@ -74000,6 +74012,10 @@
           "starts_on": {
             "type": "string",
             "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["current", "final"]
           }
         }
       },
@@ -74080,7 +74096,8 @@
           "staked_display",
           "priced_decided",
           "small_sample",
-          "clv_measured"
+          "clv_measured",
+          "status"
         ],
         "properties": {
           "decided": {
@@ -74183,6 +74200,10 @@
           },
           "staked_display": {
             "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["current", "final"]
           }
         }
       },
