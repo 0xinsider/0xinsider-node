@@ -8053,7 +8053,7 @@ export interface OperationData {
     payment_status: string;
     plan: string;
     session_id: string;
-    status: string;
+    status: "open" | "processing" | "complete_ready_to_claim" | "claimed" | "expired";
     tier: string;
   };
   getApiDiscovery: ApiDiscovery;
